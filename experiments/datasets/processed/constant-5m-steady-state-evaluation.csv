@@ -1,0 +1,3 @@
+experiment,model,total_samples,train_samples,test_samples,mae_rps,rmse_rps
+constant-5m-steady-state,previous_sample,41,28,13,0.01122,0.014192
+constant-5m-steady-state,moving_average_3,41,28,13,0.008351,0.008859
