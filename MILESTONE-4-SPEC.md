@@ -1,9 +1,9 @@
-# Milestone 4 Specification — Predictive Forecasting Model
+﻿# Milestone 4 Specification â€” Predictive Forecasting Model
 
-**Project:** Design and Development of an Intelligent API-Driven Cloud-Native Microservices Architecture with Predictive Autoscaling  
-**Repository:** `D:\Mtech-project`  
-**Prerequisite:** Milestone 3 — Reliable Experimental Dataset (committed as `067f917`)  
-**Milestone status:** Not started  
+**Project:** Design and Development of an Intelligent API-Driven Cloud-Native Microservices Architecture with Predictive Autoscaling
+**Repository:** `D:\Mtech-project`
+**Prerequisite:** Milestone 3 â€” Reliable Experimental Dataset (committed as `067f917`)
+**Milestone status:** Not started
 **Primary outcome:** Build a reproducible, leakage-safe forecasting pipeline that predicts near-future API traffic, compares a forecasting model against simple baselines, and saves auditable evaluation results without modifying historical data.
 
 ---
@@ -63,7 +63,7 @@ These paths are based on the known project state. **Copilot must inspect the act
 
 ## 3. Required workflow
 
-### Step 1 — Inspect before editing
+### Step 1 â€” Inspect before editing
 
 Before making changes:
 
@@ -76,7 +76,7 @@ Before making changes:
 
 **Deliverable:** A concise inventory of available data, existing model code, dependencies, and proposed new/modified files. Stop and ask the user if the required target column or dataset is unavailable.
 
-### Step 2 — Define the prediction problem
+### Step 2 â€” Define the prediction problem
 
 Use the Milestone 3 dataset as the primary dataset if its validation report and CSV are present and consistent.
 
@@ -89,7 +89,7 @@ Use the Milestone 3 dataset as the primary dataset if its validation report and 
 
 If `api_request_rate_rps` is absent or has validation failures, stop and report the issue instead of silently switching to a different target. A secondary analysis using a different dataset/target requires a clearly documented reason and must not be presented as the primary Milestone 4 result.
 
-### Step 3 — Build a leakage-safe chronological split
+### Step 3 â€” Build a leakage-safe chronological split
 
 - Preserve timestamp order.
 - Never randomly shuffle time-series rows.
@@ -102,7 +102,7 @@ If `api_request_rate_rps` is absent or has validation failures, stop and report 
 - Record the exact timestamps and sample counts for each split.
 - If the effective sample size is too small for a credible learned model, run a small exploratory comparison and explicitly state that the results are preliminary; do not exaggerate the conclusions.
 
-### Step 4 — Establish fair baselines
+### Step 4 â€” Establish fair baselines
 
 Evaluate at least these baselines on exactly the same test timestamps as the candidate model:
 
@@ -115,7 +115,7 @@ Evaluate at least these baselines on exactly the same test timestamps as the can
 - If existing baseline code cannot be reused safely, write a focused new evaluator rather than making broad changes to historical scripts.
 - Clearly distinguish new results from earlier preliminary results.
 
-### Step 5 — Implement at least one predictive model
+### Step 5 â€” Implement at least one predictive model
 
 Inspect existing code first and reuse useful components where reasonable. Choose the simplest defensible model based on data size and installed dependencies.
 
@@ -135,7 +135,7 @@ Requirements:
 - If adding a dependency, explain why it is needed and update the project dependency instructions carefully.
 - The learned model is an exploratory prototype, not a production autoscaling controller.
 
-### Step 6 — Evaluate and report
+### Step 6 â€” Evaluate and report
 
 Report at minimum:
 
@@ -152,7 +152,7 @@ Do not claim the model is better unless the metrics support it. If the simple ba
 
 Avoid relying on MAPE when target values can be zero or close to zero. If reporting MAPE, define how zero values are handled and justify the choice.
 
-### Step 7 — Save new artifacts without overwriting
+### Step 7 â€” Save new artifacts without overwriting
 
 Use unique filenames and refuse to overwrite existing files. Suggested names (adjust if collisions exist):
 
@@ -185,7 +185,7 @@ Metrics JSON should include:
 
 The report should explain the methodology, split design, results table, comparison to baselines, and limitations in plain language suitable for the M.Tech dissertation.
 
-### Step 8 — Add reproducible validation and execution
+### Step 8 â€” Add reproducible validation and execution
 
 - Add or update focused scripts under `ml/` using the repository's existing conventions.
 - Use Docker Python for execution; do not require local Python.
@@ -197,7 +197,7 @@ The report should explain the methodology, split design, results table, comparis
 - Check for obvious leakage, including accidental random splitting and unshifted rolling target features.
 - Do not fabricate results if Docker, dependencies, or input files are unavailable. Report blockers.
 
-### Step 9 — Review research limitations
+### Step 9 â€” Review research limitations
 
 The final report must explicitly acknowledge:
 
@@ -209,7 +209,7 @@ The final report must explicitly acknowledge:
 
 Do not implement autoscaling in this milestone.
 
-### Step 10 — Review changes; do not commit automatically
+### Step 10 â€” Review changes; do not commit automatically
 
 Before asking for approval:
 
