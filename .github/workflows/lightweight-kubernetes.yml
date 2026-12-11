@@ -1,0 +1,70 @@
+name: Lightweight Kubernetes
+on:
+  pull_request:
+    paths:
+      - infrastructure/kubernetes/lightweight/**
+      - .github/workflows/lightweight-kubernetes.yml
+      - services/order-service/**
+      - ml/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lightweight-kubernetes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  kind:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Build application images
+        run: |
+          echo "KUBECONFIG=$RUNNER_TEMP/lightweight.kubeconfig" >> "$GITHUB_ENV"
+          docker build -t order-service:lightweight services/order-service
+          docker build -t prediction-service:lightweight -f ml/prediction-service/Dockerfile .
+      - name: Validate the stack on a temporary Kind cluster
+        run: |
+          go install sigs.k8s.io/kind@v0.27.0
+          "$(go env GOPATH)/bin/kind" create cluster --name lightweight --image kindest/node:v1.32.2 --wait 120s
+          "$(go env GOPATH)/bin/kind" load docker-image --name lightweight order-service:lightweight prediction-service:lightweight
+          bash infrastructure/kubernetes/lightweight/kind/verify.sh
+      - name: Save prebuilt application images
+        run: docker save order-service:lightweight prediction-service:lightweight | gzip > "$RUNNER_TEMP/lightweight-images.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lightweight-images-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lightweight-images.tar.gz
+      - name: Collect cluster diagnostics
+        if: always()
+        run: |
+          out=$(cat "$RUNNER_TEMP/lightweight-results-dir" 2>/dev/null || true)
+          if [[ -n "$out" ]]; then
+            shopt -s nullglob
+            for evidence in "$out"/cgroups-*.txt "$out"/resources-*.txt; do
+              echo "::group::$(basename "$evidence")"
+              cat "$evidence"
+              echo "::endgroup::"
+            done
+            kubectl -n predictive-autoscaling get pods,deployments,svc,hpa,events -o wide > "$out/cluster.txt" 2>&1 || true
+            kubectl -n predictive-autoscaling logs job/hello-smoke > "$out/last-k6.log" 2>&1 || true
+            kubectl -n predictive-autoscaling logs deploy/prometheus > "$out/prometheus.log" 2>&1 || true
+            kubectl -n kube-system logs deploy/metrics-server > "$out/metrics-server.log" 2>&1 || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lightweight-kind-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lightweight-results/*
+      - name: Remove the temporary cluster
+        if: always()
+        run: |
+          if [[ -x "$(go env GOPATH)/bin/kind" ]]; then
+            "$(go env GOPATH)/bin/kind" delete cluster --name lightweight
+          fi

@@ -1,6 +1,6 @@
 # Intelligent Cloud-Native Autoscaling
 
-This repository is organized for an intelligent cloud-native autoscaling project. The current implementation is the Java 17/Spring Boot order service. The API gateway, catalog service, ML components, monitoring, and Kubernetes deployment directories are prepared for future work.
+This project studies predictive autoscaling for a Java 17/Spring Boot Order Service. The [lightweight Kubernetes demo](infrastructure/kubernetes/lightweight/README.md) runs the service, Prometheus and the Python predictor on a single K3s node, with temporary Kind clusters for remote testing.
 
 ## Repository layout
 
