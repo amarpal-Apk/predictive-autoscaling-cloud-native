@@ -104,6 +104,8 @@ for replicas in 1 2; do
   k delete job hello-smoke
 done
 
+bash "$root/kind/autoscaling.sh" "$out"
+
 # Verify that the reactive comparator can read actual CPU utilization.
 k apply -f "$root/optional/hpa.yaml"
 retry bash -c 'kubectl -n predictive-autoscaling get hpa order-service -o json |

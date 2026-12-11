@@ -6,6 +6,12 @@ metadata:
 data:
   PROMETHEUS_URL: http://prometheus:9090
   WORKLOAD_ENDPOINT: /api/hello
+  SCALING_MODE: dry-run
+  SAFE_CAPACITY_RPS: "70"
+  SCALING_EXTRA_HEADROOM: "0"
+  SCALING_INTERVAL_SECONDS: "10"
+  SCALING_UP_COOLDOWN_SECONDS: "30"
+  SCALING_DOWN_COOLDOWN_SECONDS: "60"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -14,6 +20,8 @@ metadata:
   namespace: predictive-autoscaling
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: prediction-service
@@ -22,7 +30,7 @@ spec:
       labels:
         app: prediction-service
     spec:
-      automountServiceAccountToken: false
+      serviceAccountName: prediction-service
       containers:
         - name: prediction-service
           image: prediction-service:lightweight

@@ -15,7 +15,7 @@ concurrency:
 jobs:
   kind:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,6 +24,8 @@ jobs:
         with:
           go-version: '1.24.x'
           cache: false
+      - name: Test prediction and scaling policies
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ml/prediction-service -v
       - name: Build application images
         run: |
           echo "KUBECONFIG=$RUNNER_TEMP/lightweight.kubeconfig" >> "$GITHUB_ENV"
