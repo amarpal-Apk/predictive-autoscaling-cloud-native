@@ -70,7 +70,8 @@ watch_load() {
   for _ in {1..65}; do
     sample_hpa "$label"
     state=$(k get job hello-smoke -o json | jq -r '
-      [.status.conditions[]? | select(.status == "True") | .type] | first // ""')
+      [.status.conditions[]? | select(.status == "True" and (.type == "Complete" or .type == "Failed"))
+       | .type] | first // ""')
     case "$state" in
       Complete|Failed)
         k logs job/hello-smoke | tee "$out/reactive-$label.log"
