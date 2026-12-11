@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hello-smoke
+  namespace: predictive-autoscaling
+data:
+  hello.js: |
+    import http from 'k6/http';
+    import { check } from 'k6';
+
+    export const options = {
+      noConnectionReuse: true,
+      discardResponseBodies: false,
+      scenarios: {
+        hello: {
+          executor: 'constant-arrival-rate',
+          rate: 20,
+          timeUnit: '1s',
+          duration: __ENV.DURATION || '90s',
+          preAllocatedVUs: 4,
+          maxVUs: 8,
+        },
+      },
+      thresholds: {
+        checks: ['rate==1'],
+        http_req_failed: ['rate==0'],
+        http_req_duration: ['p(95)<250'],
+        dropped_iterations: ['count==0'],
+      },
+    };
+
+    export default function () {
+      const response = http.get('http://order-service:8080/api/hello', { timeout: '2s' });
+      check(response, { 'hello returns 200 and the expected body': (r) =>
+        r.status === 200 && r.body === 'Hello World!' });
+    }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hello-smoke
+  namespace: predictive-autoscaling
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1020
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: k6
+          image: grafana/k6:0.57.0
+          args: [run, /scripts/hello.js]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: script
+          configMap:
+            name: hello-smoke

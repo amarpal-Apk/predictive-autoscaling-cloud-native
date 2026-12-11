@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=infrastructure/kubernetes/lightweight
+namespace=predictive-autoscaling
+mkdir -p "${RUNNER_TEMP:-/tmp}/lightweight-results"
+out=$(mktemp -d "${RUNNER_TEMP:-/tmp}/lightweight-results/kind-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+printf '%s\n' "$out" > "${RUNNER_TEMP:-/tmp}/lightweight-results-dir"
+forward_pid=
+cleanup() {
+  local status=$?
+  printf '%s\n' "$status" > "$out/exit-status.txt"
+  if [[ -n "$forward_pid" ]]; then kill "$forward_pid" 2>/dev/null || true; fi
+}
+trap cleanup EXIT
+
+k() { kubectl -n "$namespace" "$@"; }
+retry() {
+  for attempt in {1..45}; do
+    if "$@"; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+
+{
+  git rev-parse HEAD
+  kubectl version
+  docker info --format 'cgroup driver={{.CgroupDriver}} version={{.CgroupVersion}}'
+  docker image inspect --format '{{.RepoTags}} {{.Id}}' order-service:lightweight prediction-service:lightweight
+} > "$out/inputs.txt"
+
+kubectl apply -f "$root/kind/metrics-server.yaml"
+kubectl apply -f "$root/order.yaml"
+kubectl apply -f "$root/base"
+kubectl apply -f "$root/optional/grafana.yaml"
+for deployment in order-service prometheus prediction-service grafana; do
+  k rollout status "deployment/$deployment" --timeout=240s
+done
+kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
+retry k top pods
+k get pods -o json | jq -r '.items[] | .metadata.name as $pod | .status.containerStatuses[] | [$pod, .image, .imageID] | @tsv' >> "$out/inputs.txt"
+k port-forward service/prometheus 19090:9090 > "$out/prometheus-forward.log" 2>&1 &
+forward_pid=$!
+
+query() {
+  curl -fsS --get --data-urlencode "query=$1" http://127.0.0.1:19090/api/v1/query
+}
+check_targets() {
+  query 'up{job="order-service"}' | jq -e --argjson replicas "$1" '
+    .data.result | length == $replicas and all(.[]; .value[1] == "1") and
+    ([.[].metric.pod] | unique | length == $replicas)'
+}
+check_traffic() {
+  query 'sum by(pod) (rate(http_server_requests_seconds_count{job="order-service",uri="/api/hello",status="200"}[30s])) > 0' |
+    jq -e --argjson replicas "$1" '.data.result | length == $replicas'
+}
+check_prediction() {
+  k exec deploy/prediction-service -- python -c '
+import json
+import urllib.request
+with urllib.request.urlopen("http://prediction-service:8090/predict", timeout=3) as response:
+    data = json.load(response)
+assert data["prediction_available"] and data["metrics_fresh"]
+print(json.dumps(data))
+'
+}
+retry query 'up{job="prediction-service"} == 1' | jq -e '.data.result | length == 1'
+k exec deploy/prediction-service -- python -c '
+import json
+import urllib.request
+with urllib.request.urlopen("http://grafana:3000/api/datasources/uid/prometheus/health", timeout=5) as response:
+    assert json.load(response)["status"] == "OK"
+'
+
+for replicas in 1 2; do
+  k scale deployment/order-service --replicas="$replicas"
+  k rollout status deployment/order-service --timeout=180s
+  retry check_targets "$replicas"
+  k apply -f "$root/load.yaml"
+  retry check_traffic "$replicas"
+  retry check_prediction > "$out/forecast-$replicas.json"
+  k top pods --containers > "$out/resources-$replicas.txt"
+  k wait --for=condition=complete job/hello-smoke --timeout=150s
+  k logs job/hello-smoke | tee "$out/k6-$replicas.log"
+  k get pods -o json | jq -e 'all(.items[].status.containerStatuses[]; .restartCount == 0)'
+  query 'up' > "$out/targets-$replicas.json"
+  k delete job hello-smoke
+done
+
+# Verify that the reactive comparator can read actual CPU utilization.
+k apply -f "$root/optional/hpa.yaml"
+retry bash -c 'kubectl -n predictive-autoscaling get hpa order-service -o json |
+  jq -e ".status.currentMetrics[].resource.current.averageUtilization >= 0"'
+k get hpa order-service -o yaml > "$out/hpa.yaml"
+k delete hpa order-service
+k scale deployment/order-service --replicas=1
+
+# Switch the existing Deployment to full mode after demo checks.
+k create secret generic order-database --from-literal=DB_PASSWORD=orders-kind-smoke
+k apply -f "$root/optional/postgres.yaml"
+k rollout status deploy/postgres --timeout=180s
+k set env deployment/order-service --from=secret/order-database DB_HOST=postgres SPRING_PROFILES_ACTIVE=default
+k rollout status deploy/order-service --timeout=180s
+k exec -i deploy/prediction-service -- python - http://order-service:8080 < .github/scripts/check-order-service.py | tee "$out/postgres-smoke.log"
+k exec deploy/prediction-service -- python -c '
+import urllib.request
+with urllib.request.urlopen("http://order-service:8080/actuator/health/readiness", timeout=5) as response:
+    assert response.status == 200
+'
