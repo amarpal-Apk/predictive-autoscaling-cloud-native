@@ -27,7 +27,8 @@ scrape_configs:
 YAML
 chmod 644 "$scratch/prometheus.yml"
 cp load-tests/k6/ramp-up.js "$scratch/workload.js"
-chmod 644 "$scratch/workload.js"
+cp load-tests/k6/workload-target.js "$scratch/workload-target.js"
+chmod 644 "$scratch/workload.js" "$scratch/workload-target.js"
 
 "${compose[@]}" up --build -d --wait --wait-timeout 120
 prometheus=$(docker run -d --network "${project}_default" -p 127.0.0.1:19090:9090 \
@@ -67,8 +68,8 @@ date -u +%FT%TZ > "$output/k6-start-utc.txt"
 status=0
 docker run --rm --user 0:0 --network "${project}_default" \
   -e BASE_URL=http://order-service:8080 -e NO_PROXY=order-service -e no_proxy=order-service \
-  -v "$scratch/workload.js:/workload.js:ro" -v "$output:/results" grafana/k6:0.57.0 \
-  run --summary-export /results/k6-summary.json /workload.js > "$output/k6.log" 2>&1 || status=$?
+  -v "$scratch:/scripts:ro" -v "$output:/results" grafana/k6:0.57.0 \
+  run --summary-export /results/k6-summary.json /scripts/workload.js > "$output/k6.log" 2>&1 || status=$?
 printf '%s\n' "$status" > "$output/k6-exit-code.txt"
 date -u +%FT%TZ > "$output/k6-end-utc.txt"
 wait "$collector"
