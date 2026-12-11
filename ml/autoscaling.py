@@ -157,6 +157,7 @@ class Controller:
         self.last_event_key = None
         self.state = {
             "mode": settings.effective_mode, "configured_mode": settings.mode,
+            "operating_mode": "FIXED" if settings.mode == "off" else "UNKNOWN",
             "capacity_verified": bool(settings.evidence), "capacity_evidence": settings.evidence,
             "safe_capacity_rps": settings.safe_capacity,
             "effective_capacity_rps": settings.effective_capacity,
@@ -197,6 +198,7 @@ class Controller:
             "current_replicas", "ready_replicas", "configured_replicas",
             "current_request_rate_rps", "predicted_request_rate_rps",
         ))
+        observation["operating_mode"] = "UNKNOWN"
         try:
             replicas = self.api.replicas()
             observation.update(current_replicas=replicas.current, ready_replicas=replicas.ready,
@@ -208,6 +210,12 @@ class Controller:
                         "api_error", error_identifier(error))
             return
 
+        if hpa:
+            observation["operating_mode"] = "REACTIVE"
+        elif self.settings.effective_mode == "live":
+            observation["operating_mode"] = "PREDICTIVE"
+        else:
+            observation["operating_mode"] = "FIXED"
         metrics = sample()
         current = metrics.get("current_request_rate_rps")
         forecast = metrics.get("predicted_request_rate_rps")
@@ -303,7 +311,10 @@ def prometheus_metrics(state):
         if state[field] is not None:
             lines.append(f"{name} {state[field]}")
     labels = f'mode={json.dumps(state["mode"])},reason={json.dumps(state["reason"])}'
-    lines.extend(("# TYPE order_autoscaling_state gauge", f"order_autoscaling_state{{{labels}}} 1",
+    operating_mode = json.dumps(state["operating_mode"])
+    lines.extend(("# TYPE order_autoscaling_operating_mode gauge",
+                  f"order_autoscaling_operating_mode{{mode={operating_mode}}} 1",
+                  "# TYPE order_autoscaling_state gauge", f"order_autoscaling_state{{{labels}}} 1",
                   "# TYPE order_autoscaling_events_total counter"))
     for result, count in sorted(state["event_counters"].items()):
         lines.append(f'order_autoscaling_events_total{{result="{result}"}} {count}')
