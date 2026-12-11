@@ -27,7 +27,7 @@ The switch takes a namespace-local ConfigMap lock, revokes the predictor's write
 
 Use the switch script for each transition and avoid manually changing HPA or writer RBAC during a switch. If a process crashes and leaves a lock, confirm there is no running switch before deleting the `order-service-mode-transition` ConfigMap in the project namespace. Rerun the desired mode to reconcile state.
 
-`GET /status` reports `scaling.operating_mode` and Prometheus exposes `order_autoscaling_operating_mode{mode="FIXED|REACTIVE|PREDICTIVE"}` with the active value set to 1. `UNKNOWN` means the predictor could not yet verify the cluster state. `scaling.mode` continues to show the predictive controller's own execution mode, such as `dry-run` in REACTIVE. The dashboard shows both.
+`GET /status` reports `scaling.operating_mode` and Prometheus exposes `order_autoscaling_operating_mode{mode="FIXED|REACTIVE|PREDICTIVE"}` with the active value set to 1. `UNKNOWN` means the cluster state could not be verified or the replica count is outside the fixed baseline while both autoscalers are disabled. `scaling.mode` continues to show the predictive controller's own execution mode, such as `dry-run` in REACTIVE. The dashboard shows both.
 
 ## Verify and calibrate
 

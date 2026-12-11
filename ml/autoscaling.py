@@ -214,7 +214,7 @@ class Controller:
             observation["operating_mode"] = "REACTIVE"
         elif self.settings.effective_mode == "live":
             observation["operating_mode"] = "PREDICTIVE"
-        else:
+        elif replicas.desired == MIN_REPLICAS:
             observation["operating_mode"] = "FIXED"
         metrics = sample()
         current = metrics.get("current_request_rate_rps")
