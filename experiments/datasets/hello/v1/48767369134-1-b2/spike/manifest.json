@@ -1,0 +1,78 @@
+{
+  "run_id": "48767369134-1-b2-spike",
+  "workload": "spike",
+  "endpoint": "/api/hello",
+  "start_epoch_ms": 1796986925014,
+  "duration_seconds": 180,
+  "sample_interval_seconds": 5,
+  "scenario": {
+    "timeUnit": "1s",
+    "preAllocatedVUs": 10,
+    "maxVUs": 25,
+    "gracefulStop": "5s",
+    "executor": "ramping-arrival-rate",
+    "startRate": 14,
+    "stages": [
+      {
+        "duration": "55s",
+        "target": 14
+      },
+      {
+        "duration": "5s",
+        "target": 70
+      },
+      {
+        "duration": "20s",
+        "target": 70
+      },
+      {
+        "duration": "5s",
+        "target": 14
+      },
+      {
+        "duration": "95s",
+        "target": 14
+      }
+    ]
+  },
+  "queries": {
+    "actual_rps": "sum(rate(http_server_requests_seconds_count{job=\"order-service\",uri=\"/api/hello\"}[15s]))",
+    "p95_latency_ms": "1000 * histogram_quantile(0.95,sum by (le)(rate(http_server_requests_seconds_bucket{job=\"order-service\",uri=\"/api/hello\"}[15s])))",
+    "jvm_memory_mb": "\n        sum(jvm_memory_used_bytes{job=\"order-service\"}) / 1024 / 1024\n    ",
+    "process_cpu_usage": "\n        process_cpu_usage{job=\"order-service\"}\n    ",
+    "cpu_cores_used": "sum(rate(process_cpu_time_ns_total{job=\"order-service\"}[15s])) / 1e9",
+    "total_requests": "sum(http_server_requests_seconds_count{job=\"order-service\",uri=\"/api/hello\"})",
+    "replica_count": "sum(up{job=\"order-service\"})"
+  },
+  "rows": 36,
+  "missing": {
+    "timestamp_utc": 0,
+    "elapsed_seconds": 0,
+    "run_id": 0,
+    "workload": 0,
+    "target_endpoint": 0,
+    "offered_rps": 0,
+    "failed_requests": 0,
+    "dropped_iterations": 0,
+    "k6_requests": 0,
+    "actual_rps": 0,
+    "p95_latency_ms": 0,
+    "jvm_memory_mb": 0,
+    "process_cpu_usage": 0,
+    "cpu_cores_used": 0,
+    "total_requests": 0,
+    "replica_count": 0,
+    "container_memory_mb": 0
+  },
+  "valid": true,
+  "requests": 3920,
+  "achieved_rps": 21.77758062691319,
+  "p95_ms": 0.5985397,
+  "failed_requests": 0,
+  "failed_checks": 0,
+  "dropped_iterations": 0,
+  "events_outside_sampling_grid": {
+    "http_reqs": 1,
+    "http_req_failed": 0
+  }
+}

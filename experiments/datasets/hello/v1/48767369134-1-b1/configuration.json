@@ -1,0 +1,30 @@
+{
+  "batch": "48767369134-1-b1",
+  "git_sha": "6e43dc694c626f2b17fa0777dbe4c69a3d06b903",
+  "hardware": [
+    "Architecture:                            x86_64",
+    "CPU(s):                                  4",
+    "Model name:                              AMD EPYC 9V74 80-Core Processor"
+  ],
+  "image_id": "sha256:9537d61f6cf071f8c2a347337785d900704c7ada2b7345ae924f250031d8e936",
+  "profile": "demo",
+  "cgroup_cpu_quota": 20000,
+  "cgroup_cpu_period": 100000,
+  "cgroup_memory_bytes": 268435456,
+  "safe_rps": 70,
+  "safe_capacity_source": "hello-capacity-actions-48761382759.json",
+  "order": [
+    "constant",
+    "ramp-up",
+    "spike",
+    "periodic"
+  ],
+  "replicas": 1,
+  "autoscaling": false,
+  "prometheus": "prom/prometheus:v3.5.0",
+  "k6": "grafana/k6:0.57.0",
+  "scrape_interval_seconds": 5,
+  "warmup_seconds": 45,
+  "cooldown_seconds": 30,
+  "workflow_run_id": "48767369134"
+}
