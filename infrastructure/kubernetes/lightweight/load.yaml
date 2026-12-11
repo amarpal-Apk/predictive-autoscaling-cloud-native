@@ -53,7 +53,7 @@ spec:
       containers:
         - name: k6
           image: grafana/k6:0.57.0
-          args: [run, /scripts/hello.js]
+          args: [run, --quiet, /scripts/hello.js]
           env:
             - name: OFFERED_RPS
               value: "20"

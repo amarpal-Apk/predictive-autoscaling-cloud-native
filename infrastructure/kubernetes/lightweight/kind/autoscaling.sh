@@ -15,6 +15,22 @@ finish() {
 }
 trap finish EXIT
 
+one_ready_pod() {
+  k get pods -l app=order-service -o json | jq -e '
+    .items | length == 1 and all(.[]; .metadata.deletionTimestamp == null
+      and .status.containerStatuses[0].ready == true
+      and .status.containerStatuses[0].restartCount == 0)'
+}
+wait_for_one_pod() {
+  for _ in {1..45}; do
+    if one_ready_pod > /dev/null; then return; fi
+    sleep 2
+  done
+  echo "Order Service did not settle at one ready pod" >&2
+  k get pods -l app=order-service -o wide >&2
+  return 1
+}
+
 scaling() { curl -fsS --max-time 3 http://127.0.0.1:18091/scaling; }
 wait_state() {
   local name=$1 filter=$2 state
@@ -49,6 +65,7 @@ finish_load() {
 # Start from the frozen Deployment, with one ready pod and observer-only RBAC.
 k scale deploy/order-service --replicas=1
 k rollout status deploy/order-service --timeout=180s
+wait_for_one_pod
 k get deployment order-service -o json > "$out/calibration-deployment.json"
 k exec deploy/order-service -- sh -ec '
   cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max
@@ -60,10 +77,10 @@ grep -F -- '-Xms32m -Xmx96m -XX:+UseSerialGC -XX:ActiveProcessorCount=1' "$out/c
 k auth can-i get deployment/order-service --subresource=scale --as="$account"
 [[ $(k auth can-i update deployment/order-service --subresource=scale --as="$account" || true) == no ]]
 [[ $(k auth can-i get secrets --as="$account" || true) == no ]]
-k get pods -l app=order-service -o json | jq -e '.items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'
+one_ready_pod
 start_load 70 60 50 4158
 finish_load capacity-70rps
-k get pods -l app=order-service -o json | jq -e '.items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'
+one_ready_pod
 printf '%s\n' '70 RPS verified for one replica in this Kind run' | tee "$out/capacity-verdict.txt"
 
 # Qualification above gates this opt-in. Exercise a real API 403 before adding
