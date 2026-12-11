@@ -2,22 +2,22 @@
 
 Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on 2026-12-11. The existing clean cloud checkout was fast-forwarded from `4935082`. The audit covers the Git history, application and tests, infrastructure, experiment scripts, offline forecasting, and representative stored artifacts. The original audit left source, runtime configuration, and experiment data as committed. The subsequent baseline repair is recorded below.
 
-## Current repository audit and revised baseline
+## Final architecture audit
 
-This audit used the existing configured repository, `amarpal-Apk/predictive-autoscaling-cloud-native`, for the project also referred to as intelligent-cloud-native-autoscaling. Latest GitHub `main` resolved to `0348ef8`. The inspected checkout was `refactor/final-lightweight-architecture` at `5c623d7`, with local Java and Docker baseline repairs. The revised documentation is stacked on the still-open ML PR at `02de15d` to retain its references while replacing the proposed stateless-only architecture from PR #2. Subsequent milestone branches must start from the latest `main`.
+The Cloud checkout was connected. At inspection the branch was `codex/workload-prediction` at `02de15d`, with the baseline Docker and Java repairs still present as local changes. `main` was `0348ef8`, and [ML PR #1](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/pull/1) was open as a draft. The documentation branch is based on that ML commit so the architecture review can be isolated from the existing ML diff. This update changes documentation only.
 
-| Area | State | Evidence and gap |
+| Milestone area | State | Verified inventory and remaining gap |
 | --- | --- | --- |
-| Order Service and PostgreSQL | Complete for existing baseline | Existing CRUD, entities, repositories and business logic were inspected. Previous Cloud verification recorded 13 Java tests and live PostgreSQL, REST and health checks. Baseline repairs remain present as local changes. |
-| Hello workload and optional database | Pending | Current routes include `/api/test` and order APIs. `/api/hello` is absent. Startup, Compose ordering and readiness currently depend on PostgreSQL. Database-free demo mode and the revised JVM, thread and Kubernetes settings are unvalidated. |
-| Compose, observability and load generation | Partial for final demo | Existing Compose and Prometheus configs, k6 scripts, dataset collection and reports are reusable. K3s per-pod scraping, Grafana deployment and hello-specific workloads are pending. |
-| Forecasting | Completed offline, partial for final demo | The archived 30-second comparison, saved Linear Regression artifact and tests are present. The model trailed persistence on the periodic holdout. New hello data and forecast calibration are pending. |
-| Kubernetes and control | Partial testbed only | Existing kind manifests and benchmark scripts are present. Single-node K3s, HPA comparison, live Python scaling, independent HTML dashboard and the two-replica resource calibration are pending. |
-| CI and laptop readiness | Pending | No runnable GitHub Actions workflow was found. No 15-minute run has been measured on the specified Windows 11/WSL2 hardware. |
+| Historical Order Service and Compose | Complete for the old baseline | The code implements database-backed order CRUD and `/api/test`. Compose currently uses PostgreSQL and optional Prometheus, and the Java service still depends on JPA/JDBC. The stateless hello endpoint and final resource settings are pending. |
+| Monitoring and load | Partial for final target | Existing Actuator, Prometheus scrape configuration, ten k6 scripts, historic receipts, validated datasets and run summaries can be reused. Final per-pod scrape discovery and portable `/api/hello` workloads are pending. |
+| Kubernetes | Partial | The existing manifests and capacity/startup tools describe a kind testbed with PostgreSQL and different resource requests. The final single-node K3s manifests, Metrics Server verification and HPA are pending. |
+| Workload prediction | Complete as offline evidence, partial for final target | The existing Linear Regression artifact, held-out metrics, predictions, plot and unit tests are present. The old comparison includes Random Forest as historical evidence. Final training and evaluation need the hello workload, Moving Average as a comparator, and a delay-aware forecast horizon. The prior selected Linear Regression trailed persistence on the periodic holdout, so predictive actuation suitability is unverified. |
+| Controller, dashboard and deployment | Pending | There is no final combined Python runtime, predictive scale integration, HPA comparison, Grafana-off rehearsal or configured GitHub Actions experiment workflow. |
+| Laptop readiness | Pending | The full configured application limit is calculated at 1,408Mi. No 15-minute run has been measured on the target i5/8 GB Windows 11/WSL2 machine. |
 
-For this audit, eight existing Python tests passed, the existing Compose monitoring configuration rendered, and document link and budget checks passed. Java compilation, new training, live services, and K3s experiments were outside this documentation check.
+This audit passed the existing eight Python tests, Compose configuration rendering, and local Markdown link, whitespace and budget checks. It did not start a cluster, repeat Java compilation, train another model, or run load. No K3s executable was available on the Cloud PATH.
 
-The [plan](PROJECT_PLAN.md) lists the remaining work and acceptance checks. The [resource budget](RESOURCE_BUDGET.md) lists the requirements to validate before freezing the experiment baseline. The historical checks below remain evidence for their original revision and settings.
+Current limits, acceptance gates and sequence are in [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md), [project plan](PROJECT_PLAN.md), and [resource budget](RESOURCE_BUDGET.md). The commands and figures below describe historical runs on the previous architecture and should be used with their original revision and conditions.
 
 ## Cloud baseline repair and verification
 
