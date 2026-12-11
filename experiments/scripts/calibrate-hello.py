@@ -138,8 +138,16 @@ def main(output, extended=False):
         report["cgroup_limits"] = dict(quota=quota, period=period, memory=memory)
         if int(quota) * 5 != int(period) or int(memory) != 256 * 1024 * 1024:
             raise RuntimeError("Runner did not enforce the requested CPU and memory limits")
+        if extended:
+            prewarm = stage(output, name, 5, 45, "prewarm")
+            report["stages"].append(prewarm)
+            if any(prewarm[key] for key in ("failed_requests", "failed_checks", "dropped_iterations",
+                                            "container_restarts")) or prewarm["delivered_fraction"] < 0.99:
+                report["screen_stop"] = "prewarm_failed"
+                raise RuntimeError("Pre-warm did not sustain low-rate traffic")
         report["stages"].append(stage(output, name, 5, 30, "warmup"))
         if not report["stages"][-1]["pass"]:
+            report["screen_stop"] = "warmup_failed"
             raise RuntimeError("Warm-up did not meet validation criteria")
         highest = None
         report["screen_stop"] = "sweep_ceiling"
