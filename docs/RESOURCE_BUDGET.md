@@ -31,3 +31,9 @@ With two app replicas and all supporting tools listed above, the calculated limi
 2. Confirm the selected mode before running comparisons. If demo mode omits PostgreSQL, test startup, readiness, route availability and counters with no database reachable. If the database is retained, measure its CPU, memory, connection demand and storage as a fixed supporting workload.
 3. Rehearse for 15 minutes on the specified laptop. Record host and WSL memory pressure, pod CPU/memory, ephemeral storage, dropped traffic, latency, readiness and restart/OOM counts. Check Grafana and the independent dashboard. Remove temporary k6 jobs after load generation.
 4. Freeze the settings only after the observed run meets the agreed demo latency/error bounds, keeps replicas within 1–2 and avoids unexpected restarts, OOM kills or sustained pressure. Record any deviations, fallback mode and retrial. A fallback rehearsal without the full demo scope does not establish full validation.
+
+## Hello calibration
+
+Use one demo-profile replica with autoscaling disabled. Verify the container's actual cgroup CPU quota and memory limit before testing. Use [the calibration protocol](CAPACITY_CALIBRATION.md) for thresholds, remote evidence and local rehearsal. Keep the requested resource, JVM and Tomcat settings during calibration. Freeze the baseline for final datasets only after an enforced-limits run confirms stability. Record hardware and runtime differences for any transfer to the laptop.
+
+Hosted Kind verified the exact app limits and 400 RPS for 60 seconds, followed by a passing 280 RPS headroom trial. Freeze the tested JVM, Tomcat and app resource settings for comparable remote `/api/hello` experiments. On the target laptop, freeze the demonstration load only after its own low-load and stability checks.
