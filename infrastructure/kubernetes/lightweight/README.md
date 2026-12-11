@@ -61,7 +61,7 @@ Prometheus discovers ready Order Service pods by name and scrapes each pod IP ev
 
 ## Service load and replica bounds
 
-The default fixed experiment starts at one replica. Use only 1 or 2 replicas for manual experiments. The optional CPU HPA enforces that range in reactive mode. Delete the HPA before manual scaling or introducing a predictive replica writer. The deployed Python application serves forecasts.
+The default fixed experiment starts at one replica. Use only 1 or 2 replicas for manual experiments. The optional CPU HPA enforces that range in reactive mode. Delete the HPA before manual scaling or introducing a predictive replica writer. The Python application serves forecasts and starts in dry-run mode. See the [predictive controller guide](../../../docs/PREDICTIVE_AUTOSCALING.md) for capacity qualification and mode transitions.
 
 ```bash
 kubectl -n predictive-autoscaling scale deploy/order-service --replicas=2
@@ -72,7 +72,7 @@ kubectl -n predictive-autoscaling logs job/hello-smoke
 kubectl -n predictive-autoscaling delete job hello-smoke
 ```
 
-k6 runs at 20 requests per second for 90 seconds against the Order Service ClusterIP. Fresh HTTP connections exercise Service routing at two replicas. In Prometheus, check `up{job="order-service"}` and `sum by(pod) (rate(http_server_requests_seconds_count{job="order-service",uri="/api/hello",status="200"}[30s]))` during load. To rehearse for 15 minutes, delete any completed Job and apply a temporary copy of `load.yaml` with the script's default duration set to `15m`. Use a UTC run ID for logs and record k6's exit status, per-pod health and metrics, restarts, pressure, and Windows/WSL resource usage.
+k6 runs at 20 requests per second for 90 seconds against the Order Service ClusterIP. Fresh HTTP connections exercise Service routing at two replicas. In Prometheus, check `up{job="order-service"}` and `sum by(pod) (rate(http_server_requests_seconds_count{job="order-service",uri="/api/hello",status="200"}[30s]))` during load. To rehearse for 15 minutes, delete any completed Job and apply a temporary copy of `load.yaml` with the Job’s `DURATION` set to `15m`. Use a UTC run ID for logs and record k6's exit status, per-pod health and metrics, restarts, pressure, and Windows/WSL resource usage.
 
 For the optional CPU HPA, apply `optional/hpa.yaml` and inspect `kubectl -n predictive-autoscaling get hpa`. Its initial target is 70% of the Order Service CPU request.
 

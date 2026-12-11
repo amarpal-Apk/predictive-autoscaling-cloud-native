@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Order Service autoscaling</title>
+<style>
+body { font: 1rem system-ui; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; color: #152439; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; }
+dd { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ccd5e0; }
+</style>
+<h1>Order Service autoscaling</h1>
+<p id="connection" role="status">Loading telemetry…</p>
+<dl id="status"></dl>
+<h2>Recent scaling events</h2>
+<table>
+  <thead><tr><th>Time (UTC)</th><th>Previous</th><th>Desired</th><th>Reason</th><th>Result</th></tr></thead>
+  <tbody id="events"></tbody>
+</table>
+<script>
+const fields = {
+  mode: 'Mode', reason: 'Decision', current_replicas: 'Current replicas',
+  ready_replicas: 'Ready replicas', desired_replicas: 'Desired replicas',
+  current_request_rate_rps: 'Current requests/s', predicted_request_rate_rps: 'Predicted requests/s',
+  effective_capacity_rps: 'Capacity per replica (requests/s)'
+};
+const display = value => typeof value === 'number' ? Number(value.toFixed(2)) : value ?? 'Unavailable';
+async function refresh() {
+  const connection = document.querySelector('#connection');
+  const status = document.querySelector('#status');
+  const events = document.querySelector('#events');
+  try {
+    const response = await fetch('/scaling', {cache: 'no-store', signal: AbortSignal.timeout(4000)});
+    if (!response.ok) throw new Error('Request failed');
+    const data = await response.json();
+    status.replaceChildren();
+    for (const [key, label] of Object.entries(fields)) {
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+      description.textContent = display(data[key]);
+      status.append(term, description);
+    }
+    events.replaceChildren();
+    for (const event of (data.events ?? []).slice().reverse()) {
+      const row = events.insertRow();
+      for (const key of ['timestamp', 'previous_replicas', 'desired_replicas', 'reason', 'result']) {
+        row.insertCell().textContent = display(event[key]);
+      }
+    }
+    connection.textContent = 'Updated ' + new Date().toISOString();
+  } catch {
+    status.replaceChildren();
+    events.replaceChildren();
+    connection.textContent = 'Scaling telemetry unavailable';
+  } finally {
+    setTimeout(refresh, 5000);
+  }
+}
+refresh();
+</script>
+</html>

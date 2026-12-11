@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import ProxyHandler, build_opener
 
+from ml import autoscaling
 from ml.forecast_runtime import FEATURES, HORIZON_SECONDS, SAMPLE_SECONDS, WINDOW, predict
 
 MAX_AGE = 12
@@ -50,6 +51,7 @@ def queries(job, endpoint):
         "jvm_memory_mb": f"sum(jvm_memory_used_bytes{{{selector}}}) / 1024 / 1024",
         "process_cpu_usage": f"sum(process_cpu_usage{{{selector}}})",
         "cpu_cores_used": f"sum(rate(process_cpu_time_ns_total{{{selector}}}[15s])) / 1e9",
+        "scraped_replicas": f"count(({up} == 1) and (time() - timestamp({up}) <= {SCRAPE_MAX_AGE}))",
         "oldest_scrape": f"min(timestamp({up}))",
     }
 
@@ -80,7 +82,7 @@ class Prometheus:
         result, seen = {}, set()
         for item in payload["data"]["result"]:
             field = item["metric"]["forecast_field"]
-            if field not in (*FIELDS, "oldest_scrape") or field in seen:
+            if field not in (*FIELDS, "oldest_scrape", "scraped_replicas") or field in seen:
                 raise ValueError("Unexpected or duplicate metric")
             seen.add(field)
             value = float(item["value"][1])
@@ -171,6 +173,7 @@ class Predictor:
                 healthy=self.model is not None and fresh and reason != "prediction_error",
                 status=reason, endpoint=self.endpoint, history_samples=len(self.history),
                 metrics_fresh=fresh, metrics_age_seconds=age,
+                scraped_replicas=self.values.get("scraped_replicas") if fresh else None,
                 sample_timestamp=utc(self.timestamp),
                 predicted_request_rate_rps=estimate, prediction_available=estimate is not None,
                 prediction_timestamp=utc(self.timestamp) if estimate is not None else None,
@@ -223,7 +226,7 @@ def prometheus_text(status):
     return "\n".join(lines) + "\n"
 
 
-def handler(predictor):
+def handler(predictor, controller=None):
     class Handler(BaseHTTPRequestHandler):
         timeout = 2
 
@@ -232,20 +235,35 @@ def handler(predictor):
 
         def do_GET(self):
             path = urlsplit(self.path).path
-            if path not in ("/health", "/predict", "/status", "/metrics"):
+            if path == "/dashboard":
+                body = Path(__file__).with_name("autoscaling_dashboard.html").read_bytes()
+                self.respond(body, 200, "text/html; charset=utf-8")
+                return
+            if path not in ("/health", "/predict", "/status", "/metrics", "/scaling"):
                 self.send_error(404)
                 return
             status = predictor.status()
             if path == "/metrics":
-                body = prometheus_text(status).encode()
+                metrics = prometheus_text(status)
+                if controller is not None:
+                    metrics += autoscaling.prometheus_metrics(controller.snapshot())
+                body = metrics.encode()
                 code, content_type = 200, "text/plain; version=0.0.4; charset=utf-8"
             else:
+                scaling = controller.snapshot() if controller is not None else {"mode": "off"}
+                if path == "/scaling":
+                    status = scaling
+                elif path == "/status":
+                    status["scaling"] = scaling
                 body = json.dumps(status, allow_nan=False).encode()
                 content_type = "application/json"
                 unavailable = (path == "/health" and not status["healthy"]) or (
                     path == "/predict" and not status["prediction_available"]
                 )
                 code = 503 if unavailable else 200
+            self.respond(body, code, content_type)
+
+        def respond(self, body, code, content_type):
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
@@ -267,9 +285,18 @@ def main():
         model = None
     predictor = Predictor(model, endpoint)
     stop = threading.Event()
+    settings = autoscaling.Settings.from_env(os.environ)
+    if settings.mode != "off" and endpoint != "/api/hello":
+        raise ValueError("Order Service capacity is calibrated only for /api/hello")
+    api = autoscaling.Kubernetes() if settings.mode != "off" else None
+    controller = autoscaling.Controller(settings, api)
+    scaling_worker = threading.Thread(target=autoscaling.run,
+                                      args=(controller, predictor.status, stop), daemon=True)
     worker = threading.Thread(target=poll, args=(client, predictor, stop), daemon=True)
-    with HTTPServer(("0.0.0.0", int(os.getenv("PORT", "8090"))), handler(predictor)) as server:
+    with HTTPServer(("0.0.0.0", int(os.getenv("PORT", "8090"))), handler(predictor, controller)) as server:
         worker.start()
+        if settings.mode != "off":
+            scaling_worker.start()
         logging.info("Prediction service listening on port %s", server.server_port)
         try:
             server.serve_forever()

@@ -6,9 +6,13 @@ Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on
 
 [Hosted run 48767369134](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48767369134) collected eight 180-second hello workloads across two independent one-replica demo batches, with the 70 RPS calibrated ceiling, enforced 200m/256 MiB limits, unchanged JVM/Tomcat settings, and no autoscaling. Imported evidence includes 288 five-second samples, 48,159 k6 requests, 0 failed requests and 0 drops. 8 of 8 datasets passed the quality gate. No missing cells were found in the saved CSVs. See the [dataset protocol and actual results](HELLO_WORKLOAD_DATASETS.md). Historical datasets were preserved.
 
+## Predictive Kubernetes autoscaling
+
+The existing predictor now contains a bounded Order Service controller and a native read-only dashboard. The Kubernetes base deploys it in dry-run until the operator qualifies the current runtime and opts into scale writes. See the [controller, calibration and operating instructions](PREDICTIVE_AUTOSCALING.md).
+
 ## Real-time workload prediction
 
-The [Compose predictor](REALTIME_PREDICTION.md) uses the published Linear Regression model for 30-second forecasts after six consecutive five-second observations. It provides health, status, forecast and Prometheus endpoints. Kubernetes scaling, live forecast-accuracy measurement and closed-loop experiments remain pending.
+The [Compose predictor](REALTIME_PREDICTION.md) uses the published Linear Regression model for 30-second forecasts after six consecutive five-second observations. It provides health, status, forecast and Prometheus endpoints. Live forecast-accuracy measurement and matched policy comparisons remain pending.
 
 Cloud verification passed seven predictor tests and 13 existing training tests. Both Compose variants rendered and the predictor image built and started. A live smoke test verified the sum of two independently scraped Order Service request rates and returned a forecast timestamped 30 seconds ahead. With Prometheus stopped, the forecast endpoint returned HTTP 503 with a null forecast and freshness false. The Compose resource limits were reflected in Docker container settings. The Cloud Docker daemon used the `none` cgroup driver, so runtime enforcement of the 50m CPU and 64 MiB memory limits remains unverified.
 
