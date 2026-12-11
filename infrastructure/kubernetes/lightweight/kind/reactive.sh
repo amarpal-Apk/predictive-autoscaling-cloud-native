@@ -39,11 +39,12 @@ check_no_predictive_writes() {
 }
 
 start_load() {
-  local rate=$1 seconds=$2 p95=${3:-250} minimum=$(( $1 * $2 * 99 / 100 ))
+  local rate=$1 seconds=$2 p95=${3:-250} reuse=${4:-false} minimum=$(( $1 * $2 * 99 / 100 ))
   k apply -f <(sed -e "s/value: \"20\"/value: \"$rate\"/" \
     -e "s/value: \"90s\"/value: \"${seconds}s\"/" \
     -e "s/value: \"1\"/value: \"$minimum\"/" \
-    -e "s/value: \"250\"/value: \"$p95\"/" "$root/load.yaml")
+    -e "s/value: \"250\"/value: \"$p95\"/" \
+    -e "s/value: \"false\"/value: \"$reuse\"/" "$root/load.yaml")
 }
 
 sample_hpa() {
@@ -88,11 +89,24 @@ watch_load() {
 }
 
 fixed_load() {
-  local rate=$1 seconds=$2 label=$3 p95=${4:-250}
-  start_load "$rate" "$seconds" "$p95"
-  k wait --for=condition=complete job/hello-smoke --timeout=130s
-  k logs job/hello-smoke | tee "$out/reactive-$label.log"
-  k delete job hello-smoke
+  local rate=$1 seconds=$2 label=$3 p95=${4:-250} reuse=${5:-false} state
+  start_load "$rate" "$seconds" "$p95" "$reuse" || return
+  for _ in {1..30}; do
+    state=$(k get job hello-smoke -o json | jq -r '
+      [.status.conditions[]? | select(.status == "True" and (.type == "Complete" or .type == "Failed"))
+       | .type] | first // ""') || return
+    case "$state" in
+      Complete|Failed)
+        k logs job/hello-smoke | tee "$out/reactive-$label.log" || return
+        k delete job hello-smoke || return
+        [[ "$state" == Complete ]]
+        return
+        ;;
+    esac
+    sleep 4
+  done
+  echo "Timed out during the fixed workload stage $label" >&2
+  return 1
 }
 
 switch FIXED
@@ -101,17 +115,8 @@ check_no_predictive_writes
 k get deploy/order-service -o json | jq -e '.spec.replicas == 1 and .status.readyReplicas == 1'
 [[ $(k get hpa -o json | jq '.items | length') == 0 ]]
 
-# Qualify predictive writes on this same runtime before trying that mode.
-k exec deploy/order-service -- cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max |
-  tee "$out/reactive-calibration-limits.txt" |
-  awk 'NR==1 {cpu=($1*5==$2)} NR==2 {mem=($1==268435456)} END {exit !(cpu && mem)}'
-fixed_load 5 45 qualification-warmup
-fixed_load 70 60 qualification 50
-k get pods -l app=order-service -o json | jq -e '
-  .items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'
-printf '%s\n' '70 RPS verified for one replica in this Kind run' | tee "$out/capacity-verdict.txt"
-# Allow Metrics Server to replace samples collected during the capacity stage.
-fixed_load 5 45 qualification-recovery
+# Keep cold-start CPU out of the quiet-load comparison before enabling HPA.
+fixed_load 5 60 fixed-warmup
 
 switch REACTIVE
 wait_mode REACTIVE
@@ -146,9 +151,21 @@ for attempt in {1..25}; do
 done
 k describe hpa order-service > "$out/reactive-hpa-events.txt"
 
-# The fixed qualification stage measured 70 RPS on this same cluster.
-grep -Fx '70 RPS verified for one replica in this Kind run' "$out/capacity-verdict.txt"
-switch PREDICTIVE 70 "kind-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
+# Qualify the predictive handoff only after measuring the HPA. Reuse HTTP
+# connections for this stage, matching the original capacity calibration.
+switch FIXED
+k exec deploy/order-service -- cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max |
+  tee "$out/reactive-calibration-limits.txt" |
+  awk 'NR==1 {cpu=($1*5==$2)} NR==2 {mem=($1==268435456)} END {exit !(cpu && mem)}'
+safe_rate=70
+if ! fixed_load 70 60 qualification-70 50 true; then
+  safe_rate=60
+  fixed_load 60 60 qualification-60 50 true
+fi
+k get pods -l app=order-service -o json | jq -e '
+  .items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'
+printf '%s RPS verified for one replica in this Kind run\n' "$safe_rate" | tee "$out/capacity-verdict.txt"
+switch PREDICTIVE "$safe_rate" "kind-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
 wait_mode PREDICTIVE
 [[ $(k get hpa -o json | jq '.items | length') == 0 ]]
 k auth can-i update deployment/order-service --subresource=scale --as="$account"

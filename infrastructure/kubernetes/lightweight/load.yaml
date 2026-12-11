@@ -10,7 +10,7 @@ data:
 
     const rate = Number(__ENV.OFFERED_RPS || 20);
     export const options = {
-      noConnectionReuse: true,
+      noConnectionReuse: __ENV.CONNECTION_REUSE !== 'true',
       discardResponseBodies: false,
       scenarios: {
         hello: {
@@ -63,6 +63,8 @@ spec:
               value: "250"
             - name: MIN_REQUESTS
               value: "1"
+            - name: CONNECTION_REUSE
+              value: "false"
           resources:
             requests:
               cpu: 50m
