@@ -54,7 +54,7 @@ sample_hpa() {
     --argjson hpa "$hpa" --argjson deployment "$deployment" --argjson cpu "$cpu" '
     {at: $at, phase: $phase, configured: $deployment.spec.replicas,
      ready: ($deployment.status.readyReplicas // 0),
-     hpa_desired: ($hpa.status.desiredReplicas // null),
+     hpa_desired: ($hpa.status.desiredReplicas | if . == 0 then null else . end),
      utilization: ($hpa.status.currentMetrics[0].resource.current.averageUtilization // null),
      average_cpu: ($hpa.status.currentMetrics[0].resource.current.averageValue // null),
      pods: [$cpu.items[] | select(.metadata.name | startswith("order-service-"))
@@ -102,7 +102,8 @@ jq -e '.spec | .minReplicas == 1 and .maxReplicas == 2 and
 k get deploy order-service -o json | jq -e '.spec.template.spec.containers[0].resources.requests.cpu == "50m"'
 
 watch_load 5 35 warmup
-jq -se 'any(.[]; .phase == "warmup" and .utilization != null and (.pods | length) >= 1)' "$out/reactive-samples.jsonl"
+jq -se 'any(.[]; .phase == "warmup" and .utilization != null and (.pods | length) >= 1)
+  and all(.[]; .phase != "warmup" or .configured == 1)' "$out/reactive-samples.jsonl"
 watch_load 70 135 high-70
 if ! jq -se 'any(.[]; .phase == "high-70" and .ready == 2)' "$out/reactive-samples.jsonl"; then
   # The prior capacity milestone confirmed 100 RPS for 60 seconds. Use this
@@ -115,7 +116,17 @@ check_no_predictive_writes
 watch_load 5 135 recovery
 jq -se 'any(.[]; .phase == "recovery" and .configured == 1 and .ready == 1)' "$out/reactive-samples.jsonl"
 check_no_predictive_writes
-k get --raw "$proxy/predict" | jq -e '.prediction_available and .metrics_fresh' > "$out/reactive-forecast.txt"
+for attempt in {1..25}; do
+  if k get --raw "$proxy/predict" 2>/dev/null |
+    jq -e '.prediction_available and .metrics_fresh' > "$out/reactive-forecast.txt"; then
+    break
+  fi
+  if [[ "$attempt" == 25 ]]; then
+    echo "Forecast did not recover after HPA scale-down" >&2
+    exit 1
+  fi
+  sleep 2
+done
 k describe hpa order-service > "$out/reactive-hpa-events.txt"
 
 # The preceding predictive integration qualified 70 RPS on this same cluster.

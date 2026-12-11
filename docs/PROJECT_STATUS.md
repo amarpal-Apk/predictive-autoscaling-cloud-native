@@ -6,6 +6,10 @@ Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on
 
 [Hosted run 48767369134](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48767369134) collected eight 180-second hello workloads across two independent one-replica demo batches, with the 70 RPS calibrated ceiling, enforced 200m/256 MiB limits, unchanged JVM/Tomcat settings, and no autoscaling. Imported evidence includes 288 five-second samples, 48,159 k6 requests, 0 failed requests and 0 drops. 8 of 8 datasets passed the quality gate. No missing cells were found in the saved CSVs. See the [dataset protocol and actual results](HELLO_WORKLOAD_DATASETS.md). Historical datasets were preserved.
 
+## Reactive HPA comparison
+
+Order Service has a Metrics Server-backed CPU HPA. The [mode switching and calibration guide](REACTIVE_HPA.md) describes the 70% utilization target, the 1–2 replica policy, and the hosted comparison checks.
+
 ## Predictive Kubernetes autoscaling
 
 The existing predictor now contains a bounded Order Service controller and a native read-only dashboard. The Kubernetes base deploys it in dry-run until the operator qualifies the current runtime and opts into scale writes. See the [controller, calibration and operating instructions](PREDICTIVE_AUTOSCALING.md).
