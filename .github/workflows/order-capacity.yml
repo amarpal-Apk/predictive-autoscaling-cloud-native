@@ -1,0 +1,66 @@
+name: Order Service capacity
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/order-service-capacity]
+    paths:
+      - .github/workflows/order-capacity.yml
+      - experiments/scripts/calibrate-hello.py
+      - infrastructure/kubernetes/capacity-demo.yaml
+      - load-tests/k6/hello-capacity.js
+
+permissions:
+  contents: read
+
+concurrency:
+  group: order-capacity-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  calibrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      KUBECONFIG: ${{ runner.temp }}/order-capacity.kubeconfig
+      RESULTS: ${{ runner.temp }}/order-capacity-results
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Kubernetes tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/capacity-bin" "$RESULTS"
+          GOBIN="$RUNNER_TEMP/capacity-bin" go install sigs.k8s.io/kind@v0.27.0
+          cd "$RUNNER_TEMP/capacity-bin"
+          release=https://dl.k8s.io/release/v1.32.2/bin/linux/amd64
+          curl -fsSLO "$release/kubectl"
+          curl -fsSLO "$release/kubectl.sha256"
+          printf '%s  kubectl\n' "$(cat kubectl.sha256)" | sha256sum -c
+          chmod +x kubectl
+          echo "$RUNNER_TEMP/capacity-bin" >> "$GITHUB_PATH"
+      - name: Build and load only the demo image
+        run: |
+          docker build --platform linux/amd64 -t order-service-capacity:test services/order-service
+          docker pull --platform linux/amd64 grafana/k6:0.57.0
+          kind create cluster --name capacity --image kindest/node:v1.32.2 --wait 120s
+          kind load docker-image --name capacity order-service-capacity:test
+      - name: Calibrate one replica
+        run: python3 experiments/scripts/calibrate-hello.py "$RESULTS"
+      - name: Save failure diagnostics
+        if: failure()
+        run: |
+          mkdir -p "$RESULTS"
+          kubectl -n order-capacity get pods -o wide > "$RESULTS/pods.txt" 2>&1 || true
+          kubectl -n order-capacity logs deployment/order-service > "$RESULTS/order-service.log" 2>&1 || true
+      - name: Upload raw samples and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: order-capacity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RESULTS }}
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Delete temporary cluster
+        if: always()
+        run: if command -v kind >/dev/null; then kind delete cluster --name capacity; fi
