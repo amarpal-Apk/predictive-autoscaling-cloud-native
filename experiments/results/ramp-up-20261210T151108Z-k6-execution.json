@@ -1,0 +1,27 @@
+{
+  "workload": "ramp-up",
+  "run_id": "20261210T151108Z",
+  "executable": "C:\\Users\\ajita\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+  "arguments": [
+    "run",
+    "--rm",
+    "--pull=never",
+    "-v",
+    "D:\\Mtech-project\\load-tests\\k6:/scripts:ro",
+    "-v",
+    "D:\\Mtech-project\\experiments\\results:/results",
+    "-e",
+    "BASE_URL=http://host.docker.internal:8080",
+    "sha256:70af91f86cd8e142e0544a4edaf79835a80033f71974b92edd5ac36fd4442a7b",
+    "run",
+    "--summary-export=/results/.ramp-up-20261210T151108Z-3fed3b694452403d973227802420c5c4-k6.json",
+    "/scripts/m5-ramp-up.js"
+  ],
+  "image": "grafana/k6:0.57.0",
+  "image_id": "sha256:70af91f86cd8e142e0544a4edaf79835a80033f71974b92edd5ac36fd4442a7b",
+  "target_url": "http://host.docker.internal:8080/api/test",
+  "started_utc": "2026-12-10T15:11:12.5549303+00:00",
+  "finished_utc": "2026-12-10T15:15:14.6440031+00:00",
+  "exit_code": 0,
+  "summary_published": true
+}

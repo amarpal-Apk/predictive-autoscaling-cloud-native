@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "experiment": "variable",
+  "run_id": "20261210T152908Z",
+  "status": "collection_finished",
+  "collector_command": "experiments/scripts/collect-metrics-m5.py --workload variable --run-id 20261210T152908Z",
+  "container_runtime": "Docker python:3.12-slim",
+  "powershell_collector_command_template": "docker run --rm -v <repo>:/workspace -w /workspace python:3.12-slim python experiments/scripts/collect-metrics-m5.py --workload <workload> --run-id <run-id>",
+  "k6_script": "load-tests/k6/m5-variable.js",
+  "target_url": "http://host.docker.internal:8080/api/test",
+  "prometheus_url": "http://host.docker.internal:9090",
+  "sampling_interval_seconds": 5,
+  "configured_arrival_rate": {
+    "executor": "ramping-arrival-rate",
+    "time_unit": "1s",
+    "pre_allocated_vus": 10,
+    "max_vus": 40,
+    "start_rate_rps": 3,
+    "active_duration_seconds": 360,
+    "stages": [
+      {
+        "duration_seconds": 45,
+        "target_rps": 3
+      },
+      {
+        "duration_seconds": 45,
+        "target_rps": 8
+      },
+      {
+        "duration_seconds": 45,
+        "target_rps": 14
+      },
+      {
+        "duration_seconds": 45,
+        "target_rps": 6
+      },
+      {
+        "duration_seconds": 45,
+        "target_rps": 18
+      },
+      {
+        "duration_seconds": 45,
+        "target_rps": 8
+      },
+      {
+        "duration_seconds": 45,
+        "target_rps": 12
+      },
+      {
+        "duration_seconds": 45,
+        "target_rps": 3
+      }
+    ],
+    "configured_rates_are_targets_not_measured_throughput": true
+  },
+  "collection_duration_seconds": 420,
+  "collection_buffer_seconds": 60,
+  "prometheus_metric_verification": {
+    "counter_metric": "http_server_requests_seconds_count",
+    "counter_labels_verified": [
+      "job",
+      "uri",
+      "status"
+    ],
+    "api_uri": "/api/test",
+    "observed_status_values": [
+      "200"
+    ],
+    "histogram_metric": "http_server_requests_seconds_bucket",
+    "histogram_labels_verified": [
+      "job",
+      "uri",
+      "le"
+    ]
+  },
+  "http_preflight": {
+    "api": "http://host.docker.internal:8080/api/test",
+    "prometheus_readiness": "http://host.docker.internal:9090/-/ready",
+    "actuator": "http://host.docker.internal:8080/actuator/prometheus"
+  },
+  "promql": {
+    "request_rate_rps": "sum(rate(http_server_requests_seconds_count{job=\"order-service\"}[1m]))",
+    "api_request_rate_rps": "sum(rate(http_server_requests_seconds_count{ job=\"order-service\", uri=\"/api/test\" }[1m]))",
+    "api_http_failures_rps": "( sum(rate(http_server_requests_seconds_count{ job=\"order-service\", uri=\"/api/test\", status=~\"[1-5][0-9][0-9]\", status!~\"2..\" }[1m])) or ( 0 * sum(rate(http_server_requests_seconds_count{ job=\"order-service\", uri=\"/api/test\", status=~\"[1-5][0-9][0-9]\" }[1m])) unless sum(http_server_requests_seconds_count{ job=\"order-service\", uri=\"/api/test\", status=~\"[1-5][0-9][0-9]\", status!~\"2..\" }) ) ) unless sum(http_server_requests_seconds_count{ job=\"order-service\", uri=\"/api/test\", status!~\"[1-5][0-9][0-9]\" })",
+    "api_p95_latency_ms": "1000 * histogram_quantile( 0.95, sum by (le) ( rate(http_server_requests_seconds_bucket{ job=\"order-service\", uri=\"/api/test\" }[1m]) ) )",
+    "request_p95_latency_ms": "1000 * histogram_quantile( 0.95, sum by (le) ( rate(http_server_requests_seconds_bucket{ job=\"order-service\" }[1m]) ) )",
+    "total_requests": "sum(http_server_requests_seconds_count{job=\"order-service\"})",
+    "jvm_memory_mb": "sum(jvm_memory_used_bytes{job=\"order-service\"}) / 1024 / 1024",
+    "process_cpu_usage": "max(process_cpu_usage{job=\"order-service\"})",
+    "system_cpu_usage": "max(system_cpu_usage{job=\"order-service\"})",
+    "api_total_requests_baseline": "sum(http_server_requests_seconds_count{ job=\"order-service\", uri=\"/api/test\" })",
+    "preflight_counter_labels": "count by (uri, status) ( http_server_requests_seconds_count{ job=\"order-service\", uri=\"/api/test\" } )",
+    "preflight_histogram_labels": "count by (uri, le) ( http_server_requests_seconds_bucket{ job=\"order-service\", uri=\"/api/test\" } )",
+    "preflight_scrape_health": "min(up{job=\"order-service\"} and (time() - timestamp(up{job=\"order-service\"}) <= 15))"
+  },
+  "output_paths": {
+    "dataset": "experiments/datasets/variable-20261210T152908Z-traffic.csv",
+    "k6_summary": "experiments/results/variable-20261210T152908Z-k6-summary.json",
+    "k6_execution": "experiments/results/variable-20261210T152908Z-k6-execution.json",
+    "validation_report": "experiments/results/variable-20261210T152908Z-validation.json",
+    "metadata": "experiments/results/variable-20261210T152908Z-metadata.json",
+    "experiment_summary": "experiments/results/variable-20261210T152908Z-summary.md"
+  },
+  "collector_started_utc": "2026-12-10T15:29:11.766761+00:00",
+  "collector_finished_utc": "2026-12-10T15:36:10.900467+00:00",
+  "k6_started_utc": "2026-12-10T15:29:13.946000+00:00",
+  "k6_finished_utc": "2026-12-10T15:35:12.400000+00:00",
+  "api_counter_increase_first_observed_utc": "2026-12-10T15:29:16.772476+00:00",
+  "k6_start_observation_uncertainty_seconds": 5,
+  "activity_detection_note": "The first increase in the API request counter is observed at a sample boundary and may include unrelated /api/test requests; k6 first/last iteration times are derived from custom k6 metrics during validation.",
+  "api_total_requests_before_collection": 7269.0,
+  "query_warnings": [
+    {
+      "timestamp_utc": "2026-12-10T15:29:11.778189+00:00",
+      "metric": "api_p95_latency_ms",
+      "error": "Prometheus returned a non-finite value: nan"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:33:15.855931+00:00",
+      "metric": "api_activity_counter",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:33:20.855862+00:00",
+      "metric": "api_http_failures_rps",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:33:20.855862+00:00",
+      "metric": "request_p95_latency_ms",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:33:20.855862+00:00",
+      "metric": "system_cpu_usage",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:33:20.855862+00:00",
+      "metric": "api_activity_counter",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:34:00.888563+00:00",
+      "metric": "process_cpu_usage",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:34:00.888563+00:00",
+      "metric": "api_activity_counter",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:34:20.891864+00:00",
+      "metric": "request_rate_rps",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:34:20.891864+00:00",
+      "metric": "request_p95_latency_ms",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:34:20.891864+00:00",
+      "metric": "system_cpu_usage",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "timestamp_utc": "2026-12-10T15:34:20.891864+00:00",
+      "metric": "api_activity_counter",
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    }
+  ],
+  "interruptions": [],
+  "skipped_sample_slots": 0,
+  "sample_count": 84,
+  "interrupted": false,
+  "k6_start_delay_seconds": 2.179239,
+  "validation_outcome": "passed_with_warnings",
+  "validated_utc": "2026-12-10T15:36:17.407415+00:00",
+  "k6_summary": {
+    "available": true,
+    "summary_file": "experiments/results/variable-20261210T152908Z-k6-summary.json",
+    "completed_http_requests": 3235,
+    "completed_iterations": 3235,
+    "dropped_iterations": 4,
+    "dropped_iterations_source": "exported counter",
+    "http_request_failure_rate": 0,
+    "http_request_failure_count": 0,
+    "checks_passed": 3235,
+    "checks_failed": 0,
+    "http_request_duration_ms": {
+      "avg": 7.143298863369394,
+      "med": 3.278719,
+      "p(90)": 4.9398324,
+      "p(95)": 6.633459799999995,
+      "max": 1341.027169
+    },
+    "k6_started_utc": "2026-12-10T15:29:13.946000+00:00",
+    "k6_finished_utc": "2026-12-10T15:35:12.400000+00:00",
+    "start_timestamp_source": "first k6 iteration custom Trend",
+    "finish_timestamp_source": "last k6 iteration custom Trend"
+  },
+  "k6_execution": {
+    "workload": "variable",
+    "run_id": "20261210T152908Z",
+    "executable": "C:\\Users\\ajita\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+    "arguments": [
+      "run",
+      "--rm",
+      "--pull=never",
+      "-v",
+      "D:\\Mtech-project\\load-tests\\k6:/scripts:ro",
+      "-v",
+      "D:\\Mtech-project\\experiments\\results:/results",
+      "-e",
+      "BASE_URL=http://host.docker.internal:8080",
+      "sha256:70af91f86cd8e142e0544a4edaf79835a80033f71974b92edd5ac36fd4442a7b",
+      "run",
+      "--summary-export=/results/.variable-20261210T152908Z-d27266b727ef438894b84325ff140360-k6.json",
+      "/scripts/m5-variable.js"
+    ],
+    "image": "grafana/k6:0.57.0",
+    "image_id": "sha256:70af91f86cd8e142e0544a4edaf79835a80033f71974b92edd5ac36fd4442a7b",
+    "target_url": "http://host.docker.internal:8080/api/test",
+    "started_utc": "2026-12-10T15:29:12.0111475+00:00",
+    "finished_utc": "2026-12-10T15:35:13.8239077+00:00",
+    "exit_code": 0,
+    "summary_published": true
+  },
+  "validation_report": "experiments/results/variable-20261210T152908Z-validation.json",
+  "experiment_summary": "experiments/results/variable-20261210T152908Z-summary.md",
+  "validation_summary": {
+    "outcome": "passed_with_warnings",
+    "sample_count": 84,
+    "expected_sample_count": 84,
+    "estimated_missing_interior_slots": 0,
+    "observed_span_seconds": 414.106974,
+    "sample_interval_seconds": {
+      "count": 83,
+      "median": 4.999992,
+      "min": 4.100141,
+      "max": 5.149356,
+      "outliers_outside_4_to_6_seconds": [],
+      "gaps_over_10_seconds": []
+    },
+    "missing_values_by_column": {
+      "request_rate_rps": 1,
+      "api_request_rate_rps": 0,
+      "api_http_failures_rps": 1,
+      "api_p95_latency_ms": 1,
+      "request_p95_latency_ms": 2,
+      "total_requests": 0,
+      "jvm_memory_mb": 0,
+      "process_cpu_usage": 1,
+      "system_cpu_usage": 2
+    },
+    "measurement_summaries": {
+      "request_rate_rps": {
+        "count": 83,
+        "min": 0.2545593396003418,
+        "median": 9.57468438661023,
+        "max": 14.92835842606735,
+        "mean": 7.969906190112023
+      },
+      "api_request_rate_rps": {
+        "count": 84,
+        "min": 0.0,
+        "median": 9.306839360705629,
+        "max": 14.655611317186704,
+        "mean": 7.725452944028645
+      },
+      "api_http_failures_rps": {
+        "count": 83,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "api_p95_latency_ms": {
+        "count": 83,
+        "min": 0.95,
+        "median": 0.9662671232876713,
+        "max": 11.32461909999999,
+        "mean": 1.192717899429707
+      },
+      "request_p95_latency_ms": {
+        "count": 82,
+        "min": 0.9806451612903225,
+        "median": 0.9943536960845754,
+        "max": 653.1929414999998,
+        "mean": 19.213545794129402
+      },
+      "total_requests": {
+        "count": 84,
+        "min": 7630.0,
+        "median": 9206.0,
+        "max": 10978.0,
+        "mean": 9322.97619047619
+      },
+      "jvm_memory_mb": {
+        "count": 84,
+        "min": 127.79364013671875,
+        "median": 134.5508575439453,
+        "max": 141.1954116821289,
+        "mean": 134.65460386730376
+      },
+      "process_cpu_usage": {
+        "count": 83,
+        "min": 0.00025043826696719256,
+        "median": 0.0015128593040847202,
+        "max": 0.06614173228346457,
+        "mean": 0.004011712703898598
+      },
+      "system_cpu_usage": {
+        "count": 82,
+        "min": 0.008793874872032885,
+        "median": 0.02203177704200648,
+        "max": 0.23915291417454762,
+        "mean": 0.028203870806643834
+      }
+    },
+    "reasons": [
+      "Collector recorded 12 Prometheus query warning(s).",
+      "One or more metric cells are missing; blank CSV values remain missing and were not replaced with zero.",
+      "k6 reported dropped iterations."
+    ]
+  }
+}

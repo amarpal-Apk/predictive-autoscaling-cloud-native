@@ -1,0 +1,380 @@
+{
+  "target": "api_request_rate_rps",
+  "horizon_samples": 1,
+  "nominal_horizon_seconds": 5,
+  "evaluation_mode": "independent_repeats",
+  "split": "fit on four original runs and test on four later independent runs",
+  "ridge_alpha": 1e-06,
+  "ridge_lags": 3,
+  "ridge_negative_predictions_clipped_to_zero": true,
+  "inputs": {
+    "ramp-up": {
+      "source_run_id": "20261210T155121Z",
+      "dataset": "experiments/datasets/ramp-up-20261210T155121Z-traffic.csv",
+      "validation_report": "experiments/results/ramp-up-20261210T155121Z-validation.json",
+      "validation_outcome": "passed_with_warnings",
+      "dropped_iterations": 0,
+      "source_rows": 60,
+      "first_source_timestamp_utc": "2026-12-10T15:51:26.139036+00:00",
+      "last_source_timestamp_utc": "2026-12-10T15:56:21.111910+00:00",
+      "warmup_rows": 3,
+      "missing_target_timestamps_utc": [
+        "2026-12-10T15:52:36.141509+00:00"
+      ],
+      "excluded_examples": [
+        {
+          "timestamp_utc": "2026-12-10T15:52:36.141509+00:00",
+          "reason": "missing target"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:52:41.142432+00:00",
+          "reason": "missing lag"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:52:46.138127+00:00",
+          "reason": "missing lag"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:52:51.138040+00:00",
+          "reason": "missing lag"
+        }
+      ],
+      "eligible_examples": 53,
+      "first_scored_timestamp_utc": "2026-12-10T15:51:41.135573+00:00",
+      "last_scored_timestamp_utc": "2026-12-10T15:56:21.111910+00:00"
+    },
+    "spike": {
+      "source_run_id": "20261210T155634Z",
+      "dataset": "experiments/datasets/spike-20261210T155634Z-traffic.csv",
+      "validation_report": "experiments/results/spike-20261210T155634Z-validation.json",
+      "validation_outcome": "passed_with_warnings",
+      "dropped_iterations": 0,
+      "source_rows": 74,
+      "first_source_timestamp_utc": "2026-12-10T15:56:37.836681+00:00",
+      "last_source_timestamp_utc": "2026-12-10T16:02:42.793339+00:00",
+      "warmup_rows": 3,
+      "missing_target_timestamps_utc": [
+        "2026-12-10T15:59:12.815686+00:00"
+      ],
+      "excluded_examples": [
+        {
+          "timestamp_utc": "2026-12-10T15:59:12.815686+00:00",
+          "reason": "missing target"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:59:17.811946+00:00",
+          "reason": "missing lag"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:59:22.811434+00:00",
+          "reason": "missing lag"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:59:27.811713+00:00",
+          "reason": "missing lag"
+        }
+      ],
+      "eligible_examples": 67,
+      "first_scored_timestamp_utc": "2026-12-10T15:56:52.830327+00:00",
+      "last_scored_timestamp_utc": "2026-12-10T16:02:42.793339+00:00"
+    },
+    "repeated-burst": {
+      "source_run_id": "20261210T160256Z",
+      "dataset": "experiments/datasets/repeated-burst-20261210T160256Z-traffic.csv",
+      "validation_report": "experiments/results/repeated-burst-20261210T160256Z-validation.json",
+      "validation_outcome": "passed_with_warnings",
+      "dropped_iterations": 0,
+      "source_rows": 76,
+      "first_source_timestamp_utc": "2026-12-10T16:02:58.817554+00:00",
+      "last_source_timestamp_utc": "2026-12-10T16:09:13.739820+00:00",
+      "warmup_rows": 3,
+      "missing_target_timestamps_utc": [],
+      "excluded_examples": [],
+      "eligible_examples": 73,
+      "first_scored_timestamp_utc": "2026-12-10T16:03:13.785097+00:00",
+      "last_scored_timestamp_utc": "2026-12-10T16:09:13.739820+00:00"
+    },
+    "variable": {
+      "source_run_id": "20261210T160926Z",
+      "dataset": "experiments/datasets/variable-20261210T160926Z-traffic.csv",
+      "validation_report": "experiments/results/variable-20261210T160926Z-validation.json",
+      "validation_outcome": "passed_with_warnings",
+      "dropped_iterations": 0,
+      "source_rows": 84,
+      "first_source_timestamp_utc": "2026-12-10T16:09:30.404893+00:00",
+      "last_source_timestamp_utc": "2026-12-10T16:16:25.348437+00:00",
+      "warmup_rows": 3,
+      "missing_target_timestamps_utc": [
+        "2026-12-10T16:14:25.362560+00:00"
+      ],
+      "excluded_examples": [
+        {
+          "timestamp_utc": "2026-12-10T16:14:25.362560+00:00",
+          "reason": "missing target"
+        },
+        {
+          "timestamp_utc": "2026-12-10T16:14:30.362662+00:00",
+          "reason": "missing lag"
+        },
+        {
+          "timestamp_utc": "2026-12-10T16:14:35.362669+00:00",
+          "reason": "missing lag"
+        },
+        {
+          "timestamp_utc": "2026-12-10T16:14:40.362542+00:00",
+          "reason": "missing lag"
+        }
+      ],
+      "eligible_examples": 77,
+      "first_scored_timestamp_utc": "2026-12-10T16:09:45.396963+00:00",
+      "last_scored_timestamp_utc": "2026-12-10T16:16:25.348437+00:00"
+    }
+  },
+  "training_inputs": {
+    "ramp-up": {
+      "source_run_id": "20261210T151108Z",
+      "dataset": "experiments/datasets/ramp-up-20261210T151108Z-traffic.csv",
+      "validation_report": "experiments/results/ramp-up-20261210T151108Z-validation.json",
+      "validation_outcome": "passed_with_warnings",
+      "dropped_iterations": 2,
+      "source_rows": 60,
+      "first_source_timestamp_utc": "2026-12-10T15:11:12.077825+00:00",
+      "last_source_timestamp_utc": "2026-12-10T15:16:07.040598+00:00",
+      "warmup_rows": 3,
+      "missing_target_timestamps_utc": [
+        "2026-12-10T15:12:17.063080+00:00"
+      ],
+      "excluded_examples": [
+        {
+          "timestamp_utc": "2026-12-10T15:12:17.063080+00:00",
+          "reason": "missing target"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:12:22.063271+00:00",
+          "reason": "missing lag"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:12:27.063047+00:00",
+          "reason": "missing lag"
+        },
+        {
+          "timestamp_utc": "2026-12-10T15:12:32.062918+00:00",
+          "reason": "missing lag"
+        }
+      ],
+      "eligible_examples": 53,
+      "first_scored_timestamp_utc": "2026-12-10T15:11:27.072127+00:00",
+      "last_scored_timestamp_utc": "2026-12-10T15:16:07.040598+00:00"
+    },
+    "spike": {
+      "source_run_id": "20261210T151619Z",
+      "dataset": "experiments/datasets/spike-20261210T151619Z-traffic.csv",
+      "validation_report": "experiments/results/spike-20261210T151619Z-validation.json",
+      "validation_outcome": "passed_with_warnings",
+      "dropped_iterations": 10,
+      "source_rows": 74,
+      "first_source_timestamp_utc": "2026-12-10T15:16:21.328220+00:00",
+      "last_source_timestamp_utc": "2026-12-10T15:22:26.226004+00:00",
+      "warmup_rows": 3,
+      "missing_target_timestamps_utc": [],
+      "excluded_examples": [],
+      "eligible_examples": 71,
+      "first_scored_timestamp_utc": "2026-12-10T15:16:36.324939+00:00",
+      "last_scored_timestamp_utc": "2026-12-10T15:22:26.226004+00:00"
+    },
+    "repeated-burst": {
+      "source_run_id": "20261210T152237Z",
+      "dataset": "experiments/datasets/repeated-burst-20261210T152237Z-traffic.csv",
+      "validation_report": "experiments/results/repeated-burst-20261210T152237Z-validation.json",
+      "validation_outcome": "passed_with_warnings",
+      "dropped_iterations": 14,
+      "source_rows": 76,
+      "first_source_timestamp_utc": "2026-12-10T15:22:40.763174+00:00",
+      "last_source_timestamp_utc": "2026-12-10T15:28:55.713667+00:00",
+      "warmup_rows": 3,
+      "missing_target_timestamps_utc": [],
+      "excluded_examples": [],
+      "eligible_examples": 73,
+      "first_scored_timestamp_utc": "2026-12-10T15:22:55.755766+00:00",
+      "last_scored_timestamp_utc": "2026-12-10T15:28:55.713667+00:00"
+    },
+    "variable": {
+      "source_run_id": "20261210T152908Z",
+      "dataset": "experiments/datasets/variable-20261210T152908Z-traffic.csv",
+      "validation_report": "experiments/results/variable-20261210T152908Z-validation.json",
+      "validation_outcome": "passed_with_warnings",
+      "dropped_iterations": 4,
+      "source_rows": 84,
+      "first_source_timestamp_utc": "2026-12-10T15:29:11.778189+00:00",
+      "last_source_timestamp_utc": "2026-12-10T15:36:05.885163+00:00",
+      "warmup_rows": 3,
+      "missing_target_timestamps_utc": [],
+      "excluded_examples": [],
+      "eligible_examples": 81,
+      "first_scored_timestamp_utc": "2026-12-10T15:29:26.772521+00:00",
+      "last_scored_timestamp_utc": "2026-12-10T15:36:05.885163+00:00"
+    }
+  },
+  "folds": {
+    "ramp-up": {
+      "training_workloads": [
+        "ramp-up",
+        "spike",
+        "repeated-burst",
+        "variable"
+      ],
+      "training_run_ids": {
+        "ramp-up": "20261210T151108Z",
+        "spike": "20261210T151619Z",
+        "repeated-burst": "20261210T152237Z",
+        "variable": "20261210T152908Z"
+      },
+      "train_examples": 278,
+      "test_examples": 53,
+      "ridge_intercept_and_lag_coefficients": [
+        0.12924076996946193,
+        2.0031198197964866,
+        -1.1620120004629462,
+        0.14024746832819865
+      ],
+      "metrics": {
+        "persistence": {
+          "mae_rps": 0.5866902230198544,
+          "rmse_rps": 0.744791716610631
+        },
+        "moving_average_3": {
+          "mae_rps": 1.1079730393769345,
+          "rmse_rps": 1.414669304658516
+        },
+        "ridge_3": {
+          "mae_rps": 0.13429393404192885,
+          "rmse_rps": 0.18731563578396473
+        }
+      }
+    },
+    "spike": {
+      "training_workloads": [
+        "ramp-up",
+        "spike",
+        "repeated-burst",
+        "variable"
+      ],
+      "training_run_ids": {
+        "ramp-up": "20261210T151108Z",
+        "spike": "20261210T151619Z",
+        "repeated-burst": "20261210T152237Z",
+        "variable": "20261210T152908Z"
+      },
+      "train_examples": 278,
+      "test_examples": 67,
+      "ridge_intercept_and_lag_coefficients": [
+        0.12924076996946193,
+        2.0031198197964866,
+        -1.1620120004629462,
+        0.14024746832819865
+      ],
+      "metrics": {
+        "persistence": {
+          "mae_rps": 0.6256982165028403,
+          "rmse_rps": 0.9495777540927248
+        },
+        "moving_average_3": {
+          "mae_rps": 1.241271813896727,
+          "rmse_rps": 1.8420666920339976
+        },
+        "ridge_3": {
+          "mae_rps": 0.15821299752431212,
+          "rmse_rps": 0.2758793833341752
+        }
+      }
+    },
+    "repeated-burst": {
+      "training_workloads": [
+        "ramp-up",
+        "spike",
+        "repeated-burst",
+        "variable"
+      ],
+      "training_run_ids": {
+        "ramp-up": "20261210T151108Z",
+        "spike": "20261210T151619Z",
+        "repeated-burst": "20261210T152237Z",
+        "variable": "20261210T152908Z"
+      },
+      "train_examples": 278,
+      "test_examples": 73,
+      "ridge_intercept_and_lag_coefficients": [
+        0.12924076996946193,
+        2.0031198197964866,
+        -1.1620120004629462,
+        0.14024746832819865
+      ],
+      "metrics": {
+        "persistence": {
+          "mae_rps": 0.5829610860261318,
+          "rmse_rps": 0.8677322143736347
+        },
+        "moving_average_3": {
+          "mae_rps": 1.149444989986342,
+          "rmse_rps": 1.5699524952215327
+        },
+        "ridge_3": {
+          "mae_rps": 0.30585903386251295,
+          "rmse_rps": 0.45911689150384694
+        }
+      }
+    },
+    "variable": {
+      "training_workloads": [
+        "ramp-up",
+        "spike",
+        "repeated-burst",
+        "variable"
+      ],
+      "training_run_ids": {
+        "ramp-up": "20261210T151108Z",
+        "spike": "20261210T151619Z",
+        "repeated-burst": "20261210T152237Z",
+        "variable": "20261210T152908Z"
+      },
+      "train_examples": 278,
+      "test_examples": 77,
+      "ridge_intercept_and_lag_coefficients": [
+        0.12924076996946193,
+        2.0031198197964866,
+        -1.1620120004629462,
+        0.14024746832819865
+      ],
+      "metrics": {
+        "persistence": {
+          "mae_rps": 0.4430347283997435,
+          "rmse_rps": 0.5160780627768021
+        },
+        "moving_average_3": {
+          "mae_rps": 0.8610384359374604,
+          "rmse_rps": 1.0042328884062062
+        },
+        "ridge_3": {
+          "mae_rps": 0.0953166570478983,
+          "rmse_rps": 0.12221012885633344
+        }
+      }
+    }
+  },
+  "pooled_test_examples": 270,
+  "pooled_metrics": {
+    "persistence": {
+      "mae_rps": 0.554393317379372,
+      "rmse_rps": 0.7824169016322647
+    },
+    "moving_average_3": {
+      "mae_rps": 1.081841579460169,
+      "rmse_rps": 1.479481184252745
+    },
+    "ridge_3": {
+      "mae_rps": 0.17549978297408428,
+      "rmse_rps": 0.2949985409013647
+    }
+  },
+  "evaluation_run_id": "20261210T161700Z"
+}

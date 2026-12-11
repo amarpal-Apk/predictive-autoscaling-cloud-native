@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: order-benchmark
+  namespace: mtech-order
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: order-benchmark
+  namespace: mtech-order
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    resourceNames: ["order-service"]
+    verbs: ["get", "patch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: order-benchmark
+  namespace: mtech-order
+subjects:
+  - kind: ServiceAccount
+    name: order-benchmark
+    namespace: mtech-order
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: order-benchmark
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-benchmark
+  namespace: mtech-order
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-benchmark
+  template:
+    metadata:
+      labels:
+        app: order-benchmark
+    spec:
+      serviceAccountName: order-benchmark
+      automountServiceAccountToken: false
+      containers:
+        - name: probe
+          image: python:3.12-slim
+          imagePullPolicy: Never
+          command: ["sleep", "infinity"]
+          volumeMounts:
+            - name: scripts
+              mountPath: /bench
+              readOnly: true
+            - name: api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+        - name: load
+          image: grafana/k6:0.57.0
+          imagePullPolicy: Never
+          command: ["sleep", "infinity"]
+          volumeMounts:
+            - name: scripts
+              mountPath: /bench
+              readOnly: true
+      volumes:
+        - name: scripts
+          configMap:
+            name: order-benchmark
+        - name: api-access
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt

@@ -1,0 +1,109 @@
+[1mdiff --git a/MILESTONE-4-SPEC.md b/MILESTONE-4-SPEC.md[m
+[1mindex a3824b9..5e1ec33 100644[m
+[1m--- a/MILESTONE-4-SPEC.md[m
+[1m+++ b/MILESTONE-4-SPEC.md[m
+[36m@@ -1,9 +1,9 @@[m
+[31m-# Milestone 4 Specification — Predictive Forecasting Model[m
+[32m+[m[32m﻿# Milestone 4 Specification â€” Predictive Forecasting Model[m
+ [m
+[31m-**Project:** Design and Development of an Intelligent API-Driven Cloud-Native Microservices Architecture with Predictive Autoscaling  [m
+[31m-**Repository:** `D:\Mtech-project`  [m
+[31m-**Prerequisite:** Milestone 3 — Reliable Experimental Dataset (committed as `067f917`)  [m
+[31m-**Milestone status:** Not started  [m
+[32m+[m[32m**Project:** Design and Development of an Intelligent API-Driven Cloud-Native Microservices Architecture with Predictive Autoscaling[m
+[32m+[m[32m**Repository:** `D:\Mtech-project`[m
+[32m+[m[32m**Prerequisite:** Milestone 3 â€” Reliable Experimental Dataset (committed as `067f917`)[m
+[32m+[m[32m**Milestone status:** Not started[m
+ **Primary outcome:** Build a reproducible, leakage-safe forecasting pipeline that predicts near-future API traffic, compares a forecasting model against simple baselines, and saves auditable evaluation results without modifying historical data.[m
+ [m
+ ---[m
+[36m@@ -63,7 +63,7 @@[m [mThese paths are based on the known project state. **Copilot must inspect the act[m
+ [m
+ ## 3. Required workflow[m
+ [m
+[31m-### Step 1 — Inspect before editing[m
+[32m+[m[32m### Step 1 â€” Inspect before editing[m
+ [m
+ Before making changes:[m
+ [m
+[36m@@ -76,7 +76,7 @@[m [mBefore making changes:[m
+ [m
+ **Deliverable:** A concise inventory of available data, existing model code, dependencies, and proposed new/modified files. Stop and ask the user if the required target column or dataset is unavailable.[m
+ [m
+[31m-### Step 2 — Define the prediction problem[m
+[32m+[m[32m### Step 2 â€” Define the prediction problem[m
+ [m
+ Use the Milestone 3 dataset as the primary dataset if its validation report and CSV are present and consistent.[m
+ [m
+[36m@@ -89,7 +89,7 @@[m [mUse the Milestone 3 dataset as the primary dataset if its validation report and[m
+ [m
+ If `api_request_rate_rps` is absent or has validation failures, stop and report the issue instead of silently switching to a different target. A secondary analysis using a different dataset/target requires a clearly documented reason and must not be presented as the primary Milestone 4 result.[m
+ [m
+[31m-### Step 3 — Build a leakage-safe chronological split[m
+[32m+[m[32m### Step 3 â€” Build a leakage-safe chronological split[m
+ [m
+ - Preserve timestamp order.[m
+ - Never randomly shuffle time-series rows.[m
+[36m@@ -102,7 +102,7 @@[m [mIf `api_request_rate_rps` is absent or has validation failures, stop and report[m
+ - Record the exact timestamps and sample counts for each split.[m
+ - If the effective sample size is too small for a credible learned model, run a small exploratory comparison and explicitly state that the results are preliminary; do not exaggerate the conclusions.[m
+ [m
+[31m-### Step 4 — Establish fair baselines[m
+[32m+[m[32m### Step 4 â€” Establish fair baselines[m
+ [m
+ Evaluate at least these baselines on exactly the same test timestamps as the candidate model:[m
+ [m
+[36m@@ -115,7 +115,7 @@[m [mEvaluate at least these baselines on exactly the same test timestamps as the can[m
+ - If existing baseline code cannot be reused safely, write a focused new evaluator rather than making broad changes to historical scripts.[m
+ - Clearly distinguish new results from earlier preliminary results.[m
+ [m
+[31m-### Step 5 — Implement at least one predictive model[m
+[32m+[m[32m### Step 5 â€” Implement at least one predictive model[m
+ [m
+ Inspect existing code first and reuse useful components where reasonable. Choose the simplest defensible model based on data size and installed dependencies.[m
+ [m
+[36m@@ -135,7 +135,7 @@[m [mRequirements:[m
+ - If adding a dependency, explain why it is needed and update the project dependency instructions carefully.[m
+ - The learned model is an exploratory prototype, not a production autoscaling controller.[m
+ [m
+[31m-### Step 6 — Evaluate and report[m
+[32m+[m[32m### Step 6 â€” Evaluate and report[m
+ [m
+ Report at minimum:[m
+ [m
+[36m@@ -152,7 +152,7 @@[m [mDo not claim the model is better unless the metrics support it. If the simple ba[m
+ [m
+ Avoid relying on MAPE when target values can be zero or close to zero. If reporting MAPE, define how zero values are handled and justify the choice.[m
+ [m
+[31m-### Step 7 — Save new artifacts without overwriting[m
+[32m+[m[32m### Step 7 â€” Save new artifacts without overwriting[m
+ [m
+ Use unique filenames and refuse to overwrite existing files. Suggested names (adjust if collisions exist):[m
+ [m
+[36m@@ -185,7 +185,7 @@[m [mMetrics JSON should include:[m
+ [m
+ The report should explain the methodology, split design, results table, comparison to baselines, and limitations in plain language suitable for the M.Tech dissertation.[m
+ [m
+[31m-### Step 8 — Add reproducible validation and execution[m
+[32m+[m[32m### Step 8 â€” Add reproducible validation and execution[m
+ [m
+ - Add or update focused scripts under `ml/` using the repository's existing conventions.[m
+ - Use Docker Python for execution; do not require local Python.[m
+[36m@@ -197,7 +197,7 @@[m [mThe report should explain the methodology, split design, results table, comparis[m
+ - Check for obvious leakage, including accidental random splitting and unshifted rolling target features.[m
+ - Do not fabricate results if Docker, dependencies, or input files are unavailable. Report blockers.[m
+ [m
+[31m-### Step 9 — Review research limitations[m
+[32m+[m[32m### Step 9 â€” Review research limitations[m
+ [m
+ The final report must explicitly acknowledge:[m
+ [m
+[36m@@ -209,7 +209,7 @@[m [mThe final report must explicitly acknowledge:[m
+ [m
+ Do not implement autoscaling in this milestone.[m
+ [m
+[31m-### Step 10 — Review changes; do not commit automatically[m
+[32m+[m[32m### Step 10 â€” Review changes; do not commit automatically[m
+ [m
+ Before asking for approval:[m
+ [m

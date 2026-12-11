@@ -1,0 +1,317 @@
+{
+  "run_id": "20261028T105604Z",
+  "experiment": "constant-10m",
+  "dataset": "experiments/datasets/constant-10m-traffic.csv",
+  "target": "api_request_rate_rps",
+  "forecast_horizon": {
+    "steps_ahead": 1,
+    "approximately_seconds": 5,
+    "interpretation": "Next sample of the Prometheus one-minute rolling request-rate estimate, not an exact five-second request count."
+  },
+  "dataset_sample_count": 120,
+  "warmup_rows_excluded": 3,
+  "dropped_rows_after_validation": 0,
+  "split_method": "chronological 60% train / 20% validation / 20% test",
+  "split_row_boundaries": {
+    "train_end_exclusive_dataset_row": 72,
+    "validation_end_exclusive_dataset_row": 96
+  },
+  "splits": {
+    "train": {
+      "sample_count": 69,
+      "first_timestamp_utc": "2026-10-28T10:17:25.015534+00:00",
+      "last_timestamp_utc": "2026-10-28T10:23:04.950345+00:00"
+    },
+    "validation": {
+      "sample_count": 24,
+      "first_timestamp_utc": "2026-10-28T10:23:09.944402+00:00",
+      "last_timestamp_utc": "2026-10-28T10:25:04.928749+00:00"
+    },
+    "test": {
+      "sample_count": 24,
+      "first_timestamp_utc": "2026-10-28T10:25:09.924157+00:00",
+      "last_timestamp_utc": "2026-10-28T10:27:04.906772+00:00"
+    }
+  },
+  "splits_target_profile": {
+    "train": {
+      "count": 69,
+      "min": 0.0,
+      "max": 5.036913117794668,
+      "mean": 4.540011488604991,
+      "median": 5.001000200040008,
+      "population_standard_deviation": 1.1942675372668787,
+      "unique_exact_values": 31,
+      "zero_count": 1
+    },
+    "validation": {
+      "count": 24,
+      "min": 5.000454586780617,
+      "max": 5.001273051322155,
+      "mean": 5.000939579652449,
+      "median": 5.000909256228406,
+      "population_standard_deviation": 0.00021435022826152134,
+      "unique_exact_values": 9,
+      "zero_count": 0
+    },
+    "test": {
+      "count": 24,
+      "min": 5.000454586780617,
+      "max": 5.001182097586702,
+      "mean": 5.000916841632103,
+      "median": 5.000909256228406,
+      "population_standard_deviation": 0.00018547283391143343,
+      "unique_exact_values": 8,
+      "zero_count": 0
+    }
+  },
+  "target_profile": {
+    "count": 120,
+    "min": 0.0,
+    "max": 5.036913117794668,
+    "mean": 4.6108778902047804,
+    "median": 5.000954728134207,
+    "population_standard_deviation": 1.1896875067011374,
+    "unique_exact_values": 33,
+    "zero_count": 4
+  },
+  "features": [
+    "lag_1_api_request_rate_rps",
+    "lag_2_api_request_rate_rps",
+    "lag_3_api_request_rate_rps"
+  ],
+  "model": {
+    "name": "ridge_autoregression_3",
+    "configuration": "Ridge regression with intercept and 3 target lags",
+    "alpha": 1e-06,
+    "intercept_penalized": false,
+    "preprocessing": "None; lag values are used in native RPS units.",
+    "validation_metrics": {
+      "mae_rps": 0.00045861234907581167,
+      "rmse_rps": 0.000622428392394178
+    },
+    "final_fit_samples": 93,
+    "coefficients_intercept_then_lag_1_to_n": [
+      0.15999653993975882,
+      1.9389332861520607,
+      -1.174315269623428,
+      0.2033526842079144
+    ]
+  },
+  "model_selection": {
+    "criterion": "Minimum validation MAE; tie-break by validation RMSE, then fewer lags, then lower alpha.",
+    "fitting_scope": "All candidates were fit on training samples only; the test period was not used for selection.",
+    "validation_baselines": {
+      "persistence": {
+        "mae_rps": 0.00022735360413565311,
+        "rmse_rps": 0.00032578512544889843
+      },
+      "moving_average_3": {
+        "mae_rps": 0.00019072396294383953,
+        "rmse_rps": 0.0002859148105308611
+      }
+    },
+    "selected_candidate": {
+      "lag_count": 3,
+      "alpha": 1e-06,
+      "validation_metrics": {
+        "mae_rps": 0.00045861234907581167,
+        "rmse_rps": 0.000622428392394178
+      }
+    },
+    "candidates": [
+      {
+        "lag_count": 3,
+        "alpha": 1e-06,
+        "validation_metrics": {
+          "mae_rps": 0.00045861234907581167,
+          "rmse_rps": 0.000622428392394178
+        }
+      },
+      {
+        "lag_count": 3,
+        "alpha": 0.0001,
+        "validation_metrics": {
+          "mae_rps": 0.0004614186080882006,
+          "rmse_rps": 0.0006258189720787566
+        }
+      },
+      {
+        "lag_count": 3,
+        "alpha": 0.001,
+        "validation_metrics": {
+          "mae_rps": 0.0004934019557798855,
+          "rmse_rps": 0.0006623414474530559
+        }
+      },
+      {
+        "lag_count": 3,
+        "alpha": 0.01,
+        "validation_metrics": {
+          "mae_rps": 0.0010214974205050946,
+          "rmse_rps": 0.0011341809970037524
+        }
+      },
+      {
+        "lag_count": 3,
+        "alpha": 0.1,
+        "validation_metrics": {
+          "mae_rps": 0.001266641850290869,
+          "rmse_rps": 0.001319227448608812
+        }
+      },
+      {
+        "lag_count": 2,
+        "alpha": 0.01,
+        "validation_metrics": {
+          "mae_rps": 0.0012974517878406866,
+          "rmse_rps": 0.0013839699214300946
+        }
+      },
+      {
+        "lag_count": 2,
+        "alpha": 0.001,
+        "validation_metrics": {
+          "mae_rps": 0.0018785197323411735,
+          "rmse_rps": 0.0019406587712749352
+        }
+      },
+      {
+        "lag_count": 2,
+        "alpha": 0.0001,
+        "validation_metrics": {
+          "mae_rps": 0.0019377142084425387,
+          "rmse_rps": 0.001998150111427746
+        }
+      },
+      {
+        "lag_count": 2,
+        "alpha": 1e-06,
+        "validation_metrics": {
+          "mae_rps": 0.0019442378957437538,
+          "rmse_rps": 0.002004492178302338
+        }
+      },
+      {
+        "lag_count": 2,
+        "alpha": 0.1,
+        "validation_metrics": {
+          "mae_rps": 0.003594114824707987,
+          "rmse_rps": 0.0036205041475501423
+        }
+      },
+      {
+        "lag_count": 3,
+        "alpha": 1.0,
+        "validation_metrics": {
+          "mae_rps": 0.010388308478571898,
+          "rmse_rps": 0.010392863050136055
+        }
+      },
+      {
+        "lag_count": 1,
+        "alpha": 1.0,
+        "validation_metrics": {
+          "mae_rps": 0.01923635949052671,
+          "rmse_rps": 0.019238817818321183
+        }
+      },
+      {
+        "lag_count": 2,
+        "alpha": 1.0,
+        "validation_metrics": {
+          "mae_rps": 0.020046723577985242,
+          "rmse_rps": 0.02004903083087818
+        }
+      },
+      {
+        "lag_count": 1,
+        "alpha": 0.1,
+        "validation_metrics": {
+          "mae_rps": 0.022881664113855876,
+          "rmse_rps": 0.022883746555015634
+        }
+      },
+      {
+        "lag_count": 1,
+        "alpha": 0.01,
+        "validation_metrics": {
+          "mae_rps": 0.02324924106906297,
+          "rmse_rps": 0.023251292154925204
+        }
+      },
+      {
+        "lag_count": 1,
+        "alpha": 0.001,
+        "validation_metrics": {
+          "mae_rps": 0.023286029486451643,
+          "rmse_rps": 0.023288077488714167
+        }
+      },
+      {
+        "lag_count": 1,
+        "alpha": 0.0001,
+        "validation_metrics": {
+          "mae_rps": 0.02328970863566852,
+          "rmse_rps": 0.02329175633008171
+        }
+      },
+      {
+        "lag_count": 1,
+        "alpha": 1e-06,
+        "validation_metrics": {
+          "mae_rps": 0.02329011334549491,
+          "rmse_rps": 0.023292161006050333
+        }
+      }
+    ]
+  },
+  "previous_ridge_alpha_1_diagnostic": {
+    "fit_scope": "training plus validation only",
+    "validation_metrics": {
+      "mae_rps": 0.010388308478571898,
+      "rmse_rps": 0.010392863050136055
+    },
+    "coefficients": [
+      0.4545574008688824,
+      0.8712199819416456,
+      0.2852886873503838,
+      -0.24595009917050595
+    ],
+    "lag_coefficient_sum": 0.9105585701215235
+  },
+  "test_metrics": {
+    "persistence": {
+      "mae_rps": 0.00017808810005955542,
+      "rmse_rps": 0.0002657760716225503
+    },
+    "moving_average_3": {
+      "mae_rps": 0.00016419349313904577,
+      "rmse_rps": 0.00022154491827863402
+    },
+    "selected_model": {
+      "mae_rps": 0.0004045482411969929,
+      "rmse_rps": 0.0005093436570624009
+    }
+  },
+  "relative_improvement_vs_persistence_percent": {
+    "mae": -127.16186037231333,
+    "rmse": -91.64391058716538
+  },
+  "input_validation": {
+    "passed": true,
+    "milestone3_report": "experiments/results/constant-10m-validation-final-20261028T101722Z.json",
+    "reported_sample_count": 120,
+    "target_missing_values": 0,
+    "timestamps_strictly_increasing": true,
+    "target_values_finite_and_nonnegative": true
+  },
+  "limitations": [
+    "This analysis uses only one ten-minute constant-load run with 120 closely spaced, autocorrelated samples.",
+    "The target is Prometheus api_request_rate_rps, a rolling one-minute rate sampled every five seconds, not an exact five-second request count.",
+    "The experiment mostly measures behavior near a fixed 5 RPS workload; results may not generalize to ramp-up, periodic, burst, or production traffic.",
+    "The learned autoregressive model is exploratory and is not a production autoscaling controller.",
+    "Evaluate on separately collected ramp-up, spike, and periodic workloads before drawing broader conclusions."
+  ],
+  "comparison_note": "All methods are evaluated on exactly the same test timestamps. Baselines and model use only observed target values available before each one-step forecast."
+}

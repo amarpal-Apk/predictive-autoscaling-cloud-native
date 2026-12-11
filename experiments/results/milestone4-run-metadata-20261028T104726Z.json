@@ -1,0 +1,26 @@
+{
+  "run_id": "20261028T104726Z",
+  "created_utc": "2026-10-28T10:47:29.049193+00:00",
+  "command": "docker run --rm -v \"${PWD}:/workspace\" -w /workspace python:3.12-slim python ml/forecast_constant_10m.py",
+  "python_arguments": [
+    "ml/forecast_constant_10m.py",
+    "--run-id",
+    "20261028T104726Z"
+  ],
+  "dataset": "experiments/datasets/constant-10m-traffic.csv",
+  "validation_report": "experiments/results/constant-10m-validation-final-20261028T101722Z.json",
+  "artifacts": {
+    "predictions": "experiments/datasets/processed/milestone4-constant-10m-20261028T104726Z-predictions.csv",
+    "metrics": "experiments/datasets/processed/milestone4-constant-10m-20261028T104726Z-metrics.json",
+    "report": "experiments/results/milestone4-forecasting-report-20261028T104726Z.md",
+    "metadata": "experiments/results/milestone4-run-metadata-20261028T104726Z.json"
+  },
+  "split_method": "chronological 60% train / 20% validation / 20% test",
+  "limitations": [
+    "This analysis uses only one ten-minute constant-load run with 120 closely spaced, autocorrelated samples.",
+    "The target is Prometheus api_request_rate_rps, a rolling one-minute rate sampled every five seconds, not an exact five-second request count.",
+    "The experiment mostly measures behavior near a fixed 5 RPS workload; results may not generalize to ramp-up, periodic, burst, or production traffic.",
+    "The learned autoregressive model is exploratory and is not a production autoscaling controller.",
+    "Evaluate on separately collected ramp-up, spike, and periodic workloads before drawing broader conclusions."
+  ]
+}
