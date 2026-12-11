@@ -1,7 +1,10 @@
 import http from 'k6/http';
 import { check } from 'k6';
+import { configured, targetUrl } from './workload-target.js';
 
-export const options = {
+export { setup } from './workload-target.js';
+
+export const options = configured({
   scenarios: {
     constant_traffic: {
       executor: 'constant-arrival-rate',
@@ -12,10 +15,10 @@ export const options = {
       maxVUs: 20,
     },
   },
-};
+});
 
 export default function () {
-  const url = `${__ENV.BASE_URL || 'http://host.docker.internal:8080'}/api/test`;
+  const url = targetUrl();
   const res = http.get(url);
 
   check(res, {

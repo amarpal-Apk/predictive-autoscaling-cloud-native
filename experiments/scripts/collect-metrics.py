@@ -36,9 +36,9 @@ QUERIES = {
 }
 
 
-def query_prometheus(query):
-    params = urllib.parse.urlencode({"query": query})
-    url = f"{PROMETHEUS_URL}/api/v1/query?{params}"
+def prometheus_query(api, query, *, base_url=None, **parameters):
+    params = urllib.parse.urlencode({"query": query, **parameters})
+    url = f"{base_url or PROMETHEUS_URL}/api/v1/{api}?{params}"
 
     with urllib.request.urlopen(url, timeout=10) as response:
         payload = json.loads(response.read().decode("utf-8"))
@@ -46,7 +46,11 @@ def query_prometheus(query):
     if payload.get("status") != "success":
         raise RuntimeError(f"Prometheus query failed: {payload}")
 
-    results = payload["data"]["result"]
+    return payload["data"]["result"]
+
+
+def query_prometheus(query):
+    results = prometheus_query("query", query)
     if not results:
         return None
 
