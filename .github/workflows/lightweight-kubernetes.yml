@@ -15,8 +15,6 @@ jobs:
   kind:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      KUBECONFIG: ${{ runner.temp }}/lightweight.kubeconfig
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +25,7 @@ jobs:
           cache: false
       - name: Build application images
         run: |
+          echo "KUBECONFIG=$RUNNER_TEMP/lightweight.kubeconfig" >> "$GITHUB_ENV"
           docker build -t order-service:lightweight services/order-service
           docker build -t prediction-service:lightweight -f ml/prediction-service/Dockerfile .
       - name: Validate the stack on a temporary Kind cluster
