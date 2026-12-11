@@ -1,0 +1,45 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    configs:
+      - source: prediction_prometheus_config
+        target: /etc/prometheus/prometheus.yml
+    ports:
+      - "127.0.0.1:${PROMETHEUS_HOST_PORT:-9090}:9090"
+
+  prediction-service:
+    build:
+      context: ../..
+      dockerfile: ml/prediction-service/Dockerfile
+    environment:
+      PROMETHEUS_URL: http://prometheus:9090
+      WORKLOAD_ENDPOINT: "${WORKLOAD_ENDPOINT:-/api/hello}"
+    ports:
+      - "127.0.0.1:${PREDICTION_HOST_PORT:-8090}:8090"
+    depends_on:
+      - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.05"
+          memory: 64M
+        reservations:
+          cpus: "0.01"
+          memory: 32M
+
+configs:
+  prediction_prometheus_config:
+    content: |
+      global:
+        scrape_interval: 5s
+      scrape_configs:
+        - job_name: order-service
+          metrics_path: /actuator/prometheus
+          dns_sd_configs:
+            - names: [order-service]
+              type: A
+              port: 8080
+              refresh_interval: 5s
+        - job_name: prediction-service
+          static_configs:
+            - targets: ["prediction-service:8090"]
