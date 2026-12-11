@@ -2,6 +2,23 @@
 
 Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on 2026-12-11. The existing clean cloud checkout was fast-forwarded from `4935082`. The audit covers the Git history, application and tests, infrastructure, experiment scripts, offline forecasting, and representative stored artifacts. The original audit left source, runtime configuration, and experiment data as committed. The subsequent baseline repair is recorded below.
 
+## Current repository audit and revised baseline
+
+This audit used the existing configured repository, `amarpal-Apk/predictive-autoscaling-cloud-native`, for the project also referred to as intelligent-cloud-native-autoscaling. Latest GitHub `main` resolved to `0348ef8`. The inspected checkout was `refactor/final-lightweight-architecture` at `5c623d7`, with local Java and Docker baseline repairs. The revised documentation is stacked on the still-open ML PR at `02de15d` to retain its references while replacing the proposed stateless-only architecture from PR #2. Subsequent milestone branches must start from the latest `main`.
+
+| Area | State | Evidence and gap |
+| --- | --- | --- |
+| Order Service and PostgreSQL | Complete for existing baseline | Existing CRUD, entities, repositories and business logic were inspected. Previous Cloud verification recorded 13 Java tests and live PostgreSQL, REST and health checks. Baseline repairs remain present as local changes. |
+| Hello workload and optional database | Pending | Current routes include `/api/test` and order APIs. `/api/hello` is absent. Startup, Compose ordering and readiness currently depend on PostgreSQL. Database-free demo mode and the revised JVM, thread and Kubernetes settings are unvalidated. |
+| Compose, observability and load generation | Partial for final demo | Existing Compose and Prometheus configs, k6 scripts, dataset collection and reports are reusable. K3s per-pod scraping, Grafana deployment and hello-specific workloads are pending. |
+| Forecasting | Completed offline, partial for final demo | The archived 30-second comparison, saved Linear Regression artifact and tests are present. The model trailed persistence on the periodic holdout. New hello data and forecast calibration are pending. |
+| Kubernetes and control | Partial testbed only | Existing kind manifests and benchmark scripts are present. Single-node K3s, HPA comparison, live Python scaling, independent HTML dashboard and the two-replica resource calibration are pending. |
+| CI and laptop readiness | Pending | No runnable GitHub Actions workflow was found. No 15-minute run has been measured on the specified Windows 11/WSL2 hardware. |
+
+For this audit, eight existing Python tests passed, the existing Compose monitoring configuration rendered, and document link and budget checks passed. Java compilation, new training, live services, and K3s experiments were outside this documentation check.
+
+The [plan](PROJECT_PLAN.md) lists the remaining work and acceptance checks. The [resource budget](RESOURCE_BUDGET.md) lists the requirements to validate before freezing the experiment baseline. The historical checks below remain evidence for their original revision and settings.
+
 ## Cloud baseline repair and verification
 
 Validated on 2026-12-11 on the `0348ef8` checkout with the baseline repairs in the working tree. Java stays at 17 and Spring Boot stays at 3.5.0. The container and tests use Maven 3.9.9. The isolated Compose project used PostgreSQL 17.12, Prometheus 3.5.0 and Compose 2.40.3.
