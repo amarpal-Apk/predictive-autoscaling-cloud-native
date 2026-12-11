@@ -5,11 +5,11 @@ namespace=predictive-autoscaling
 mkdir -p "${RUNNER_TEMP:-/tmp}/lightweight-results"
 out=$(mktemp -d "${RUNNER_TEMP:-/tmp}/lightweight-results/kind-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
 printf '%s\n' "$out" > "${RUNNER_TEMP:-/tmp}/lightweight-results-dir"
-forward_pid=
+forward_pids=()
 cleanup() {
   local status=$?
   printf '%s\n' "$status" > "$out/exit-status.txt"
-  if [[ -n "$forward_pid" ]]; then kill "$forward_pid" 2>/dev/null || true; fi
+  if (( ${#forward_pids[@]} )); then kill "${forward_pids[@]}" 2>/dev/null || true; fi
 }
 trap cleanup EXIT
 
@@ -40,7 +40,9 @@ kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeo
 retry k top pods
 k get pods -o json | jq -r '.items[] | .metadata.name as $pod | .status.containerStatuses[] | [$pod, .image, .imageID] | @tsv' >> "$out/inputs.txt"
 k port-forward service/prometheus 19090:9090 > "$out/prometheus-forward.log" 2>&1 &
-forward_pid=$!
+forward_pids+=("$!")
+k port-forward service/prediction-service 18090:8090 > "$out/prediction-forward.log" 2>&1 &
+forward_pids+=("$!")
 
 query() {
   curl -fsS --get --data-urlencode "query=$1" http://127.0.0.1:19090/api/v1/query
@@ -55,14 +57,8 @@ check_traffic() {
     jq -e --argjson replicas "$1" '.data.result | length == $replicas'
 }
 check_prediction() {
-  k exec deploy/prediction-service -- python -c '
-import json
-import urllib.request
-with urllib.request.urlopen("http://prediction-service:8090/predict", timeout=3) as response:
-    data = json.load(response)
-assert data["prediction_available"] and data["metrics_fresh"]
-print(json.dumps(data))
-'
+  curl -fsS --max-time 3 http://127.0.0.1:18090/predict |
+    jq -e 'select(.prediction_available and .metrics_fresh)'
 }
 check_prediction_scrape() {
   query 'up{job="prediction-service"} == 1' | jq -e '.data.result | length == 1'
