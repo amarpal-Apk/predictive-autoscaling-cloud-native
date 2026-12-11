@@ -46,6 +46,12 @@ jobs:
         run: |
           out=$(cat "$RUNNER_TEMP/lightweight-results-dir" 2>/dev/null || true)
           if [[ -n "$out" ]]; then
+            shopt -s nullglob
+            for evidence in "$out"/cgroups-*.txt "$out"/resources-*.txt; do
+              echo "::group::$(basename "$evidence")"
+              cat "$evidence"
+              echo "::endgroup::"
+            done
             kubectl -n predictive-autoscaling get pods,deployments,svc,hpa,events -o wide > "$out/cluster.txt" 2>&1 || true
             kubectl -n predictive-autoscaling logs job/hello-smoke > "$out/last-k6.log" 2>&1 || true
             kubectl -n predictive-autoscaling logs deploy/prometheus > "$out/prometheus.log" 2>&1 || true
