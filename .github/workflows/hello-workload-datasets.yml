@@ -1,0 +1,75 @@
+name: Hello workload datasets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/hello-workload-datasets]
+    paths:
+      - .github/workflows/hello-workload-datasets.yml
+      - experiments/scripts/collect-hello-datasets.py
+      - load-tests/k6/workload-target.js
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hello-workload-datasets-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Independent batch ${{ matrix.batch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        batch: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Configure output
+        run: |
+          echo "KUBECONFIG=$RUNNER_TEMP/hello-dataset.kubeconfig" >> "$GITHUB_ENV"
+          echo "RESULTS=$RUNNER_TEMP/hello-datasets/v1/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-b${{ matrix.batch }}" >> "$GITHUB_ENV"
+      - name: Install pinned Kubernetes tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/kube-bin" "$RESULTS"
+          GOBIN="$RUNNER_TEMP/kube-bin" go install sigs.k8s.io/kind@v0.27.0
+          cd "$RUNNER_TEMP/kube-bin"
+          release=https://dl.k8s.io/release/v1.32.2/bin/linux/amd64
+          curl -fsSLO "$release/kubectl"
+          curl -fsSLO "$release/kubectl.sha256"
+          printf '%s  kubectl\n' "$(cat kubectl.sha256)" | sha256sum -c
+          chmod +x kubectl
+          echo "$RUNNER_TEMP/kube-bin" >> "$GITHUB_PATH"
+      - name: Boot temporary demo testbed
+        run: |
+          docker build --platform linux/amd64 -t order-service-capacity:test services/order-service
+          docker pull --platform linux/amd64 grafana/k6:0.57.0
+          docker pull --platform linux/amd64 prom/prometheus:v3.5.0
+          kind create cluster --name capacity --image kindest/node:v1.32.2 --wait 120s
+          kind load docker-image --name capacity order-service-capacity:test
+      - name: Collect four workload traces
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: python3 experiments/scripts/collect-hello-datasets.py "$RESULTS"
+      - name: Upload datasets, receipts and source samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-v1-${{ github.run_id }}-${{ github.run_attempt }}-b${{ matrix.batch }}
+          path: ${{ env.RESULTS }}
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove temporary infrastructure
+        if: always()
+        run: |
+          docker rm -f hello-dataset-prometheus hello-dataset-k6 2>/dev/null || true
+          if command -v kind >/dev/null; then kind delete cluster --name capacity; fi
