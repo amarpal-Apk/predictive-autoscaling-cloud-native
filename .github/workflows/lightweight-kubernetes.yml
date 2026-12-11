@@ -6,11 +6,12 @@ on:
       - .github/workflows/lightweight-kubernetes.yml
       - services/order-service/**
       - ml/**
-  push:
-    branches: [feature/lightweight-kubernetes]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: lightweight-kubernetes-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   kind:
     runs-on: ubuntu-24.04
