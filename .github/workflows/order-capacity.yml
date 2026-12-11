@@ -21,13 +21,18 @@ jobs:
   calibrate:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      KUBECONFIG: ${{ runner.temp }}/order-capacity.kubeconfig
-      RESULTS: ${{ runner.temp }}/order-capacity-results
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Configure run paths
+        run: |
+          echo "KUBECONFIG=$RUNNER_TEMP/order-capacity.kubeconfig" >> "$GITHUB_ENV"
+          echo "RESULTS=$RUNNER_TEMP/order-capacity-results" >> "$GITHUB_ENV"
       - name: Install pinned Kubernetes tools
         run: |
           mkdir -p "$RUNNER_TEMP/capacity-bin" "$RESULTS"
