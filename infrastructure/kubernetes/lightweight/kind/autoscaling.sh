@@ -82,12 +82,12 @@ k auth can-i update deployment/order-service --subresource=scale --as="$account"
 ! k auth can-i update deployment/order-service --as="$account"
 wait_state up '.events | any(.[]; .previous_replicas == 1 and .desired_replicas == 2 and .result == "applied")'
 wait_state ready '.ready_replicas == 2'
-jq -n --slurpfile up "$out/scaling-up.json" --slurpfile ready "$out/scaling-ready.json" '
+ready_at=$(date -u +%FT%TZ)
+jq -n --slurpfile up "$out/scaling-up.json" --arg ready "$ready_at" '
   def epoch: sub("\\.[0-9]+\\+00:00$"; "Z") | fromdateiso8601;
   ($up[0].events | map(select(.result == "applied" and .desired_replicas == 2)) | last) as $request
-  | ($ready[0].events | map(select(.previous_replicas == 2)) | last) as $ready
-  | {scale_requested_at: $request.timestamp, ready_observed_at: $ready.timestamp,
-     ready_detection_seconds: (($ready.timestamp | epoch) - ($request.timestamp | epoch))}
+  | {scale_requested_at: $request.timestamp, ready_observed_at: $ready,
+     ready_detection_seconds: (($ready | fromdateiso8601) - ($request.timestamp | epoch))}
 ' > "$out/readiness-timing.json"
 finish_load scaling-high
 
@@ -107,6 +107,29 @@ jq -c '.events[] | select(.result == "applied" or .result == "api_error")' "$out
 cat "$out/readiness-timing.json"
 
 # Restore observer-only mode before the existing reactive HPA and PostgreSQL checks.
-k delete rolebinding prediction-service-writer
 k set env deploy/prediction-service SCALING_MODE- SAFE_CAPACITY_RPS- CAPACITY_EVIDENCE- SCALING_EXTRA_HEADROOM-
 k rollout status deploy/prediction-service --timeout=120s
+
+
+# Replay a high forecast with low current demand against the actual scale API.
+# The deployed application is an observer while the test supplies telemetry.
+k exec -i deploy/prediction-service -- python -B - <<'PYTEST' | tee "$out/forecast-replay.json"
+import json
+from ml.autoscaling import Controller, Kubernetes, Settings
+
+api = Kubernetes()
+settings = Settings(mode="live", evidence="qualified-kind-replay")
+controller = Controller(settings, api, clock=lambda: 90)
+controller.started = 0
+controller.evaluate(lambda: {
+    "metrics_fresh": True, "scraped_replicas": 1, "prediction_available": True,
+    "current_request_rate_rps": 20, "predicted_request_rate_rps": 75,
+})
+event = controller.snapshot()["events"][-1]
+assert event["reason"] == "forecast_scale_up" and event["result"] == "applied", event
+assert api.replicas().desired == 2
+print(json.dumps(event))
+PYTEST
+k delete rolebinding prediction-service-writer
+k scale deploy/order-service --replicas=1
+k rollout status deploy/order-service --timeout=180s

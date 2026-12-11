@@ -17,7 +17,7 @@ MIN_REPLICAS = 1
 MAX_REPLICAS = 2
 MAX_API_RESPONSE = 1024 * 1024
 SERVICE_ACCOUNT = Path("/var/run/secrets/kubernetes.io/serviceaccount")
-API_ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError)
+API_ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError)
 
 
 @dataclass(frozen=True)

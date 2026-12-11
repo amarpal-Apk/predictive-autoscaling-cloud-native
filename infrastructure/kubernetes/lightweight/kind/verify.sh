@@ -111,6 +111,14 @@ k apply -f "$root/optional/hpa.yaml"
 retry bash -c 'kubectl -n predictive-autoscaling get hpa order-service -o json |
   jq -e ".status.currentMetrics[].resource.current.averageUtilization >= 0"'
 k get hpa order-service -o yaml > "$out/hpa.yaml"
+retry k exec deploy/prediction-service -- python -B -c '
+import json
+import urllib.request
+with urllib.request.urlopen("http://127.0.0.1:8090/scaling", timeout=3) as response:
+    state = json.load(response)
+    assert state["reason"] == "hpa_active", state["reason"]
+    print(state["reason"])
+' | tee "$out/hpa-controller-hold.txt"
 k delete hpa order-service
 k scale deployment/order-service --replicas=1
 
