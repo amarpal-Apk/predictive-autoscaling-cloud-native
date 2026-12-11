@@ -2,6 +2,11 @@ name: Order Service capacity
 
 on:
   workflow_dispatch:
+    inputs:
+      extended:
+        description: Extend the sweep beyond 400 RPS
+        type: boolean
+        default: false
   push:
     branches: [test/order-service-capacity]
     paths:
@@ -51,7 +56,29 @@ jobs:
           kind create cluster --name capacity --image kindest/node:v1.32.2 --wait 120s
           kind load docker-image --name capacity order-service-capacity:test
       - name: Calibrate one replica
-        run: python3 experiments/scripts/calibrate-hello.py "$RESULTS"
+        env:
+          EXTENDED: ${{ github.event_name == 'push' || inputs.extended }}
+        run: |
+          options=()
+          if [[ "$EXTENDED" == true ]]; then options+=(--extended); fi
+          python3 experiments/scripts/calibrate-hello.py "$RESULTS" "${options[@]}"
+      - name: Record measured summary
+        if: always()
+        run: |
+          if [[ -s "$RESULTS/calibration.json" ]]; then
+            python3 - "$RESULTS/calibration.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          result = json.loads(Path(sys.argv[1]).read_text())
+          result["hardware"] = "; ".join(s.strip() for s in result["hardware"].splitlines()
+                                       if s.strip().startswith(("Architecture:", "CPU(s):", "Model name:")))
+          stages = result.pop("stages")
+          print("::notice title=capacity-summary::" + json.dumps(result, separators=(",", ":")).replace("%", "%25"))
+          print("::notice title=capacity-stages::" + json.dumps(stages, separators=(",", ":")).replace("%", "%25"))
+          PY
+          fi
       - name: Save failure diagnostics
         if: failure()
         run: |

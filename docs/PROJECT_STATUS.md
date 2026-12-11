@@ -6,6 +6,7 @@ Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on
 
 - [Remote CI run 48732861304](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48732861304) passed Maven compilation/tests, Python tests, Docker build and Compose validation, and temporary Kind manifest validation with PostgreSQL-backed HTTP integration.
 - [Enforced-limit capacity run 48732188504](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48732188504) confirmed 400 offered RPS for 60 seconds on one demo instance and passed a separate 280 RPS headroom trial. There were zero failed checks, dropped iterations and restarts. 400 RPS was the sweep ceiling. The absolute maximum and Windows/WSL2 capacity remain unmeasured.
+- [Extended enforced-limit run 48761382759](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48761382759). 100 offered RPS passed the 60-second confirmation. The 70 RPS headroom stage also passed for 60 seconds. The safety guardrail stopped escalation before 400 RPS.
 - See the [calibration protocol and measurements](CAPACITY_CALIBRATION.md), [resource settings](RESOURCE_BUDGET.md) and [remote workflow instructions](REMOTE_EXECUTION.md). Historical tests and datasets retain their original resource and workload conditions.
 
 ## Current repository audit and revised baseline

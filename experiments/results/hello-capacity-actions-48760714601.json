@@ -1,0 +1,40 @@
+{
+  "git_sha": "7b7895fd1e5f45d514e81623d49133e0c625c668",
+  "hardware": "Architecture:                            x86_64; CPU(s):                                  4; Model name:                              AMD EPYC 9V74 80-Core Processor",
+  "runner_environment": "GitHub-hosted Ubuntu when run by order-capacity.yml",
+  "screen": "extended",
+  "deployment_apply_to_ready_seconds": 46.81,
+  "cgroup_limits": {
+    "quota": "20000",
+    "period": "100000",
+    "memory": "268435456"
+  },
+  "stages": [
+    {
+      "stage": "warmup",
+      "offered_rps": 5,
+      "achieved_rps": 5.03291747577684,
+      "delivered_fraction": 1.0066666666666666,
+      "requests": 151,
+      "average_ms": 6.137432139072849,
+      "p95_ms": 53.360493500000004,
+      "failed_requests": 0,
+      "failed_checks": 0,
+      "dropped_iterations": 0,
+      "cpu_percent_of_limit": 26.083743393137524,
+      "throttle_periods": 45,
+      "cpu_periods": 317,
+      "throttled_usec": 3478591,
+      "peak_sampled_container_bytes": 143081472,
+      "peak_sampled_jvm_bytes": 89500776.0,
+      "container_restarts": 0,
+      "generator_peak_sampled_cpu_percent": 0.94,
+      "generator_peak_active_vus": 0,
+      "pass": false
+    }
+  ],
+  "source_run": "https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48760714601",
+  "source_artifact": "order-capacity-48760714601-1",
+  "conclusion": "failure",
+  "screen_stop": "warmup_failed"
+}

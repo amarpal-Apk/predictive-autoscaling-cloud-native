@@ -10,6 +10,7 @@ from pathlib import Path
 KUBE = ("kubectl", "--context", "kind-capacity", "-n", "order-capacity")
 TARGET = "http://capacity-control-plane:30080"
 RATES = (10, 25, 50, 100, 150, 200, 300, 400)
+EXTENDED_RATES = (100, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2400)
 
 
 def run(*args, timeout=30):
@@ -107,12 +108,17 @@ def stage(output, name, rate, duration, label):
     return result
 
 
-def main(output):
+def has_headroom(result):
+    return result["cpu_percent_of_limit"] < 70 and result["p95_ms"] <= 25
+
+
+def main(output, extended=False):
     output.mkdir(parents=True, exist_ok=True)
     report = {
         "git_sha": run("git", "rev-parse", "HEAD"), "hardware": run("lscpu"),
         "runner_environment": "GitHub-hosted Ubuntu when run by order-capacity.yml",
         "stages": [],
+        "screen": "extended" if extended else "initial",
     }
     report_path = output / "calibration.json"
     try:
@@ -132,17 +138,30 @@ def main(output):
         report["cgroup_limits"] = dict(quota=quota, period=period, memory=memory)
         if int(quota) * 5 != int(period) or int(memory) != 256 * 1024 * 1024:
             raise RuntimeError("Runner did not enforce the requested CPU and memory limits")
+        if extended:
+            prewarm = stage(output, name, 5, 45, "prewarm")
+            report["stages"].append(prewarm)
+            if any(prewarm[key] for key in ("failed_requests", "failed_checks", "dropped_iterations",
+                                            "container_restarts")) or prewarm["delivered_fraction"] < 0.99:
+                report["screen_stop"] = "prewarm_failed"
+                raise RuntimeError("Pre-warm did not sustain low-rate traffic")
         report["stages"].append(stage(output, name, 5, 30, "warmup"))
         if not report["stages"][-1]["pass"]:
+            report["screen_stop"] = "warmup_failed"
             raise RuntimeError("Warm-up did not meet validation criteria")
         highest = None
-        for rate in RATES:
+        report["screen_stop"] = "sweep_ceiling"
+        for rate in EXTENDED_RATES if extended else RATES:
             previous = report["stages"][-1]
-            if rate > 100 and (previous["cpu_percent_of_limit"] >= 70 or previous["p95_ms"] > 25):
+            if rate > 100 and not has_headroom(previous):
+                report["screen_stop"] = "guardrail"
+                report["first_untested_rps"] = rate
                 break
             result = stage(output, name, rate, 30, f"screen-{rate}")
             report["stages"].append(result)
             if not result["pass"]:
+                report["screen_stop"] = "stage_failed"
+                report["failed_screen_rps"] = rate
                 break
             highest = rate
         report["highest_screen_pass_rps"] = highest
@@ -163,4 +182,10 @@ def main(output):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--extended", action="store_true", help="Continue beyond the initial 400 RPS sweep")
+    args = parser.parse_args()
+    main(args.output.resolve(), args.extended)
