@@ -4,6 +4,7 @@ import com.mtech.orders.dto.CreateOrderRequest;
 import com.mtech.orders.dto.OrderResponse;
 import com.mtech.orders.service.OrderService;
 import jakarta.validation.Valid;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@Profile("!demo")
 @RequestMapping("/api")
 public class OrderController {
 
@@ -39,10 +41,5 @@ public class OrderController {
     @GetMapping("/orders")
     public List<OrderResponse> getOrders() {
         return orderService.getOrders();
-    }
-
-    @GetMapping("/test")
-    public String test() {
-        return "Order service is running";
     }
 }

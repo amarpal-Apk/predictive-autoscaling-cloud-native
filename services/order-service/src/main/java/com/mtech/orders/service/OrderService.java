@@ -5,11 +5,13 @@ import com.mtech.orders.dto.OrderResponse;
 import com.mtech.orders.entity.CustomerOrder;
 import com.mtech.orders.exception.OrderNotFoundException;
 import com.mtech.orders.repository.OrderRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Profile("!demo")
 public class OrderService {
 
     private final OrderRepository orderRepository;

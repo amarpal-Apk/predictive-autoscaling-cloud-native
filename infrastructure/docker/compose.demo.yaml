@@ -1,0 +1,23 @@
+services:
+  order-service:
+    build:
+      context: ../../services/order-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+    ports:
+      - "${ORDER_SERVICE_HOST_PORT:-8080}:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "--spider", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s

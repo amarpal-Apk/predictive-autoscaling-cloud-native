@@ -113,11 +113,13 @@ spec:
               value: readinessState,db
           resources:
             requests:
-              cpu: 250m
-              memory: 256Mi
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 64Mi
             limits:
-              cpu: 500m
-              memory: 512Mi
+              cpu: 200m
+              memory: 256Mi
+              ephemeral-storage: 256Mi
           startupProbe:
             httpGet:
               path: /actuator/health/liveness

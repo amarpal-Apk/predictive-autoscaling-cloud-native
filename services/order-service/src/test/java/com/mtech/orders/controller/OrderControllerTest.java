@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
-@WebMvcTest(OrderController.class)
+@WebMvcTest({OrderController.class, LightweightController.class})
 @Import(GlobalExceptionHandler.class)
 class OrderControllerTest {
 
