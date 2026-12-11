@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from http.client import HTTPException
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
 
 TARGET = "order-service"
@@ -135,6 +136,10 @@ class Kubernetes:
             raise ValueError("Kubernetes did not confirm requested replica count")
 
 
+def error_identifier(error):
+    return error.code if isinstance(error, HTTPError) else type(error).__name__
+
+
 def valid_rate(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
@@ -165,7 +170,7 @@ class Controller:
         with self.lock:
             return {**self.state, "events": list(self.events), "event_counters": dict(self.counters)}
 
-    def record(self, observation, desired, reason, result="held"):
+    def record(self, observation, desired, reason, result="held", error=None):
         previous = observation["configured_replicas"]
         key = (previous, desired, reason, result)
         with self.lock:
@@ -174,7 +179,7 @@ class Controller:
                 self.events.append({
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "previous_replicas": previous, "desired_replicas": desired,
-                    "reason": reason, "result": result,
+                    "reason": reason, "result": result, "error": error,
                     "current_request_rate_rps": observation["current_request_rate_rps"],
                     "predicted_request_rate_rps": observation["predicted_request_rate_rps"],
                 })
@@ -197,9 +202,10 @@ class Controller:
             observation.update(current_replicas=replicas.current, ready_replicas=replicas.ready,
                                configured_replicas=replicas.desired)
             hpa = self.api.has_hpa()
-        except API_ERRORS:
+        except API_ERRORS as error:
             self.reset_low()
-            self.record(observation, observation["configured_replicas"], "kubernetes_read_failed", "api_error")
+            self.record(observation, observation["configured_replicas"], "kubernetes_read_failed",
+                        "api_error", error_identifier(error))
             return
 
         metrics = sample()
@@ -269,8 +275,8 @@ class Controller:
         self.reset_low()
         try:
             self.api.scale(desired, replicas.version)
-        except API_ERRORS:
-            self.record(observation, desired, reason, "api_error")
+        except API_ERRORS as error:
+            self.record(observation, desired, reason, "api_error", error_identifier(error))
         else:
             self.record(observation, desired, reason, "applied")
 

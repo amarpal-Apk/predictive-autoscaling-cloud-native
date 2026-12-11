@@ -58,8 +58,8 @@ awk 'NR==1 {cpu=($1*5==$2)} NR==2 {mem=($1==268435456)}
   END {exit !(cpu && mem)}' "$out/calibration-runtime.txt"
 grep -F -- '-Xms32m -Xmx96m -XX:+UseSerialGC -XX:ActiveProcessorCount=1' "$out/calibration-runtime.txt"
 k auth can-i get deployment/order-service --subresource=scale --as="$account"
-! k auth can-i update deployment/order-service --subresource=scale --as="$account"
-! k auth can-i get secrets --as="$account"
+[[ $(k auth can-i update deployment/order-service --subresource=scale --as="$account" || true) == no ]]
+[[ $(k auth can-i get secrets --as="$account" || true) == no ]]
 k get pods -l app=order-service -o json | jq -e '.items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'
 start_load 70 60 50 4158
 finish_load capacity-70rps
@@ -74,12 +74,12 @@ k rollout status deploy/prediction-service --timeout=120s
 k port-forward svc/prediction-service 18091:8090 > "$out/autoscaling-forward.log" 2>&1 &
 forward_pid=$!
 start_load 70 175 250 12127
-wait_state denied '.events | any(.[]; .desired_replicas == 2 and .result == "api_error")'
+wait_state denied '.events | any(.[]; .desired_replicas == 2 and .result == "api_error" and .error == 403)'
 k get deploy/order-service -o json | jq -e '.spec.replicas == 1'
 k apply -f "$root/optional/predictive-write.yaml"
 k auth can-i update deployment/order-service --subresource=scale --as="$account"
-! k auth can-i update deployment/prediction-service --subresource=scale --as="$account"
-! k auth can-i update deployment/order-service --as="$account"
+[[ $(k auth can-i update deployment/prediction-service --subresource=scale --as="$account" || true) == no ]]
+[[ $(k auth can-i update deployment/order-service --as="$account" || true) == no ]]
 wait_state up '.events | any(.[]; .previous_replicas == 1 and .desired_replicas == 2 and .result == "applied")'
 wait_state ready '.ready_replicas == 2'
 ready_at=$(date -u +%FT%TZ)
@@ -89,6 +89,7 @@ jq -n --slurpfile up "$out/scaling-up.json" --arg ready "$ready_at" '
   | {scale_requested_at: $request.timestamp, ready_observed_at: $ready,
      ready_detection_seconds: (($ready | fromdateiso8601) - ($request.timestamp | epoch))}
 ' > "$out/readiness-timing.json"
+wait_state ready-telemetry '.ready_replicas == 2 and .current_request_rate_rps != null'
 finish_load scaling-high
 
 # With both pods ready, disable the predictor's Prometheus Service temporarily.
@@ -96,6 +97,8 @@ finish_load scaling-high
 k patch service prometheus --type=merge -p '{"spec":{"selector":{"app":"unavailable-for-test"}}}'
 start_load 5 135 250 668
 wait_state stale '.reason == "metrics_missing_stale_or_incomplete" and .ready_replicas == 2'
+sleep 22
+scaling | jq -e 'select(.reason == "metrics_missing_stale_or_incomplete" and .configured_replicas == 2)' > "$out/scaling-stale-held.json"
 k get deploy/order-service -o json | jq -e '.spec.replicas == 2'
 k patch service prometheus --type=merge -p '{"spec":{"selector":{"app":"prometheus"}}}'
 wait_state down '.events | any(.[]; .previous_replicas == 2 and .desired_replicas == 1 and .result == "applied")'
@@ -109,7 +112,6 @@ cat "$out/readiness-timing.json"
 # Restore observer-only mode before the existing reactive HPA and PostgreSQL checks.
 k set env deploy/prediction-service SCALING_MODE- SAFE_CAPACITY_RPS- CAPACITY_EVIDENCE- SCALING_EXTRA_HEADROOM-
 k rollout status deploy/prediction-service --timeout=120s
-
 
 # Replay a high forecast with low current demand against the actual scale API.
 # The deployed application is an observer while the test supplies telemetry.
