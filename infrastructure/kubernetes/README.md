@@ -28,7 +28,7 @@ Invoke-TestbedKube -n mtech-order rollout status deployment/order-service --time
 Invoke-TestbedKube -n mtech-order rollout status deployment/order-benchmark --timeout=180s
 ```
 
-The order service requests 250 millicores and 256 MiB and is limited to 500 millicores and 512 MiB per replica. The readiness probe checks Spring readiness and the database. The startup and liveness probes use the Spring liveness group. Keep the replica count at one for capacity tests.
+The order service requests 50 millicores, 128 MiB RAM and 64 MiB ephemeral storage. Per-replica limits are 200 millicores, 256 MiB RAM and 256 MiB ephemeral storage. Earlier benchmark results retain their original limits and settings. The readiness probe checks Spring readiness and the database. The startup and liveness probes use the Spring liveness group. Keep the replica count at one for capacity tests.
 
 To access the testbed from Windows, run `Invoke-TestbedKube -n mtech-order port-forward service/order-service 18080:8080` and use `http://localhost:18080/api/test`.
 

@@ -1,0 +1,63 @@
+name: Remote workload and ML
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Collect a new ramp-up trace or train on archived validated data
+        type: choice
+        options: [collect, train]
+        default: collect
+
+permissions:
+  contents: read
+
+concurrency:
+  group: remote-research
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare isolated output directory
+        run: |
+          mkdir -p "${{ runner.temp }}/research-output"
+          echo "RESULTS=$RUNNER_TEMP/research-output" >> "$GITHUB_ENV"
+          echo "RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)" >> "$GITHUB_ENV"
+      - name: Run k6 ramp-up and collect Prometheus data
+        if: inputs.task == 'collect'
+        run: bash .github/scripts/collect-workload.sh "$RESULTS"
+      - name: Train forecasting models on archived inputs
+        if: inputs.task == 'train'
+        shell: bash
+        run: |
+          work=$(mktemp -d)
+          repo_git_dir=$(git rev-parse --absolute-git-dir)
+          git archive HEAD ml experiments | tar -x -C "$work"
+          cd "$work"
+          if [[ -f ml/training/train_workload.py ]]; then
+            python -m pip install -r ml/training/requirements.txt
+            GIT_DIR="$repo_git_dir" GIT_WORK_TREE="$work" \
+              PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+              python -m ml.training.train_workload --run-id "$RUN_ID" --output-root "$RESULTS"
+          else
+            python ml/forecast_constant_10m.py --run-id "$RUN_ID" | tee "$RESULTS/training.log"
+            find experiments -type f -name "*$RUN_ID*" -exec cp {} "$RESULTS/" \;
+          fi
+          printf '%s\n' "$GITHUB_SHA" > "$RESULTS/source-commit.txt"
+      - name: Upload experimental evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-${{ inputs.task }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RESULTS }}
+          if-no-files-found: warn
+          retention-days: 14
