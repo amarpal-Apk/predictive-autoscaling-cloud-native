@@ -6,6 +6,8 @@ on:
       - .github/workflows/lightweight-kubernetes.yml
       - services/order-service/**
       - ml/**
+  push:
+    branches: [feature/lightweight-kubernetes]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +35,12 @@ jobs:
           "$(go env GOPATH)/bin/kind" create cluster --name lightweight --image kindest/node:v1.32.2 --wait 120s
           "$(go env GOPATH)/bin/kind" load docker-image --name lightweight order-service:lightweight prediction-service:lightweight
           bash infrastructure/kubernetes/lightweight/kind/verify.sh
+      - name: Save prebuilt application images
+        run: docker save order-service:lightweight prediction-service:lightweight | gzip > "$RUNNER_TEMP/lightweight-images.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lightweight-images-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lightweight-images.tar.gz
       - name: Collect cluster diagnostics
         if: always()
         run: |

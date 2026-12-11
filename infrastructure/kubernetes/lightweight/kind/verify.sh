@@ -64,7 +64,25 @@ assert data["prediction_available"] and data["metrics_fresh"]
 print(json.dumps(data))
 '
 }
-retry query 'up{job="prediction-service"} == 1' | jq -e '.data.result | length == 1'
+check_prediction_scrape() {
+  query 'up{job="prediction-service"} == 1' | jq -e '.data.result | length == 1'
+}
+snapshot_cgroups() {
+  local pod id pid path
+  while read -r pod id; do
+    pid=$(docker exec lightweight-control-plane crictl inspect "${id#containerd://}" | jq -er '.info.pid')
+    path=$(docker exec lightweight-control-plane cat "/proc/$pid/cgroup" | cut -d: -f3)
+    printf '\n%s %s\n' "$pod" "$(date -u +%FT%TZ)"
+    for file in cpu.max cpu.stat memory.max memory.current memory.events; do
+      printf '%s\n' "$file"
+      docker exec lightweight-control-plane cat "/sys/fs/cgroup$path/$file"
+    done
+  done < <(kubectl get pods -A -o json | jq -r '
+    .items[] | select(.metadata.namespace == "predictive-autoscaling" or .metadata.labels["k8s-app"] == "metrics-server")
+    | .metadata.name as $pod | .status.containerStatuses[]?
+    | select(.state.running) | [$pod, .containerID] | @tsv')
+}
+retry check_prediction_scrape
 k exec deploy/prediction-service -- python -c '
 import json
 import urllib.request
@@ -77,8 +95,11 @@ for replicas in 1 2; do
   k rollout status deployment/order-service --timeout=180s
   retry check_targets "$replicas"
   k apply -f "$root/load.yaml"
+  retry k wait --for=condition=Ready pod -l job-name=hello-smoke --timeout=45s
+  snapshot_cgroups > "$out/cgroups-$replicas-start.txt"
   retry check_traffic "$replicas"
   retry check_prediction > "$out/forecast-$replicas.json"
+  snapshot_cgroups > "$out/cgroups-$replicas-load.txt"
   k top pods --containers > "$out/resources-$replicas.txt"
   k wait --for=condition=complete job/hello-smoke --timeout=150s
   k logs job/hello-smoke | tee "$out/k6-$replicas.log"
