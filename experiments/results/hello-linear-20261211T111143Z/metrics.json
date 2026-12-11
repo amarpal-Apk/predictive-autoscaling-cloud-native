@@ -1,0 +1,173 @@
+{
+  "model_version": "20261211T111143Z",
+  "test_batch": "48767369134-1-b2",
+  "train_batches": [
+    "48767369134-1-b1"
+  ],
+  "train_examples": 100,
+  "evidence": {
+    "48767369134-1-b1": {
+      "constant": {
+        "run_id": "48767369134-1-b1-constant",
+        "rows": 36,
+        "eligible_examples": 25,
+        "sha256": "c3dedc959022b2beacba6e65d48f749504ae2aad64aef4eb858bb071ac3456a1"
+      },
+      "ramp-up": {
+        "run_id": "48767369134-1-b1-ramp-up",
+        "rows": 36,
+        "eligible_examples": 25,
+        "sha256": "2242cd691d898118919ff0df9f4f09db633c77f7d9ae8ee19d2a75599522c170"
+      },
+      "spike": {
+        "run_id": "48767369134-1-b1-spike",
+        "rows": 36,
+        "eligible_examples": 25,
+        "sha256": "f21ba48ed9d6cc95c5a7af6c30a6dd000997b6ae289b7afb9e6a19b2fc573641"
+      },
+      "periodic": {
+        "run_id": "48767369134-1-b1-periodic",
+        "rows": 36,
+        "eligible_examples": 25,
+        "sha256": "bf1fa26bc08913847fa38541421ed583c9267e510f239e24203274e0af4f388b"
+      }
+    },
+    "48767369134-1-b2": {
+      "constant": {
+        "run_id": "48767369134-1-b2-constant",
+        "rows": 36,
+        "eligible_examples": 25,
+        "sha256": "5db4d56988fcca49b55cc2af94e0fa54e752d29f145806e6d82094a3210c33bd"
+      },
+      "ramp-up": {
+        "run_id": "48767369134-1-b2-ramp-up",
+        "rows": 36,
+        "eligible_examples": 25,
+        "sha256": "d5680c241c5ef24e9a5c63e14ab65851021f8bba96b69a216335e3becd08588d"
+      },
+      "spike": {
+        "run_id": "48767369134-1-b2-spike",
+        "rows": 36,
+        "eligible_examples": 25,
+        "sha256": "1dfd7041f76581c07625edf6727c66f989c9b083383f1cdcc27becb1830f16c1"
+      },
+      "periodic": {
+        "run_id": "48767369134-1-b2-periodic",
+        "rows": 36,
+        "eligible_examples": 25,
+        "sha256": "114a8affb6480657627de697b13fb95f7e5d5f9d55aee907fceb7ad75397d346"
+      }
+    }
+  },
+  "target": "offered_rps",
+  "input": "prometheus_actual_rps",
+  "pooled": {
+    "persistence": {
+      "samples": 100,
+      "mae_rps": 12.439189082065035,
+      "rmse_rps": 20.616526712670613,
+      "r2": -0.7683844232900883
+    },
+    "moving_average": {
+      "samples": 100,
+      "mae_rps": 11.199776824294563,
+      "rmse_rps": 17.618846996653502,
+      "r2": -0.29151854587763926
+    },
+    "linear_regression": {
+      "samples": 100,
+      "mae_rps": 11.533279019079107,
+      "rmse_rps": 14.999983026165237,
+      "r2": 0.06388929031370738
+    }
+  },
+  "by_workload": {
+    "constant": {
+      "persistence": {
+        "samples": 25,
+        "mae_rps": 0.04280154450766162,
+        "rmse_rps": 0.08897761610976039,
+        "r2": null
+      },
+      "moving_average": {
+        "samples": 25,
+        "mae_rps": 0.24879385677836707,
+        "rmse_rps": 0.9411204807094274,
+        "r2": null
+      },
+      "linear_regression": {
+        "samples": 25,
+        "mae_rps": 1.8650699831193378,
+        "rmse_rps": 1.8734213681768486,
+        "r2": null
+      }
+    },
+    "ramp-up": {
+      "persistence": {
+        "samples": 25,
+        "mae_rps": 7.427876670690019,
+        "rmse_rps": 8.877969376231322,
+        "r2": -0.44379997848178276
+      },
+      "moving_average": {
+        "samples": 25,
+        "mae_rps": 11.167107422520116,
+        "rmse_rps": 12.636450499817752,
+        "r2": -1.925027453922619
+      },
+      "linear_regression": {
+        "samples": 25,
+        "mae_rps": 12.823257249406268,
+        "rmse_rps": 13.589751077776292,
+        "r2": -2.3830058554799765
+      }
+    },
+    "spike": {
+      "persistence": {
+        "samples": 25,
+        "mae_rps": 22.40113581213949,
+        "rmse_rps": 33.151319469916835,
+        "r2": -1.503211512838209
+      },
+      "moving_average": {
+        "samples": 25,
+        "mae_rps": 22.412613320896206,
+        "rmse_rps": 30.5329643188091,
+        "r2": -1.1234099628591236
+      },
+      "linear_regression": {
+        "samples": 25,
+        "mae_rps": 23.166780902529624,
+        "rmse_rps": 24.847912790928877,
+        "r2": -0.4062927525182374
+      }
+    },
+    "periodic": {
+      "persistence": {
+        "samples": 25,
+        "mae_rps": 19.88494230092295,
+        "rmse_rps": 22.854506227855527,
+        "r2": -2.506501442797309
+      },
+      "moving_average": {
+        "samples": 25,
+        "mae_rps": 10.97059269698356,
+        "rmse_rps": 12.201130229561521,
+        "r2": 0.000620442543501909
+      },
+      "linear_regression": {
+        "samples": 25,
+        "mae_rps": 8.278007941261205,
+        "rmse_rps": 9.71535645752181,
+        "r2": 0.36635236911445535
+      }
+    }
+  },
+  "inference_parity": true,
+  "sklearn_version": "1.8.0",
+  "numpy_version": "2.3.5",
+  "source_sha256": {
+    "train_hello_linear.py": "8e7c133af9224c7f33495eaddcd6cc661652471dbdcb4db328c4c1c9b05711da",
+    "forecast_runtime.py": "729658930fba9dba02512b18d62958028539cc163502c5a72cf5ddd206bc71b6"
+  }
+}

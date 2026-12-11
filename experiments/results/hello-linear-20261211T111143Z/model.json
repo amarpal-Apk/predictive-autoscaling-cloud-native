@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "model_version": "20261211T111143Z",
+  "model_type": "linear_regression",
+  "coefficients": [
+    -9.681031467331294,
+    -15.303612308831713,
+    -13.691800807763629,
+    34.9501353021795,
+    9.536815826261007
+  ],
+  "intercept": 36.146249999999995,
+  "feature_order": [
+    "current_rps",
+    "lag_1_rps",
+    "lag_3_rps",
+    "mean_6_rps",
+    "trend_6_rps_per_second"
+  ],
+  "preprocessing": {
+    "mean": [
+      34.43300000000001,
+      34.007000000000005,
+      33.09600000000001,
+      33.26616666666667,
+      0.09988000000000002
+    ],
+    "scale": [
+      14.293040649211068,
+      14.145884595881592,
+      13.964833833597881,
+      11.589837611507381,
+      0.7868473712226537
+    ]
+  },
+  "sampling_interval_seconds": 5,
+  "prediction_horizon_seconds": 30,
+  "target": "offered_rps",
+  "input": "prometheus_actual_rps",
+  "minimum_prediction": 0
+}
