@@ -26,6 +26,6 @@ jobs:
           stages=d.pop("stages")
           d["hardware"]="; ".join(s.strip() for s in d["hardware"].splitlines() if s.strip().startswith(("Architecture:", "CPU(s):", "Model name:", "Hypervisor vendor:")))
           print("::notice title=capacity-summary::"+json.dumps(d,separators=(",",":")).replace("%","%25"))
-          for stage in stages:
+          for stage in stages[-2:]:
               print("::notice title=capacity-stage::"+json.dumps(stage,separators=(",",":")).replace("%","%25"))
           PY
