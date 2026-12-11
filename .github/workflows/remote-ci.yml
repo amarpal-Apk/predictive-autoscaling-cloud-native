@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -42,7 +42,15 @@ jobs:
           python-version: '3.12'
       - name: Compile and run Java tests
         working-directory: services/order-service
-        run: mvn -B -ntp -C clean package
+        run: |
+          if mvn -B -ntp -C clean package > "$RUNNER_TEMP/maven.log" 2>&1; then
+            tail -15 "$RUNNER_TEMP/maven.log"
+          else
+            summary=$(grep -m 3 -F '[ERROR]' "$RUNNER_TEMP/maven.log" | cut -c1-350 | paste -sd ' ' || true)
+            echo "::error::Maven compilation or test failure. ${summary:-See the Maven log artifact.}"
+            tail -40 "$RUNNER_TEMP/maven.log"
+            exit 1
+          fi
       - name: Run Python tests
         env:
           PYTHONDONTWRITEBYTECODE: '1'
@@ -99,6 +107,7 @@ jobs:
           path: |
             services/order-service/target/surefire-reports/
             ${{ runner.temp }}/port-forward.log
+            ${{ runner.temp }}/maven.log
           retention-days: 14
       - name: Remove Kind cluster
         if: always()
