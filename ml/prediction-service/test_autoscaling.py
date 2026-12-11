@@ -96,6 +96,19 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.tick()["reason"], "hpa_active")
         self.api.scale.assert_not_called()
 
+    def test_mode_telemetry_follows_observed_hpa_and_live_gate(self):
+        self.assertEqual(self.tick()["operating_mode"], "PREDICTIVE")
+        self.api.has_hpa.return_value = True
+        state = self.tick()
+        self.assertEqual(state["operating_mode"], "REACTIVE")
+        self.assertIn('order_autoscaling_operating_mode{mode="REACTIVE"} 1',
+                      prometheus_metrics(state))
+        self.api.has_hpa.return_value = False
+        self.controller = Controller(Settings(mode="live"), self.api, clock=lambda: self.now)
+        self.assertEqual(self.tick()["operating_mode"], "FIXED")
+        self.api.has_hpa.side_effect = TimeoutError()
+        self.assertEqual(self.tick()["operating_mode"], "UNKNOWN")
+
     def test_api_failures_hold_and_failed_writes_are_rate_limited(self):
         self.api.has_hpa.side_effect = TimeoutError()
         self.assertEqual(self.tick()["reason"], "kubernetes_read_failed")

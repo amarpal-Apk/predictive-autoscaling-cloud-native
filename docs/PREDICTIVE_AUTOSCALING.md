@@ -16,28 +16,13 @@ Use the hardware, image, profile and supporting stack intended for the run. Keep
 
 For each run record the UTC run ID, host and Kubernetes version, deployed image ID, limits, offered and delivered requests, p95, failed checks, dropped iterations, restarts and cgroup pressure. A calibration stage must deliver at least 99% of the offered traffic, with p95 at or below 50 ms, at most 1% failed requests and checks, zero drops and no restarts. Confirm that the load generator itself has headroom. Follow the separate 70% headroom trial in the calibration protocol to derive a safe local rate. A hosted result does not qualify a different local node.
 
-With a passing local receipt, replace the placeholders below with its measured safe RPS and evidence identifier. A request for live mode with an empty `CAPACITY_EVIDENCE` stays in dry-run. Treat this field as the operator's attestation for the deployed runtime. Leave the base settings in dry-run if the evidence does not apply.
+With a passing local receipt, use the mode switch with its measured safe RPS and evidence ID. The script disables the HPA before enabling predictive writes. A direct live configuration with an empty `CAPACITY_EVIDENCE` stays in dry-run. Treat the evidence ID as the operator's attestation for the deployed runtime. Leave the base settings in dry-run if the evidence does not apply.
 
 ```bash
-dir=infrastructure/kubernetes/lightweight
-ns=predictive-autoscaling
-kubectl -n "$ns" delete hpa order-service --ignore-not-found
-kubectl -n "$ns" get hpa
-kubectl apply -f "$dir/optional/predictive-write.yaml"
-kubectl -n "$ns" set env deploy/prediction-service \
-  SCALING_MODE=live SAFE_CAPACITY_RPS='<measured safe RPS>' CAPACITY_EVIDENCE='<run ID>'
-kubectl -n "$ns" rollout status deploy/prediction-service
+bash infrastructure/kubernetes/lightweight/switch-mode.sh PREDICTIVE <measured-safe-rps> <run-id>
 ```
 
-Check for an HPA with a different name that targets `order-service`. Complete each mode transition before starting another. Avoid manual replica edits or reapplying the Order Service Deployment during a predictive trial. To return to fixed or reactive control, revoke the writer RoleBinding first, remove the controller environment overrides, and wait for the predictor rollout. Then set a fixed replica count or apply the optional HPA.
-
-```bash
-kubectl -n "$ns" delete rolebinding prediction-service-writer --ignore-not-found
-kubectl -n "$ns" set env deploy/prediction-service \
-  SCALING_MODE- SAFE_CAPACITY_RPS- CAPACITY_EVIDENCE- SCALING_EXTRA_HEADROOM-
-kubectl -n "$ns" rollout status deploy/prediction-service
-kubectl apply -f "$dir/optional/hpa.yaml"
-```
+Use the same script to return to FIXED or REACTIVE. [Mode switching and HPA operation](REACTIVE_HPA.md)
 
 The read Role can fetch the Order Service Deployment and scale and list HPAs in the project namespace. The optional writer can update only the named Order Service scale subresource. The predictor runs as one replica with a Recreate deployment strategy. The HTTP endpoints expose state for reading.
 
