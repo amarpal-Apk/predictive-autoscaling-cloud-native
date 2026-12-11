@@ -86,6 +86,11 @@ with urllib.request.urlopen("http://grafana:3000/api/datasources/uid/prometheus/
     assert json.load(response)["status"] == "OK"
 '
 
+if [[ ${1:-regression} == reactive ]]; then
+  bash "$root/kind/reactive.sh" "$out"
+  exit 0
+fi
+
 for replicas in 1 2; do
   k scale deployment/order-service --replicas="$replicas"
   k rollout status deployment/order-service --timeout=180s
@@ -105,8 +110,6 @@ for replicas in 1 2; do
 done
 
 bash "$root/kind/autoscaling.sh" "$out"
-
-bash "$root/kind/reactive.sh" "$out"
 
 # Switch the existing Deployment to full mode after demo checks.
 k create secret generic order-database --from-literal=DB_PASSWORD=orders-kind-smoke

@@ -39,10 +39,11 @@ check_no_predictive_writes() {
 }
 
 start_load() {
-  local rate=$1 seconds=$2 minimum=$(( $1 * $2 * 99 / 100 ))
+  local rate=$1 seconds=$2 p95=${3:-250} minimum=$(( $1 * $2 * 99 / 100 ))
   k apply -f <(sed -e "s/value: \"20\"/value: \"$rate\"/" \
     -e "s/value: \"90s\"/value: \"${seconds}s\"/" \
-    -e "s/value: \"1\"/value: \"$minimum\"/" "$root/load.yaml")
+    -e "s/value: \"1\"/value: \"$minimum\"/" \
+    -e "s/value: \"250\"/value: \"$p95\"/" "$root/load.yaml")
 }
 
 sample_hpa() {
@@ -86,11 +87,31 @@ watch_load() {
   return 1
 }
 
+fixed_load() {
+  local rate=$1 seconds=$2 label=$3 p95=${4:-250}
+  start_load "$rate" "$seconds" "$p95"
+  k wait --for=condition=complete job/hello-smoke --timeout=130s
+  k logs job/hello-smoke | tee "$out/reactive-$label.log"
+  k delete job hello-smoke
+}
+
 switch FIXED
 wait_mode FIXED
 check_no_predictive_writes
 k get deploy/order-service -o json | jq -e '.spec.replicas == 1 and .status.readyReplicas == 1'
 [[ $(k get hpa -o json | jq '.items | length') == 0 ]]
+
+# Qualify predictive writes on this same runtime before trying that mode.
+k exec deploy/order-service -- cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max |
+  tee "$out/reactive-calibration-limits.txt" |
+  awk 'NR==1 {cpu=($1*5==$2)} NR==2 {mem=($1==268435456)} END {exit !(cpu && mem)}'
+fixed_load 5 45 qualification-warmup
+fixed_load 70 60 qualification 50
+k get pods -l app=order-service -o json | jq -e '
+  .items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'
+printf '%s\n' '70 RPS verified for one replica in this Kind run' | tee "$out/capacity-verdict.txt"
+# Allow Metrics Server to replace samples collected during the capacity stage.
+fixed_load 5 45 qualification-recovery
 
 switch REACTIVE
 wait_mode REACTIVE
@@ -99,19 +120,14 @@ kubectl get apiservice v1beta1.metrics.k8s.io -o json > "$out/metrics-api.json"
 jq -e '.status.conditions | any(.type == "Available" and .status == "True")' "$out/metrics-api.json"
 k get hpa order-service -o json > "$out/hpa.json"
 jq -e '.spec | .minReplicas == 1 and .maxReplicas == 2 and
-  .metrics[0].resource.name == "cpu" and .metrics[0].resource.target.averageUtilization == 70' "$out/hpa.json"
+  .metrics[0].resource.name == "cpu" and .metrics[0].resource.target.averageUtilization == 50' "$out/hpa.json"
 k get deploy order-service -o json | jq -e '.spec.template.spec.containers[0].resources.requests.cpu == "50m"'
 
 watch_load 5 35 warmup
 jq -se 'any(.[]; .phase == "warmup" and .utilization != null and (.pods | length) >= 1)
   and all(.[]; .phase != "warmup" or .configured == 1)' "$out/reactive-samples.jsonl"
-watch_load 70 135 high-70
-if ! jq -se 'any(.[]; .phase == "high-70" and .ready == 2)' "$out/reactive-samples.jsonl"; then
-  # The prior capacity milestone confirmed 100 RPS for 60 seconds. Use this
-  # short second stage to probe the HPA threshold only if 70 did not add a pod.
-  watch_load 100 90 high-100
-fi
-jq -se 'any(.[]; (.phase | startswith("high-")) and .configured == 2 and .ready == 2)' "$out/reactive-samples.jsonl"
+watch_load 70 190 high-70
+jq -se 'any(.[]; .phase == "high-70" and .configured == 2 and .ready == 2)' "$out/reactive-samples.jsonl"
 check_no_predictive_writes
 
 watch_load 5 135 recovery
@@ -130,7 +146,7 @@ for attempt in {1..25}; do
 done
 k describe hpa order-service > "$out/reactive-hpa-events.txt"
 
-# The preceding predictive integration qualified 70 RPS on this same cluster.
+# The fixed qualification stage measured 70 RPS on this same cluster.
 grep -Fx '70 RPS verified for one replica in this Kind run' "$out/capacity-verdict.txt"
 switch PREDICTIVE 70 "kind-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
 wait_mode PREDICTIVE

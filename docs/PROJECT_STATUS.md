@@ -8,7 +8,7 @@ Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on
 
 ## Reactive HPA comparison
 
-Order Service has a Metrics Server-backed CPU HPA. The [mode switching and calibration guide](REACTIVE_HPA.md) describes the 70% utilization target, the 1–2 replica policy, and the hosted comparison checks.
+Order Service has a Metrics Server-backed CPU HPA. The [mode switching and calibration guide](REACTIVE_HPA.md) describes the CPU target calibration, the 1–2 replica policy, and the hosted comparison checks.
 
 ## Predictive Kubernetes autoscaling
 
