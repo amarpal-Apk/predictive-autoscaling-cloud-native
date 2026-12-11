@@ -6,7 +6,7 @@ A small Java 17 and Spring Boot REST API backed by PostgreSQL. The first increme
 
 - Java 17
 - Maven 3.9+
-- Docker Desktop with Docker Compose v2 (for the containerized run)
+- Docker Engine or Docker Desktop with Docker Compose v2 (for the containerized run)
 
 ## Build and test
 
@@ -18,7 +18,7 @@ mvn clean test
 mvn clean package
 ```
 
-The tests use mocked repositories and the Spring MVC test framework, so they do not require Docker or a running PostgreSQL server.
+The business tests use mocked repositories. The demo-profile test starts a real HTTP server and verifies that no database beans are loaded. Neither test suite requires a running PostgreSQL server.
 
 ## Run locally
 
@@ -58,7 +58,23 @@ docker compose -f infrastructure\docker\compose.yaml down
 
 To also remove the local database data, run `docker compose down -v`. This deletes the PostgreSQL data volume.
 
-The Compose configuration limits the API container to 512 MB and PostgreSQL to 256 MB. PostgreSQL is tuned with a 64 MB shared buffer and 30 maximum connections; the JVM adjusts its heap based on the container memory limit. The local credentials in `infrastructure/docker/compose.yaml` are for development only.
+Both Compose variants declare a 0.20 CPU limit and 256 MiB memory limit for Order Service, with 0.05 CPU and 128 MiB reservations. Compose reservations are not Kubernetes scheduling guarantees. PostgreSQL keeps its separate 256 MiB cap, 64 MB shared buffer and 30 maximum connections. The local credentials in `infrastructure/docker/compose.yaml` are for development only.
+
+## Run the database-free demo
+
+```bash
+docker compose -f infrastructure/docker/compose.demo.yaml up --build -d --wait
+curl -fsS http://127.0.0.1:8080/api/hello
+curl -fsS http://127.0.0.1:8080/actuator/health/readiness
+curl -fsS http://127.0.0.1:8080/actuator/prometheus
+docker compose -f infrastructure/docker/compose.demo.yaml down
+```
+
+Use the demo Compose file by itself. Set `ORDER_SERVICE_HOST_PORT` to change the published port. The `demo` Spring profile provides `/api/hello`, `/api/test` and Actuator endpoints. It excludes database auto-configuration and the order CRUD controller and service. The default profile retains the existing PostgreSQL-backed API and includes database health in readiness.
+
+Both images use `-Xms32m -Xmx96m -XX:+UseSerialGC -XX:ActiveProcessorCount=1`. For a local JAR launch, pass those same flags before `-jar` and select `--spring.profiles.active=demo` when needed. Tomcat uses 10 maximum and 2 minimum spare threads in both modes. For a proxied build, the Dockerfile accepts Maven settings and a Java trust store as optional BuildKit secrets named `maven_settings` and `maven_truststore`.
+
+After a hello request, the Prometheus scrape exposes `http_server_requests_seconds_count` and `http_server_requests_seconds_bucket` with `uri="/api/hello"`, as well as `jvm_memory_used_bytes` and `process_cpu_usage`.
 
 ## API
 
@@ -69,6 +85,7 @@ The API listens on `http://localhost:8080`.
 | `POST` | `/api/orders` | Create an order |
 | `GET` | `/api/orders/{id}` | Get an order by ID |
 | `GET` | `/api/orders` | List orders |
+| `GET` | `/api/hello` | Plain text `Hello World!` |
 | `GET` | `/api/test` | Basic service test endpoint |
 | `GET` | `/actuator/health` | Health status |
 | `GET` | `/actuator/info` | Application information |

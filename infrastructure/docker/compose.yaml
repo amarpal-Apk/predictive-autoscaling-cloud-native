@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: orders
       POSTGRES_PASSWORD: orders
     ports:
-      - "5432:5432"
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     shm_size: 64mb
@@ -29,13 +29,20 @@ services:
       DB_USERNAME: orders
       DB_PASSWORD: orders
     ports:
-      - "8080:8080"
-    mem_limit: 512m
+      - "${ORDER_SERVICE_HOST_PORT:-8080}:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 128M
     depends_on:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      test: ["CMD-SHELL", "wget -Y off -q -O - http://127.0.0.1:8080/actuator/health/readiness | grep -q '\"status\":\"UP\"'"]
       interval: 15s
       timeout: 5s
       retries: 5

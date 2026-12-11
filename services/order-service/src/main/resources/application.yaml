@@ -1,5 +1,9 @@
 server:
   port: ${SERVER_PORT:8080}
+  tomcat:
+    threads:
+      max: 10
+      min-spare: 2
 
 spring:
   application:
@@ -21,6 +25,11 @@ management:
   endpoint:
     health:
       show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
   metrics:
     distribution:
       percentiles-histogram:
