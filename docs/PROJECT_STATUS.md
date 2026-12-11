@@ -2,6 +2,23 @@
 
 Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on 2026-12-11. The existing clean cloud checkout was fast-forwarded from `4935082`. The audit covers the Git history, application and tests, infrastructure, experiment scripts, offline forecasting, and representative stored artifacts. The original audit left source, runtime configuration, and experiment data as committed. The subsequent baseline repair is recorded below.
 
+## Final architecture audit
+
+The Cloud checkout was connected. At inspection the branch was `codex/workload-prediction` at `02de15d`, with the baseline Docker and Java repairs still present as local changes. `main` was `0348ef8`, and [ML PR #1](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/pull/1) was open as a draft. The documentation branch is based on that ML commit so the architecture review can be isolated from the existing ML diff. This update changes documentation only.
+
+| Milestone area | State | Verified inventory and remaining gap |
+| --- | --- | --- |
+| Historical Order Service and Compose | Complete for the old baseline | The code implements database-backed order CRUD and `/api/test`. Compose currently uses PostgreSQL and optional Prometheus, and the Java service still depends on JPA/JDBC. The stateless hello endpoint and final resource settings are pending. |
+| Monitoring and load | Partial for final target | Existing Actuator, Prometheus scrape configuration, ten k6 scripts, historic receipts, validated datasets and run summaries can be reused. Final per-pod scrape discovery and portable `/api/hello` workloads are pending. |
+| Kubernetes | Partial | The existing manifests and capacity/startup tools describe a kind testbed with PostgreSQL and different resource requests. The final single-node K3s manifests, Metrics Server verification and HPA are pending. |
+| Workload prediction | Complete as offline evidence, partial for final target | The existing Linear Regression artifact, held-out metrics, predictions, plot and unit tests are present. The old comparison includes Random Forest as historical evidence. Final training and evaluation need the hello workload, Moving Average as a comparator, and a delay-aware forecast horizon. The prior selected Linear Regression trailed persistence on the periodic holdout, so predictive actuation suitability is unverified. |
+| Controller, dashboard and deployment | Pending | There is no final combined Python runtime, predictive scale integration, HPA comparison, Grafana-off rehearsal or configured GitHub Actions experiment workflow. |
+| Laptop readiness | Pending | The full configured application limit is calculated at 1,408Mi. No 15-minute run has been measured on the target i5/8 GB Windows 11/WSL2 machine. |
+
+This audit passed the existing eight Python tests, Compose configuration rendering, and local Markdown link, whitespace and budget checks. It did not start a cluster, repeat Java compilation, train another model, or run load. No K3s executable was available on the Cloud PATH.
+
+Current limits, acceptance gates and sequence are in [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md), [project plan](PROJECT_PLAN.md), and [resource budget](RESOURCE_BUDGET.md). The commands and figures below describe historical runs on the previous architecture and should be used with their original revision and conditions.
+
 ## Cloud baseline repair and verification
 
 Validated on 2026-12-11 on the `0348ef8` checkout with the baseline repairs in the working tree. Java stays at 17 and Spring Boot stays at 3.5.0. The container and tests use Maven 3.9.9. The isolated Compose project used PostgreSQL 17.12, Prometheus 3.5.0 and Compose 2.40.3.
