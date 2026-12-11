@@ -1,0 +1,127 @@
+name: Remote CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, ci/remote-execution-foundation]
+    paths:
+      - .github/**
+      - services/order-service/**
+      - infrastructure/**
+      - ml/**
+  workflow_dispatch:
+    inputs:
+      publish_image:
+        description: Publish the verified main commit image to GHCR
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: remote-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: services/order-service/pom.xml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and run Java tests
+        working-directory: services/order-service
+        run: mvn -B -ntp -C clean package
+      - name: Run Python tests
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python -m unittest discover -s .github/scripts -v
+          if [[ -f ml/training/test_workload.py ]]; then
+            python -m pip install -r ml/training/requirements.txt
+            python -m unittest discover -s ml/training -v
+          fi
+      - name: Build and validate Compose
+        run: |
+          docker compose -f infrastructure/docker/compose.yaml config --quiet
+          docker build --platform linux/amd64 -t mtech-order-service:testbed services/order-service
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Set up a temporary Kind cluster
+        run: |
+          mkdir -p "$RUNNER_TEMP/kube-bin"
+          GOBIN="$RUNNER_TEMP/kube-bin" go install sigs.k8s.io/kind@v0.27.0
+          (
+            cd "$RUNNER_TEMP/kube-bin"
+            release=https://dl.k8s.io/release/v1.32.2/bin/linux/amd64
+            curl -fsSLO "$release/kubectl"
+            curl -fsSLO "$release/kubectl.sha256"
+            printf '%s  kubectl\n' "$(cat kubectl.sha256)" | sha256sum -c
+            chmod +x kubectl
+          )
+          echo "$RUNNER_TEMP/kube-bin" >> "$GITHUB_PATH"
+          echo "KUBECONFIG=$RUNNER_TEMP/remote-ci.kubeconfig" >> "$GITHUB_ENV"
+      - name: Validate manifests and exercise PostgreSQL-backed API
+        shell: bash
+        run: |
+          kind create cluster --name remote-ci --image kindest/node:v1.32.2 --wait 120s
+          docker pull --platform linux/amd64 postgres:17-alpine
+          kind load docker-image --name remote-ci mtech-order-service:testbed postgres:17-alpine
+          kubectl create namespace mtech-order
+          kubectl apply --dry-run=server --validate=strict -f infrastructure/kubernetes/testbed.yaml
+          kubectl apply --dry-run=server --validate=strict -f infrastructure/kubernetes/benchmark.yaml
+          kubectl apply -f infrastructure/kubernetes/testbed.yaml
+          kubectl -n mtech-order rollout status deployment/postgres --timeout=180s
+          kubectl -n mtech-order rollout status deployment/order-service --timeout=180s
+          kubectl -n mtech-order port-forward service/order-service 18080:8080 > "$RUNNER_TEMP/port-forward.log" 2>&1 &
+          forward_pid=$!
+          trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
+          curl --noproxy localhost,127.0.0.1 -fsS --max-time 5 --retry 8 --retry-delay 1 --retry-connrefused http://127.0.0.1:18080/actuator/health
+          python .github/scripts/check-order-service.py http://127.0.0.1:18080
+      - name: Save test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            services/order-service/target/surefire-reports/
+            ${{ runner.temp }}/port-forward.log
+          retention-days: 14
+      - name: Remove Kind cluster
+        if: always()
+        run: if command -v kind >/dev/null; then kind delete cluster --name remote-ci; fi
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_image && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and push a commit-tagged image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/order-service:$GITHUB_SHA"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$image" services/order-service
+          trap 'docker logout ghcr.io' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
