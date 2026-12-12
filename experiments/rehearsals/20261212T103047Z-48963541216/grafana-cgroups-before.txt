@@ -1,0 +1,27 @@
+
+grafana-7d497477c-7v5kv 2026-12-12T10:34:16Z
+cpu.max
+10000 100000
+cpu.stat
+usage_usec 2624434
+user_usec 2194442
+system_usec 429992
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 341
+nr_throttled 246
+throttled_usec 18022587
+nr_bursts 0
+burst_usec 0
+memory.max
+268435456
+memory.current
+86487040
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0

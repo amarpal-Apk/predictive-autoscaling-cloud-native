@@ -1,0 +1,70 @@
+{
+  "executor": "ramping-arrival-rate",
+  "startRate": 5,
+  "timeUnit": "1s",
+  "stages": [
+    {
+      "duration": "120s",
+      "target": 5
+    },
+    {
+      "duration": "5s",
+      "target": 140
+    },
+    {
+      "duration": "125s",
+      "target": 140
+    },
+    {
+      "duration": "5s",
+      "target": 5
+    },
+    {
+      "duration": "345s",
+      "target": 5
+    },
+    {
+      "duration": "120s",
+      "target": 5
+    },
+    {
+      "duration": "5s",
+      "target": 140
+    },
+    {
+      "duration": "125s",
+      "target": 140
+    },
+    {
+      "duration": "5s",
+      "target": 5
+    },
+    {
+      "duration": "345s",
+      "target": 5
+    },
+    {
+      "duration": "120s",
+      "target": 5
+    },
+    {
+      "duration": "5s",
+      "target": 140
+    },
+    {
+      "duration": "125s",
+      "target": 140
+    },
+    {
+      "duration": "5s",
+      "target": 5
+    },
+    {
+      "duration": "345s",
+      "target": 5
+    }
+  ],
+  "preAllocatedVUs": 20,
+  "maxVUs": 50,
+  "gracefulStop": "5s"
+}

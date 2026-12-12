@@ -38,3 +38,7 @@ Verify the prebuilt archive from the run before loading it. The archive contains
 sha256sum -c images.sha256
 docker load -i images.tar.gz
 ```
+
+## Demo release validation
+
+The release runs the existing Kind regression, reactive and dashboard suites and a 30-minute continuous predictive soak on a disposable single-node Kind cluster. The soak verifies capacity, exercises the existing in-cluster periodic workload with three high/low phases, and samples Kubernetes, cgroup v2, Metrics Server, the predictor, both dashboard endpoints and Prometheus discovery. Use the [demo guide](DEMO_GUIDE.md) to repeat qualification and the full 30-minute test on the laptop. The laptop gate also includes Windows resource pressure, browser render and refresh during scaling, and a timed 15-minute walkthrough. Keep mode-switch and PostgreSQL smoke evidence separate from the Hello World workload results.

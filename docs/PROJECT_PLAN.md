@@ -1,6 +1,6 @@
-# Baseline and remaining milestones
+# Project milestones and release gates
 
-The existing application and offline research remain valid historical baselines. Steps below are separate follow-up PRs from the latest `main`. This milestone audits and documents the scope.
+The existing application and offline research remain valid historical baselines. F1–F5 describe the implementation and research milestones now integrated on GitHub. F6 is the release gate on the target laptop. Refer to the current [validation record](FINAL_INTEGRATION.md) for pass and pending evidence.
 
 | Milestone | Remaining work | Exit evidence |
 | --- | --- | --- |
@@ -11,4 +11,4 @@ The existing application and offline research remain valid historical baselines.
 | F5 · Remote evidence | Add GitHub Actions for remote builds, tests, training and controlled experiments. Compare fixed, HPA and predictive modes under matching conditions. | Archive versioned run inputs, telemetry, test results and tool exit codes, plus latency, errors, drops, ready and desired counts, and replica-seconds. |
 | F6 · Live demonstration | Rehearse for 15 minutes on the specified laptop using prebuilt images and the chosen database mode. | Demonstrate stable health, policy changes, Grafana and the project dashboard. Record resource measurements and any fallback used. |
 
-Start with F1. Do not freeze workload comparisons until the baseline settings have passed the [validation gates](RESOURCE_BUDGET.md). See [status](PROJECT_STATUS.md) for completed and partial work.
+Use the [demo guide](DEMO_GUIDE.md) for F6. Run the 30-minute repeated-scaling rehearsal, review the evidence against the [resource gates](RESOURCE_BUDGET.md), then time the 15-minute presentation. See [status](PROJECT_STATUS.md) for earlier results.

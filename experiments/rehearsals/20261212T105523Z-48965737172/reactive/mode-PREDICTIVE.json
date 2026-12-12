@@ -1,0 +1,63 @@
+{
+  "current_request_rate_rps": 0.0,
+  "p95_latency_ms": null,
+  "jvm_memory_mb": 88.38694763183594,
+  "process_cpu_usage": 0.03333333333333333,
+  "cpu_cores_used": 0.003,
+  "healthy": true,
+  "status": "warming_up",
+  "endpoint": "/api/hello",
+  "history_samples": 2,
+  "metrics_fresh": true,
+  "metrics_age_seconds": 4.2158730030059814,
+  "scraped_replicas": 1.0,
+  "sample_timestamp": "2026-12-12T11:10:40+00:00",
+  "predicted_request_rate_rps": null,
+  "prediction_available": false,
+  "prediction_timestamp": null,
+  "target_forecast_timestamp": null,
+  "prediction_horizon_seconds": 30,
+  "model_version": "20261211T111143Z",
+  "scaling": {
+    "mode": "live",
+    "configured_mode": "live",
+    "operating_mode": "PREDICTIVE",
+    "capacity_verified": true,
+    "capacity_evidence": "kind-48965737172-1",
+    "safe_capacity_rps": 70.0,
+    "effective_capacity_rps": 70.0,
+    "current_replicas": 1,
+    "ready_replicas": 1,
+    "configured_replicas": 1,
+    "desired_replicas": 1,
+    "current_request_rate_rps": 0.0,
+    "predicted_request_rate_rps": null,
+    "reason": "at_target",
+    "observed_at": "2026-12-12T11:10:40.197605+00:00",
+    "events": [
+      {
+        "timestamp": "2026-12-12T11:10:40.197610+00:00",
+        "previous_replicas": 1,
+        "desired_replicas": 1,
+        "reason": "at_target",
+        "result": "held",
+        "error": null,
+        "current_request_rate_rps": 0.0,
+        "predicted_request_rate_rps": null
+      }
+    ],
+    "event_counters": {
+      "held": 1
+    }
+  },
+  "dashboard": {
+    "pods": [
+      {
+        "name": "order-service-6fc8f74d5d-87k2x",
+        "state": "running",
+        "detail": "Ready"
+      }
+    ],
+    "hpa_events": []
+  }
+}

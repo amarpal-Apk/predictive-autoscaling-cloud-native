@@ -1,0 +1,73 @@
+{
+  "current_request_rate_rps": 0.0,
+  "p95_latency_ms": null,
+  "jvm_memory_mb": 96.04788208007812,
+  "process_cpu_usage": 0.07142857142857142,
+  "cpu_cores_used": 0.003,
+  "healthy": true,
+  "status": "warming_up",
+  "endpoint": "/api/hello",
+  "history_samples": 3,
+  "metrics_fresh": true,
+  "metrics_age_seconds": 6.5437171459198,
+  "scraped_replicas": 1.0,
+  "sample_timestamp": "2026-12-12T11:11:30+00:00",
+  "predicted_request_rate_rps": null,
+  "prediction_available": false,
+  "prediction_timestamp": null,
+  "target_forecast_timestamp": null,
+  "prediction_horizon_seconds": 30,
+  "model_version": "20261211T111143Z",
+  "scaling": {
+    "mode": "dry-run",
+    "configured_mode": "dry-run",
+    "operating_mode": "REACTIVE",
+    "capacity_verified": false,
+    "capacity_evidence": "",
+    "safe_capacity_rps": 70.0,
+    "effective_capacity_rps": 70.0,
+    "current_replicas": 1,
+    "ready_replicas": 1,
+    "configured_replicas": 1,
+    "desired_replicas": 1,
+    "current_request_rate_rps": 0.0,
+    "predicted_request_rate_rps": null,
+    "reason": "hpa_active",
+    "observed_at": "2026-12-12T11:11:33.641425+00:00",
+    "events": [
+      {
+        "timestamp": "2026-12-12T11:11:23.646264+00:00",
+        "previous_replicas": 1,
+        "desired_replicas": 1,
+        "reason": "at_target",
+        "result": "held",
+        "error": null,
+        "current_request_rate_rps": 0.0,
+        "predicted_request_rate_rps": null
+      },
+      {
+        "timestamp": "2026-12-12T11:11:33.641433+00:00",
+        "previous_replicas": 1,
+        "desired_replicas": 1,
+        "reason": "hpa_active",
+        "result": "held",
+        "error": null,
+        "current_request_rate_rps": 0.0,
+        "predicted_request_rate_rps": null
+      }
+    ],
+    "event_counters": {
+      "held": 2
+    }
+  },
+  "dashboard": {
+    "pods": [
+      {
+        "name": "order-service-6fc8f74d5d-87k2x",
+        "state": "running",
+        "detail": "Ready"
+      }
+    ],
+    "hpa_events": []
+  }
+}
