@@ -2,6 +2,7 @@
 
 import json
 import math
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -53,11 +54,17 @@ def main():
     expressions = {title: targets[0]["expr"] for title, targets in panels.items()}
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        chrome = shutil.which("google-chrome")
+        browser = playwright.chromium.launch(
+            executable_path=chrome, channel=None if chrome else "chromium",
+            args=["--no-proxy-server"],
+        )
         page = browser.new_page(viewport={"width": 1440, "height": 1050})
-        errors, query_times = [], []
+        errors, query_times, asset_errors, console = [], [], [], []
 
         def record(response):
+            if "/public/build/" in response.url and response.status >= 400:
+                asset_errors.append(f"HTTP {response.status} {response.url}")
             if "/api/ds/query" in response.url:
                 if response.ok:
                     query_times.append(time.monotonic())
@@ -65,6 +72,8 @@ def main():
                     errors.append(f"Datasource HTTP {response.status}")
 
         page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("console", lambda message: console.append(message.text) if message.type == "error" else None)
+        page.on("requestfailed", lambda request: asset_errors.append(f"{request.failure} {request.url}"))
         page.on("response", record)
         start = time.monotonic()
         canonical = response["meta"]["url"]
@@ -76,7 +85,7 @@ def main():
         except Exception:
             page.screenshot(path=OUT / "grafana-navigation-error.png")
             (OUT / "grafana-navigation-error.txt").write_text(
-                f"{page.url}\n{page.locator('body').inner_text()[:2000]}\n{errors}\n"
+                f"{page.url}\n{page.locator('body').inner_text()[:2000]}\n{errors}\n{asset_errors}\n{console}\n"
             )
             raise
         initial_render_seconds = time.monotonic() - start
@@ -112,6 +121,7 @@ def main():
         page.get_by_text("CPU utilization", exact=True).scroll_into_view_if_needed()
         expect(page.get_by_text("CPU utilization", exact=True)).to_be_visible()
         assert not errors, errors
+        assert not [error for error in asset_errors if "/public/build/" in error], asset_errors
         evidence = {
             "grafana_version": get("/api/health")["version"],
             "chromium_version": browser.version,
