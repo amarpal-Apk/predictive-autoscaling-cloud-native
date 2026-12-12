@@ -8,6 +8,8 @@ class DashboardTelemetryTests(unittest.TestCase):
     def test_pods_distinguish_ready_starting_and_unavailable(self):
         pod = {"metadata": {"name": "order-service-test"}, "status": {"phase": "Running"}}
         self.assertEqual(pod_view(pod)["state"], "starting")
+        pod["status"]["containerStatuses"] = [{"started": True}]
+        self.assertEqual(pod_view(pod)["state"], "unavailable")
         pod["status"]["conditions"] = [{"type": "Ready", "status": "True"}]
         self.assertEqual(pod_view(pod)["state"], "running")
         pod["metadata"]["deletionTimestamp"] = "2026-12-12T00:00:00Z"

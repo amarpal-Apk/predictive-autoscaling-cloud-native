@@ -43,6 +43,14 @@ function renderPods(pods) {
   const available = Array.isArray(pods);
   $("pods-empty").hidden = available && pods.length > 0;
   $("pods-empty").textContent = available ? "No Order Service pods found" : "Pod telemetry unavailable";
+  const running = available ? pods.filter(pod => pod.state === "running").length : 0;
+  if (available && pods.length) {
+    badge("order-health", running === pods.length ? "All pods ready"
+      : running ? "Partially ready" : "No ready pods",
+    running === pods.length ? "good" : running ? "pending" : "bad");
+  } else {
+    badge("order-health", available ? "No pods" : "Unavailable");
+  }
   const states = {
     running: ["Running", "good"], starting: ["Starting", "pending"],
     unavailable: ["Unavailable", "bad"]
@@ -179,7 +187,7 @@ function draw(id, series, now, maximum, step) {
       previous = [at, value];
       total++;
     }
-    if (!previous && !path.length) continue;
+    if (!path.length) continue;
     svg.append(svgNode("path", {
       d: path.join(" "), fill: "none", stroke: color, "stroke-width": 2.4,
       "stroke-linejoin": "round", "stroke-dasharray": dashed ? "6 4" : "none"

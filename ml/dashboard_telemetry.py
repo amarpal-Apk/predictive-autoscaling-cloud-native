@@ -37,6 +37,9 @@ def pod_view(pod):
         state, detail = "unavailable", scheduled.get("reason") or "Unschedulable"
     elif ready and phase == "Running":
         state, detail = "running", "Ready"
+    elif phase == "Running" and any(container.get("started") is True
+                                    for container in status.get("containerStatuses", [])):
+        state, detail = "unavailable", "Readiness check has not passed"
     elif not phase or phase in {"Pending", "Running"}:
         state, detail = "starting", "Waiting for readiness"
     else:
