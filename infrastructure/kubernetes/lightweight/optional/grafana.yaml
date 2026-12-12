@@ -278,8 +278,11 @@ spec:
               cpu: 100m
               memory: 256Mi
           volumeMounts:
-            - name: provisioning
-              mountPath: /etc/grafana/provisioning
+            - name: datasource
+              mountPath: /etc/grafana/provisioning/datasources
+              readOnly: true
+            - name: provider
+              mountPath: /etc/grafana/provisioning/dashboards
               readOnly: true
             - name: dashboards
               mountPath: /var/lib/grafana-dashboards
@@ -287,14 +290,18 @@ spec:
             - name: data
               mountPath: /var/lib/grafana
       volumes:
-        - name: provisioning
+        - name: datasource
           configMap:
             name: grafana
             items:
               - key: prometheus.yaml
-                path: datasources/prometheus.yaml
+                path: prometheus.yaml
+        - name: provider
+          configMap:
+            name: grafana
+            items:
               - key: provider.yaml
-                path: dashboards/provider.yaml
+                path: provider.yaml
         - name: dashboards
           configMap:
             name: grafana

@@ -67,8 +67,18 @@ def main():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("response", record)
         start = time.monotonic()
-        page.goto(BASE + f"/d/{UID}/autoscaling?from=now-5m&to=now", timeout=60_000)
-        expect(page.get_by_text("Actual versus predicted workload", exact=True)).to_be_visible(timeout=45_000)
+        canonical = response["meta"]["url"]
+        assert canonical.startswith(f"/d/{UID}/"), canonical
+        try:
+            navigation = page.goto(BASE + canonical + "?from=now-5m&to=now", timeout=60_000)
+            assert navigation.ok, (navigation.status, page.url)
+            expect(page.get_by_text("Actual versus predicted workload", exact=True)).to_be_visible(timeout=45_000)
+        except Exception:
+            page.screenshot(path=OUT / "grafana-navigation-error.png")
+            (OUT / "grafana-navigation-error.txt").write_text(
+                f"{page.url}\n{page.locator('body').inner_text()[:2000]}\n{errors}\n"
+            )
+            raise
         initial_render_seconds = time.monotonic() - start
         if not query_times:
             page.wait_for_event("response", predicate=lambda response: "/api/ds/query" in response.url and response.ok,
