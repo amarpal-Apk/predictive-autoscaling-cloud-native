@@ -50,12 +50,17 @@ jobs:
           bash infrastructure/kubernetes/lightweight/kind/verify.sh "${{ matrix.suite }}"
       - name: Save prebuilt application images
         if: matrix.suite == 'regression'
-        run: docker save order-service:lightweight prediction-service:lightweight | gzip > "$RUNNER_TEMP/lightweight-images.tar.gz"
+        run: |
+          cd "$RUNNER_TEMP"
+          docker save order-service:lightweight prediction-service:lightweight | gzip > lightweight-images.tar.gz
+          sha256sum lightweight-images.tar.gz > lightweight-images.sha256
       - uses: actions/upload-artifact@v4
         if: matrix.suite == 'regression'
         with:
           name: lightweight-images-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/lightweight-images.tar.gz
+          path: |
+            ${{ runner.temp }}/lightweight-images.tar.gz
+            ${{ runner.temp }}/lightweight-images.sha256
       - name: Collect cluster diagnostics
         if: always()
         run: |

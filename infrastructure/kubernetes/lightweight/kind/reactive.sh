@@ -169,7 +169,9 @@ fi
 k get pods -l app=order-service -o json | jq -e '
   .items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'
 printf '%s RPS verified for one replica in this Kind run\n' "$safe_rate" | tee "$out/capacity-verdict.txt"
-switch PREDICTIVE "$safe_rate" "kind-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
+source "$root/capacity-identity.sh"
+capacity_identity | jq --argjson rate "$safe_rate" '. + {verified_rps:$rate,profile:"demo"}' > "$out/capacity.json"
+switch PREDICTIVE "$out"
 wait_mode PREDICTIVE
 [[ $(k get hpa -o json | jq '.items | length') == 0 ]]
 k auth can-i update deployment/order-service --subresource=scale --as="$account"

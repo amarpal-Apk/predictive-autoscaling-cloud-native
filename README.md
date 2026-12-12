@@ -14,14 +14,13 @@ Use the prebuilt images for the laptop demo. The PostgreSQL-backed Compose instr
 ## Repository layout
 
 - `services/order-service/` — Spring Boot REST API, PostgreSQL persistence, and tests.
-- `services/api-gateway/` — API gateway service.
-- `services/catalog-service/` — product catalog service.
+- `services/api-gateway/` and `services/catalog-service/` retain placeholders for excluded services.
 - `infrastructure/docker/` — Docker Compose deployment for PostgreSQL and the order service.
 - `infrastructure/monitoring/` — monitoring configuration.
 - `infrastructure/kubernetes/` — Kubernetes manifests.
 - `ml/training/` — model training code.
-- `ml/prediction-service/` — model inference service.
-- `ml/scaling-controller/` — autoscaling controller.
+- `ml/prediction-service/` contains the predictor image definition. The Python application runs inference and [the Kubernetes controller](ml/autoscaling.py) in the same process.
+- `ml/scaling-controller/` retains a historical placeholder.
 - `load-tests/k6/` — k6 load tests.
 - `experiments/` — datasets and experiment results.
 - `docs/` — architecture, research, and progress documentation.
@@ -31,7 +30,7 @@ Use the prebuilt images for the laptop demo. The PostgreSQL-backed Compose instr
 
 See [`services/order-service/README.md`](services/order-service/README.md) for requirements, API endpoints, tests, and local/containerized run instructions.
 
-Run the service and PostgreSQL from the repository root:
+Set `DB_PASSWORD` for the local database before running Compose from the repository root. Use the existing password when reusing a PostgreSQL volume. See the [Order Service setup](services/order-service/README.md).
 
 ```powershell
 docker compose -f infrastructure\docker\compose.yaml up --build -d

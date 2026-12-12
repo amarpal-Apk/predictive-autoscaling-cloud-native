@@ -16,10 +16,10 @@ Use the hardware, image, profile and supporting stack intended for the run. Keep
 
 For each run record the UTC run ID, host and Kubernetes version, deployed image ID, limits, offered and delivered requests, p95, failed checks, dropped iterations, restarts and cgroup pressure. A calibration stage must deliver at least 99% of the offered traffic, with p95 at or below 50 ms, at most 1% failed requests and checks, zero drops and no restarts. Confirm that the load generator itself has headroom. Follow the separate 70% headroom trial in the calibration protocol to derive a safe local rate. A hosted result does not qualify a different local node.
 
-With a passing local receipt, use the mode switch with its measured safe RPS and evidence ID. The script disables the HPA before enabling predictive writes. A direct live configuration with an empty `CAPACITY_EVIDENCE` stays in dry-run. Treat the evidence ID as the operator's attestation for the deployed runtime. Leave the base settings in dry-run if the evidence does not apply.
+With a passing receipt from the [release qualification](DEMO_GUIDE.md#laptop-qualification-and-30-minute-stability-rehearsal), supply its directory. The mode switch checks the ready image ID, node UID, demo profile, frozen resources and enforced CPU/memory limits before enabling the scoped writer. Use an authentic receipt on the measured runtime. Cluster administrators can still change the Deployment and RBAC directly.
 
 ```bash
-bash infrastructure/kubernetes/lightweight/switch-mode.sh PREDICTIVE <measured-safe-rps> <run-id>
+bash infrastructure/kubernetes/lightweight/switch-mode.sh PREDICTIVE "$receipt"
 ```
 
 Use the same script to return to FIXED or REACTIVE. [Mode switching and HPA operation](REACTIVE_HPA.md)

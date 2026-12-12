@@ -22,7 +22,7 @@ The business tests use mocked repositories. The demo-profile test starts a real 
 
 ## Run locally
 
-From the repository root, start PostgreSQL in Docker:
+Set `DB_PASSWORD` in each terminal that starts PostgreSQL or Order Service. Use a locally chosen password for a fresh database and the original password for an existing volume. Changing the variable alone does not rotate an initialized database password. From the repository root, start PostgreSQL in Docker:
 
 ```powershell
 docker compose -f infrastructure\docker\compose.yaml up -d postgres
@@ -58,7 +58,7 @@ docker compose -f infrastructure\docker\compose.yaml down
 
 To also remove the local database data, run `docker compose down -v`. This deletes the PostgreSQL data volume.
 
-Both Compose variants declare a 0.20 CPU limit and 256 MiB memory limit for Order Service, with 0.05 CPU and 128 MiB reservations. Compose reservations are not Kubernetes scheduling guarantees. PostgreSQL keeps its separate 256 MiB cap, 64 MB shared buffer and 30 maximum connections. The local credentials in `infrastructure/docker/compose.yaml` are for development only.
+Both Compose variants declare a 0.20 CPU limit and 256 MiB memory limit for Order Service, with 0.05 CPU and 128 MiB reservations. Compose reservations are not Kubernetes scheduling guarantees. PostgreSQL keeps its separate 256 MiB cap, 64 MB shared buffer and 30 maximum connections. Compose binds PostgreSQL and HTTP to IPv4 loopback and uses the supplied `DB_PASSWORD`. The demo profile runs without database credentials.
 
 ## Run the database-free demo
 

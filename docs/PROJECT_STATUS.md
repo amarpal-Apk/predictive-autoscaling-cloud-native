@@ -1,6 +1,6 @@
 # Repository analysis and status
 
-Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on 2026-12-11. The existing clean cloud checkout was fast-forwarded from `4935082`. The audit covers the Git history, application and tests, infrastructure, experiment scripts, offline forecasting, and representative stored artifacts. The original audit left source, runtime configuration, and experiment data as committed. The subsequent baseline repair is recorded below.
+Latest audit closure starts from main at `5dc0901`. The Spring Boot Order Service, PostgreSQL full profile, database-free demo, Python prediction and scaling application, HPA, and both dashboards are implemented. The [final audit](FINAL_AUDIT_REPORT.md) and [defect record](DEFECT_RESOLUTION_REPORT.md) track validation and remaining work. The Windows/WSL2 rehearsal remains pending.
 
 ## Demo release integration
 
@@ -37,7 +37,7 @@ Cloud verification passed seven predictor tests and 13 existing training tests. 
 - [Extended enforced-limit run 48761382759](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48761382759). 100 offered RPS passed the 60-second confirmation. The 70 RPS headroom stage also passed for 60 seconds. The safety guardrail stopped escalation before 400 RPS.
 - See the [calibration protocol and measurements](CAPACITY_CALIBRATION.md), [resource settings](RESOURCE_BUDGET.md) and [remote workflow instructions](REMOTE_EXECUTION.md). Historical tests and datasets retain their original resource and workload conditions.
 
-## Current repository audit and revised baseline
+## Historical December 11 repository audit and pre-implementation baseline
 
 This audit used the existing configured repository, `amarpal-Apk/predictive-autoscaling-cloud-native`, for the project also referred to as intelligent-cloud-native-autoscaling. Latest GitHub `main` resolved to `0348ef8`. The inspected checkout was `refactor/final-lightweight-architecture` at `5c623d7`, with local Java and Docker baseline repairs. The revised documentation is stacked on the still-open ML PR at `02de15d` to retain its references while replacing the proposed stateless-only architecture from PR #2. Subsequent milestone branches must start from the latest `main`.
 
@@ -133,7 +133,7 @@ Cloud verification ran all eight Python tests. See the [training and test comman
 | `067f917`, `081c5e4`, `789d393` | Validated ten-minute constant run, exploratory leakage-aware forecast, and Milestone 4 specification. |
 | `4935082`, `0348ef8` | Milestone 5 collectors and evaluation, then original and repeated workload artifacts and a separate Kubernetes testbed. The latest commit adds 82 files. The order service, Compose stack and Prometheus configuration match the previous application validation baseline. |
 
-## Capability inventory
+## Historical capability inventory at the pre-implementation baseline
 
 | State | Capability | Evidence and limitation |
 | --- | --- | --- |

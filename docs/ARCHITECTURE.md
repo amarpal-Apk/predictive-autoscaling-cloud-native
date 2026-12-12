@@ -26,3 +26,5 @@ flowchart LR
 **Control.** Use a ClusterIP Service on single-node K3s and a namespace-scoped Python service account limited to Order Service scaling. HPA owns the reactive mode and uses Metrics Server. Python owns predictive mode only after HPA is inactive. In fixed and dry-run modes Python makes no scale writes. On stale telemetry or failed actions, retain the safe current replica count, record why and reconcile observed state. Compare policies against the same workload and frozen settings.
 
 The operational entry points are the [laptop runbook](DEMO_GUIDE.md) and the [release validation record](FINAL_INTEGRATION.md). Hosted Kind exercises the same Service, controller and dashboards on a disposable Linux node. Windows networking and WSL2 resource pressure are verified on the target laptop.
+
+The predictor and predictive controller share the existing Python process. The gateway, catalog and standalone controller directories retain historical placeholders. The architecture has one business service and one predictive application.

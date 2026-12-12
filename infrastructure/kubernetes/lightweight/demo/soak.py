@@ -216,7 +216,7 @@ def main():
         calibrate(out, args.capacity)
         if args.qualify_only:
             return
-        mode(args.mode, *([str(args.capacity), out.name] if args.mode == "PREDICTIVE" else []))
+        mode(args.mode, *([str(out)] if args.mode == "PREDICTIVE" else []))
     initial = wait_mode(args.mode)
     if args.mode == "PREDICTIVE" and initial["scaling"]["safe_capacity_rps"] != args.capacity:
         raise RuntimeError("The active policy uses a different capacity from this workload")

@@ -6,6 +6,9 @@ project="remote-trace-${GITHUB_RUN_ID:-$$}-${GITHUB_RUN_ATTEMPT:-1}"
 scratch=$(mktemp -d)
 prometheus=
 collector=
+# The database and its ephemeral volume are private to this collection run.
+export DB_PASSWORD
+DB_PASSWORD=$(openssl rand -hex 24)
 compose=(docker compose -p "$project" -f infrastructure/docker/compose.yaml)
 cleanup() {
   if [[ -n "$collector" ]]; then kill "$collector" 2>/dev/null || true; fi
