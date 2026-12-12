@@ -89,7 +89,7 @@ def launch(directory, workload, scenario):
          "--user", f"{os.getuid()}:{os.getgid()}",
          "-v", f"{Path('load-tests/k6').resolve()}:/scripts:ro", "-v", f"{directory.resolve()}:/out",
          "-e", "BASE_URL=http://research-control-plane:30080", "-e", "TARGET_PATH=/api/hello",
-         "-e", f"WORKLOAD_SCENARIO={json.dumps(scenario)}", "-e", "K6_NO_CONNECTION_REUSE=true",
+         "-e", f"WORKLOAD_SCENARIO={json.dumps(scenario)}", "-e", "K6_NO_CONNECTION_REUSE=false",
          "grafana/k6:0.57.0", "run", "--quiet", "--summary-trend-stats=avg,p(95),p(99),max",
          "--out", "json=/out/k6-points.json.gz", "--summary-export=/out/k6-summary.json",
          f"/scripts/{SCRIPTS[workload]}"],
@@ -139,13 +139,20 @@ def main(output):
     workload = os.environ["WORKLOAD"]
     block = int(os.environ["BLOCK"])
     reset()
+    trial(output / "calibration-warmup", "constant", None,
+          {"executor": "constant-arrival-rate", "timeUnit": "1s", "rate": LOW,
+           "duration": "60s", "preAllocatedVUs": 20, "maxVUs": 50}, 60)
     calibration = output / "calibration"
     trial(calibration, "constant", None,
           {"executor": "constant-arrival-rate", "timeUnit": "1s", "rate": CAPACITY,
            "duration": "60s", "preAllocatedVUs": 20, "maxVUs": 50}, 60)
     metrics = json.loads((calibration / "k6-summary.json").read_text())["metrics"]
+    limits = kube("exec", "deploy/order-service", "--", "cat",
+                  "/sys/fs/cgroup/cpu.max", "/sys/fs/cgroup/memory.max").splitlines()
+    quota, period = map(int, limits[0].split())
     # Same endpoint, connection policy, resource envelope and image as the trials.
-    qualified = (metrics["http_reqs"]["count"] >= 0.99 * 60 * CAPACITY
+    qualified = (quota * 5 == period and int(limits[1]) == 256 * 2**20
+                 and metrics["http_reqs"]["count"] >= 0.99 * 60 * CAPACITY
                  and metrics["http_req_failed"]["value"] == 0
                  and metrics.get("dropped_iterations", {}).get("count", 0) == 0
                  and metrics["http_req_duration"]["p(95)"] <= SLA_MS
@@ -153,7 +160,9 @@ def main(output):
                  and all(c["restartCount"] == 0 for p in get("pods", "-l", "app=order-service")["items"]
                          for c in p["status"]["containerStatuses"]))
     save(calibration / "verdict.json", {"qualified": qualified, "candidate_rps": CAPACITY,
-                                       "minimum_count": 0.99 * 60 * CAPACITY, "p95_sla_ms": SLA_MS})
+                                       "minimum_count": 0.99 * 60 * CAPACITY, "p95_sla_ms": SLA_MS,
+                                       "cpu_max": limits[0], "memory_max": limits[1],
+                                       "connection_reuse": True})
     if not qualified:
         raise RuntimeError("70 RPS did not qualify on this runner")
     scenario, core = schedule(workload, CAPACITY)
