@@ -15,6 +15,215 @@ data:
         isDefault: true
         jsonData:
           timeInterval: 5s
+  provider.yaml: |
+    apiVersion: 1
+    providers:
+      - name: predictive-autoscaling
+        orgId: 1
+        type: file
+        updateIntervalSeconds: 30
+        allowUiUpdates: false
+        options:
+          path: /var/lib/grafana-dashboards
+  autoscaling.json: |
+    {
+      "uid": "predictive-autoscaling",
+      "title": "Predictive Autoscaling for Microservices",
+      "description": "Order Service technical monitoring and historical performance.",
+      "editable": false,
+      "schemaVersion": 41,
+      "version": 1,
+      "timezone": "utc",
+      "refresh": "10s",
+      "time": {"from": "now-15m", "to": "now"},
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "Current request rate",
+          "description": "Observed completed /api/hello requests across ready Order Service targets.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+          "fieldConfig": {"defaults": {"unit": "reqps", "noValue": "Unavailable"}, "overrides": []},
+          "options": {"colorMode": "value", "graphMode": "none", "textMode": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "workload_prediction_current_request_rate_rps{job=\"prediction-service\"}", "legendFormat": "Observed", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": true, "range": false}
+          ]
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "Predicted request rate",
+          "description": "Latest available forecast for the next 30 seconds.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+          "fieldConfig": {"defaults": {"unit": "reqps", "noValue": "Unavailable"}, "overrides": []},
+          "options": {"colorMode": "value", "graphMode": "none", "textMode": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "workload_prediction_predicted_request_rate_rps{job=\"prediction-service\"}", "legendFormat": "30-second forecast", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": true, "range": false}
+          ]
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "Scaling mode",
+          "description": "Operating mode observed by the Kubernetes controller. UNKNOWN means it could not identify the active policy.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "Unavailable"}, "overrides": []},
+          "options": {"colorMode": "value", "graphMode": "none", "textMode": "name", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "order_autoscaling_operating_mode{job=\"prediction-service\"}", "legendFormat": "{{mode}}", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": true, "range": false}
+          ]
+        },
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Prediction availability",
+          "description": "Unavailable while the model is warming up or telemetry is missing. No data means the prediction exporter could not be scraped.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "Unavailable", "mappings": [{"type": "value", "options": {"0": {"text": "Unavailable"}, "1": {"text": "Available"}}}]}, "overrides": []},
+          "options": {"colorMode": "value", "graphMode": "none", "textMode": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "workload_prediction_prediction_available{job=\"prediction-service\"}", "legendFormat": "Prediction", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": true, "range": false}
+          ]
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "Actual versus predicted workload",
+          "description": "Forecasts are shifted 30 seconds to their target time, based on Prometheus scrape timestamps. The live forecast above shows the latest prediction.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 4, "w": 14, "h": 8},
+          "fieldConfig": {"defaults": {"unit": "reqps", "noValue": "Unavailable", "custom": {"spanNulls": false}}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "workload_prediction_current_request_rate_rps{job=\"prediction-service\"}", "legendFormat": "Actual", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true},
+            {"refId": "B", "expr": "workload_prediction_predicted_request_rate_rps{job=\"prediction-service\"} offset 30s", "legendFormat": "Forecast at target time", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "Scaling events",
+          "description": "Changes to the Kubernetes scale target include observed HPA, predictive and manual changes. Predictor writes and API failures are separate two-minute counts. The series can overlap.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 14, "y": 4, "w": 10, "h": 8},
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "Unavailable", "custom": {"spanNulls": false, "lineInterpolation": "stepAfter"}, "decimals": 0}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "changes(order_autoscaling_configured_replicas{job=\"prediction-service\"}[2m])", "legendFormat": "Observed scale target changes", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true},
+            {"refId": "B", "expr": "round(increase(order_autoscaling_events_total{job=\"prediction-service\",result=\"applied\"}[2m]))", "legendFormat": "Applied predictor writes", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true},
+            {"refId": "C", "expr": "round(increase(order_autoscaling_events_total{job=\"prediction-service\",result=\"api_error\"}[2m]))", "legendFormat": "Predictor API errors", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Current replicas",
+          "description": "Current Deployment replicas observed through the Kubernetes API.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 12, "w": 8, "h": 5},
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "Unavailable", "custom": {"spanNulls": false, "lineInterpolation": "stepAfter"}, "decimals": 0}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": false}, "tooltip": {"mode": "single", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "order_autoscaling_current_replicas{job=\"prediction-service\"}", "legendFormat": "Current", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        },
+        {
+          "id": 8,
+          "type": "timeseries",
+          "title": "Ready replicas",
+          "description": "Ready Deployment replicas observed through the Kubernetes API.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 8, "y": 12, "w": 8, "h": 5},
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "Unavailable", "custom": {"spanNulls": false, "lineInterpolation": "stepAfter"}, "decimals": 0}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": false}, "tooltip": {"mode": "single", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "order_autoscaling_ready_replicas{job=\"prediction-service\"}", "legendFormat": "Ready", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        },
+        {
+          "id": 9,
+          "type": "timeseries",
+          "title": "Desired replicas",
+          "description": "Desired replicas from the autoscaling observer. Dry-run may show a proposed target.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 16, "y": 12, "w": 8, "h": 5},
+          "fieldConfig": {"defaults": {"unit": "short", "noValue": "Unavailable", "custom": {"spanNulls": false, "lineInterpolation": "stepAfter"}, "decimals": 0}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": false}, "tooltip": {"mode": "single", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "order_autoscaling_desired_replicas{job=\"prediction-service\"}", "legendFormat": "Desired", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        },
+        {
+          "id": 10,
+          "type": "timeseries",
+          "title": "P95 request latency",
+          "description": "Prometheus histogram quantile for /api/hello across reporting pods.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 17, "w": 12, "h": 7},
+          "fieldConfig": {"defaults": {"unit": "ms", "noValue": "Unavailable", "custom": {"spanNulls": false}}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": false}, "tooltip": {"mode": "single", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "workload_prediction_p95_latency_ms{job=\"prediction-service\"}", "legendFormat": "P95", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        },
+        {
+          "id": 11,
+          "type": "timeseries",
+          "title": "Failed request percentage",
+          "description": "HTTP 4xx and 5xx responses as a percentage of retained Order Service HTTP requests over one minute. A missing or zero denominator leaves a gap.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 12, "y": 17, "w": 12, "h": 7},
+          "fieldConfig": {"defaults": {"unit": "percent", "noValue": "Unavailable", "custom": {"spanNulls": false}}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": false}, "tooltip": {"mode": "single", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "100 * (sum(rate(http_server_requests_seconds_count{job=\"order-service\",status=~\"[45]..\"}[1m])) or 0 * sum(rate(http_server_requests_seconds_count{job=\"order-service\"}[1m]))) / (sum(rate(http_server_requests_seconds_count{job=\"order-service\"}[1m])) > 0)", "legendFormat": "HTTP 4xx/5xx", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        },
+        {
+          "id": 12,
+          "type": "timeseries",
+          "title": "JVM memory",
+          "description": "Combined JVM used memory across reporting Order Service pods, in MiB.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 24, "w": 12, "h": 7},
+          "fieldConfig": {"defaults": {"unit": "suffix: MiB", "noValue": "Unavailable", "custom": {"spanNulls": false}}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": false}, "tooltip": {"mode": "single", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "workload_prediction_jvm_memory_mb{job=\"prediction-service\"}", "legendFormat": "JVM used", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        },
+        {
+          "id": 13,
+          "type": "timeseries",
+          "title": "CPU utilization",
+          "description": "Combined Order Service JVM CPU time as a percentage of one CPU core. HPA uses CPU relative to pod requests.",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 12, "y": 24, "w": 12, "h": 7},
+          "fieldConfig": {"defaults": {"unit": "percent", "noValue": "Unavailable", "custom": {"spanNulls": false}}, "overrides": []},
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": false}, "tooltip": {"mode": "single", "sort": "none"}},
+          "maxDataPoints": 480,
+          "targets": [
+            {"refId": "A", "expr": "100 * workload_prediction_cpu_cores_used{job=\"prediction-service\"}", "legendFormat": "CPU of one core", "datasource": {"type": "prometheus", "uid": "prometheus"}, "instant": false, "range": true}
+          ]
+        }
+      ]
+    }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -23,6 +232,8 @@ metadata:
   namespace: predictive-autoscaling
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: grafana
@@ -46,6 +257,12 @@ spec:
               value: "false"
             - name: GF_ANALYTICS_CHECK_FOR_UPDATES
               value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES
+              value: "false"
+            - name: GF_PLUGINS_PREINSTALL_DISABLED
+              value: "true"
+            - name: GF_DASHBOARDS_MIN_REFRESH_INTERVAL
+              value: 10s
           ports:
             - name: http
               containerPort: 3000
@@ -61,15 +278,36 @@ spec:
               cpu: 100m
               memory: 256Mi
           volumeMounts:
-            - name: config
+            - name: datasource
               mountPath: /etc/grafana/provisioning/datasources
+              readOnly: true
+            - name: provider
+              mountPath: /etc/grafana/provisioning/dashboards
+              readOnly: true
+            - name: dashboards
+              mountPath: /var/lib/grafana-dashboards
               readOnly: true
             - name: data
               mountPath: /var/lib/grafana
       volumes:
-        - name: config
+        - name: datasource
           configMap:
             name: grafana
+            items:
+              - key: prometheus.yaml
+                path: prometheus.yaml
+        - name: provider
+          configMap:
+            name: grafana
+            items:
+              - key: provider.yaml
+                path: provider.yaml
+        - name: dashboards
+          configMap:
+            name: grafana
+            items:
+              - key: autoscaling.json
+                path: autoscaling.json
         - name: data
           emptyDir:
             sizeLimit: 128Mi
