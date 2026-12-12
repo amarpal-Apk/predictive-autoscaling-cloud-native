@@ -2,6 +2,10 @@
 
 Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on 2026-12-11. The existing clean cloud checkout was fast-forwarded from `4935082`. The audit covers the Git history, application and tests, infrastructure, experiment scripts, offline forecasting, and representative stored artifacts. The original audit left source, runtime configuration, and experiment data as committed. The subsequent baseline repair is recorded below.
 
+## Demo release integration
+
+See the [release validation record](FINAL_INTEGRATION.md) for preservation checks, hosted integration and stability measurements, and the remaining local laptop gate. The [demo guide](DEMO_GUIDE.md) has the exact WSL2/K3s rehearsal and fallback commands.
+
 ## Final autoscaling research evaluation
 
 The [final research evaluation](EXPERIMENT_RESULTS.md) compares fixed, reactive and predictive policy behavior across 24 completed hosted Kind trials. All eight runner blocks qualified at 70 RPS before the comparison. The predictive policy used fewer configured replica-seconds than reactive HPA in seven blocks, but every dynamic first scale-up used the current-rate guard after the demand crossing. The [live model evaluation](research/LIVE_MODEL_EVALUATION.md) and [test plan](TEST_PLAN.md) document scoring coverage, resource and latency measurements, and remaining limits on claims from this experiment.

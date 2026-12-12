@@ -1,0 +1,4 @@
+faa3d83ee8ae2a99a87e6e26922a3a1804005277
+Client Version: v1.37.3
+Kustomize Version: v5.8.1
+Server Version: v1.32.2

@@ -1,0 +1,20 @@
+20000 100000
+usage_usec 11555487
+user_usec 10557072
+system_usec 998415
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 665
+nr_throttled 556
+throttled_usec 20609698
+nr_bursts 0
+burst_usec 0
+132587520
+268435456
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0

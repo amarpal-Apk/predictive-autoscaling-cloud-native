@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-12T10:45:46.213319+00:00", "previous_replicas": 1, "desired_replicas": 2, "reason": "forecast_scale_up", "result": "applied", "error": null, "current_request_rate_rps": 20, "predicted_request_rate_rps": 75}

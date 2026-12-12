@@ -1,0 +1,21 @@
+
+     ✓ hello returns 200 and the expected body
+
+   ✓ checks.........................: 100.00% 13301 out of 13301
+     data_received..................: 1.9 MB  10 kB/s
+     data_sent......................: 1.5 MB  7.8 kB/s
+   ✓ dropped_iterations.............: 0       0/s
+     http_req_blocked...............: avg=150.64µs min=77.68µs  med=142.4µs  max=1.86ms   p(90)=175.59µs p(95)=194µs
+     http_req_connecting............: avg=109.15µs min=53.41µs  med=101.48µs max=1.63ms   p(90)=127.78µs p(95)=142.31µs
+   ✓ http_req_duration..............: avg=3.14ms   min=199.33µs med=409.92µs max=139.02ms p(90)=1.32ms   p(95)=23.98ms
+       { expected_response:true }...: avg=3.14ms   min=199.33µs med=409.92µs max=139.02ms p(90)=1.32ms   p(95)=23.98ms
+   ✓ http_req_failed................: 0.00%   0 out of 13301
+     http_req_receiving.............: avg=52.61µs  min=13.53µs  med=49.47µs  max=1.65ms   p(90)=73.81µs  p(95)=83.9µs
+     http_req_sending...............: avg=36.67µs  min=13.36µs  med=34.41µs  max=1.88ms   p(90)=48.91µs  p(95)=53.65µs
+     http_req_tls_handshaking.......: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s
+     http_req_waiting...............: avg=3.05ms   min=144.47µs med=322.94µs max=138.88ms p(90)=1.2ms    p(95)=23.88ms
+   ✓ http_reqs......................: 13301   70.004507/s
+     iteration_duration.............: avg=3.38ms   min=379.84µs med=638.72µs max=139.31ms p(90)=1.67ms   p(95)=24.2ms
+     iterations.....................: 13301   70.004507/s
+     vus............................: 0       min=0              max=3
+     vus_max........................: 20      min=20             max=20

@@ -1,0 +1,6 @@
+{
+  "verified_rps": 70,
+  "runtime": "{\n  \"clientVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"37\",\n    \"gitVersion\": \"v1.37.3\",\n    \"gitCommit\": \"f81a9c5f95912fd97b7c8aa4966301aeae84a253\",\n    \"gitTreeState\": \"clean\",\n    \"buildDate\": \"2026-11-25T10:43:39Z\",\n    \"goVersion\": \"go1.26.11\",\n    \"compiler\": \"gc\",\n    \"platform\": \"linux/amd64\"\n  },\n  \"kustomizeVersion\": \"v5.8.1\",\n  \"serverVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"32\",\n    \"gitVersion\": \"v1.32.2\",\n    \"gitCommit\": \"67a30c0adcf52bd3f56ff0893ce19966be12991f\",\n    \"gitTreeState\": \"clean\",\n    \"buildDate\": \"2025-02-12T21:19:47Z\",\n    \"goVersion\": \"go1.23.6\",\n    \"compiler\": \"gc\",\n    \"platform\": \"linux/amd64\"\n  }\n}\n",
+  "profile": "demo",
+  "connection_reuse": true
+}

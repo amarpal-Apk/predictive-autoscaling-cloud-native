@@ -1,0 +1,1 @@
+70 RPS verified for one replica in this Kind run

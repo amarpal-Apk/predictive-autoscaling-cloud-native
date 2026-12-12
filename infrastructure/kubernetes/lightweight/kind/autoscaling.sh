@@ -54,7 +54,9 @@ start_load() {
   k apply -f <(sed -e "s/value: \"20\"/value: \"$rate\"/" \
     -e "s/value: \"90s\"/value: \"${seconds}s\"/" \
     -e "s/value: \"250\"/value: \"$p95\"/" \
-    -e "s/value: \"1\"/value: \"$minimum\"/" "$root/load.yaml")
+    -e "s/value: \"1\"/value: \"$minimum\"/" \
+    -e 's/preAllocatedVUs: rate > 20 ? 8 : 4/preAllocatedVUs: rate > 20 ? 20 : 4/' \
+    -e 's/maxVUs: rate > 20 ? 16 : 8/maxVUs: rate > 20 ? 50 : 8/' "$root/load.yaml")
 }
 finish_load() {
   k wait --for=condition=complete job/hello-smoke --timeout=180s

@@ -1,0 +1,61 @@
+name: Demo stability
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 52
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Test and start disposable Kind runtime
+        run: |
+          echo "KUBECONFIG=$RUNNER_TEMP/demo.kubeconfig" >> "$GITHUB_ENV"
+          export KUBECONFIG="$RUNNER_TEMP/demo.kubeconfig"
+          PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s ml/prediction-service
+          docker build -t order-service:lightweight services/order-service
+          docker build -t prediction-service:lightweight -f ml/prediction-service/Dockerfile .
+          go install sigs.k8s.io/kind@v0.27.0
+          kind="$(go env GOPATH)/bin/kind"
+          "$kind" create cluster --name demo --image kindest/node:v1.32.2 --wait 120s
+          "$kind" load docker-image --name demo order-service:lightweight prediction-service:lightweight
+          root=infrastructure/kubernetes/lightweight
+          kubectl apply -f "$root/kind/metrics-server.yaml"
+          kubectl apply -f "$root/order.yaml"
+          kubectl apply -f "$root/base"
+          kubectl apply -f "$root/optional/grafana.yaml"
+          kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
+          for deploy in order-service prometheus prediction-service grafana; do
+            kubectl -n predictive-autoscaling rollout status deploy/"$deploy" --timeout=180s
+          done
+      - name: Run controlled 30-minute load
+        run: |
+          output="$RUNNER_TEMP/evidence/$(date -u +%Y%m%dT%H%M%SZ)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$(dirname "$output")"
+          rc=0
+          python infrastructure/kubernetes/lightweight/demo/soak.py "$output" || rc=$?
+          if [[ "$rc" == 0 ]]; then
+            python infrastructure/kubernetes/lightweight/demo/review.py "$output" || rc=$?
+          fi
+          printf '%s\n' "$rc" > "$output/exit-status.txt"
+          kubectl get pods,deployments,events -A -o wide > "$output/cluster.txt" 2>&1 || true
+          docker image inspect --format '{{.RepoTags}} {{.Id}}' order-service:lightweight prediction-service:lightweight > "$output/images.txt"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-stability-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
+      - name: Remove temporary cluster
+        if: always()
+        run: |
+          kind="$(go env GOPATH)/bin/kind"
+          if [[ -x "$kind" ]]; then "$kind" delete cluster --name demo; fi

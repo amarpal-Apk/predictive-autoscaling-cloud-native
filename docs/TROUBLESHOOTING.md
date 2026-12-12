@@ -1,0 +1,19 @@
+# Demo troubleshooting
+
+Use the dedicated K3s context and the `predictive-autoscaling` namespace. Capture evidence before changing modes or deleting temporary Jobs. Start with `kubectl -n predictive-autoscaling get pods,deploy,svc,hpa,job` and `kubectl -n predictive-autoscaling get events --sort-by=.lastTimestamp`.
+
+| Symptom | Inspect and recover |
+| --- | --- |
+| Node is unready or API unavailable | In WSL run `systemctl status k3s`, `sudo journalctl -u k3s -n 100 --no-pager` and `kubectl get nodes -o wide`. Confirm systemd, private kubeconfig and WSL networking. |
+| `ImagePullBackOff` | Describe the pod and list containerd images with `sudo k3s ctr images list`. Confirm imported lightweight aliases and exact supporting tags. Verify the archive checksum, import again if needed and restart only the affected demo Deployment. |
+| Unhealthy Order Service or PostgreSQL connection errors | Check the selected Spring profile and explicit Deployment environment overrides before changing anything. The demo ConfigMap selects `demo`. Preserve full-mode settings and use a dedicated context for the demo. |
+| Metrics Server or HPA is unavailable | Check `kubectl get apiservice v1beta1.metrics.k8s.io`, `kubectl top pods -n predictive-autoscaling` and Metrics Server logs. Check the packaged K3s deployment and its effective resources. |
+| Forecast is absent or stale | Verify independent Prometheus target health and a live hello counter. Start low Service traffic and allow six consecutive five-second samples. A new replica can temporarily interrupt complete telemetry. Inspect `/status` for `metrics_fresh`, `metrics_age_seconds`, model version and scaling reason. |
+| Predictive stays in dry-run or a write is denied | Confirm the local node/image qualification and `/status` mode. Use `demo.sh predictive <receipt>`, which disables the old writer first. Check the scoped predictive role binding. Ensure HPA is absent before predictive writes. |
+| Mode switch reports a lock | Inspect `kubectl -n predictive-autoscaling get cm order-service-mode-transition -o yaml` and confirm no switch is still running. Preserve the current writer state while diagnosing, then remove the abandoned lock only after confirming that the operation stopped. Rerun FIXED and inspect HPA and the predictive role binding. |
+| Second pod is slow or never Ready | Describe the new pod, check startup/readiness events, node CPU and memory, and cgroup limits. A configured replica can take tens of seconds to become Ready. Check cooldown and fresh telemetry before issuing another switch. |
+| Dashboard opens in WSL but not Windows | Keep the Service port-forward on `127.0.0.1`. In WSL check `curl -fsS http://127.0.0.1:8090/dashboard`, then from PowerShell check `Invoke-WebRequest http://127.0.0.1:8090/dashboard`. Diagnose localhost forwarding, VPN or a port collision. |
+| Grafana shows no data | Check provisioned Prometheus data-source health, the selected time window, and live traffic. The HTML dashboard remains independently available. |
+| Pressure, restart, OOM or k6 drops | Stop the current Job with `demo.sh stop-load` and record its logs if still available. Capture `kubectl top`, events, node pressure and cgroup evidence. Disable optional Grafana if needed. Repeat the local gate after determining the cause. |
+
+Use the [recorded fallback](DEMO_GUIDE.md#recorded-results-fallback) when local gates fail or live telemetry is unreliable.

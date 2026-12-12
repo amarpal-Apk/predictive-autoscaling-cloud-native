@@ -1,6 +1,15 @@
-# Intelligent Cloud-Native Autoscaling
+# Predictive Autoscaling for Microservices
 
 This project studies predictive autoscaling for a Java 17/Spring Boot Order Service. The [lightweight Kubernetes demo](infrastructure/kubernetes/lightweight/README.md) runs the service, Prometheus and the Python predictor on a single K3s node, with temporary Kind clusters for remote testing.
+
+## Demo and research
+
+- [Windows/WSL2 preflight, local rehearsal and 15-minute sequence](docs/DEMO_GUIDE.md)
+- [Final integration evidence and readiness status](docs/FINAL_INTEGRATION.md)
+- [Measured comparison of fixed, reactive and predictive autoscaling](docs/EXPERIMENT_RESULTS.md)
+- [Troubleshooting and recorded-results fallback](docs/TROUBLESHOOTING.md)
+
+Use the prebuilt images for the laptop demo. The PostgreSQL-backed Compose instructions below are for normal development and should run separately from K3s.
 
 ## Repository layout
 

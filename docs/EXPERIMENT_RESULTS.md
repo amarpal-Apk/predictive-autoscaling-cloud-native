@@ -57,3 +57,7 @@ The experiment measures the database-independent `/api/hello` endpoint in a temp
 There are two runner blocks per workload. Hosted CPU frequency, contention and pod placement can vary. Replica transitions are observed on a roughly five-second cadence, and Metrics Server samples summarize earlier windows. Confidence intervals or broad performance claims would require more repeated blocks. Connection reuse preserves the qualified request transport and can make replica load uneven because existing TCP connections stay bound to their selected backend.
 
 The model uses past request-rate telemetry. A first sudden spike supplies no leading evidence. Scrape lag, the rolling request-rate window, the cadence of decisions and pod readiness add delay. A forecast that rises after a spike starts can still produce a useful scale action, but it cannot establish advance warning. Periodic traffic can provide trend evidence, though a model trained on different workloads can still miss phase changes or keep replicas running into the trough.
+
+## Release rehearsal evidence
+
+The [release validation record](FINAL_INTEGRATION.md) covers stability and application preservation. The 30-minute release rehearsal, earlier matched study and PostgreSQL business smoke have separate protocols.

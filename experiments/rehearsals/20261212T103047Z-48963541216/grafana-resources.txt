@@ -1,0 +1,2 @@
+POD                       NAME      CPU(cores)   MEMORY(bytes)
+grafana-7d497477c-7v5kv   grafana   13m          95Mi
