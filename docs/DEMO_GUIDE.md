@@ -17,6 +17,13 @@ wsl -d Ubuntu
 
 Keep the checkout and image archive on the WSL filesystem. Shut down the project's Compose stack with `docker compose -f infrastructure/docker/compose.yaml stop` from the repository root and disable Docker Desktop Kubernetes before starting K3s. Keep existing database volumes. On a dedicated Ubuntu distribution, merge `[boot]` and `systemd=true` into `/etc/wsl.conf` while preserving its other settings. Apply the change with `wsl --shutdown` in PowerShell, then reopen Ubuntu. Confirm `systemctl is-system-running` and `stat -fc %T /sys/fs/cgroup`. The latter should report `cgroup2fs`.
 
+For a fresh WSL checkout before the pull request is merged:
+
+```bash
+git clone --branch release/demo-ready https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native.git
+cd predictive-autoscaling-cloud-native
+```
+
 Use the existing K3s server if configured. For a **new dedicated demo server**, put the following in `/etc/rancher/k3s/config.yaml`. On an existing server, change these settings only after checking for dependent applications.
 
 ```yaml
@@ -139,10 +146,10 @@ Use another WSL tab for `bash "$demo/demo.sh" watch`. The load always enters via
 | --- | --- |
 | 0:00–2:00 | Explain the problem and the 1–2 replica resource budget. Show FIXED with one ready pod, the Hello World route and Prometheus targets. |
 | 2:00–4:00 | Start a 45-second FIXED smoke load. Show observed and forecast rates and explain the 30-second target. Compare the HPA and predictive inputs. |
-| 4:00–5:00 | Select REACTIVE and show its Metrics Server CPU target. Exercise reactive scaling here only if its short sequence passed locally. Otherwise show the recorded reactive sequence and identify it as recorded. |
-| 5:00–10:30 | Select PREDICTIVE using the local receipt. Start the five-minute controlled load. Show the applied reason, starting pod, two ready pods and separate Prometheus targets, then return to one after the low phase. |
-| 10:30–13:30 | Present the matched study. Explain why the predictor did not anticipate the first crossings, the SLA and replica-second trade-off, and the WSL2 versus Kind distinction. |
-| 13:30–15:00 | Return to FIXED, stop the temporary load and close Grafana if used. Summarize limitations and take questions. |
+| 4:00–4:45 | Select REACTIVE and show its Metrics Server CPU target. Exercise reactive scaling here only if its short sequence passed locally. Otherwise show the recorded reactive sequence and identify it as recorded. |
+| 4:45–11:15 | Select PREDICTIVE using the local receipt. Start the five-minute controlled load. Show the applied reason, starting pod, two ready pods and separate Prometheus targets, then return to one after the low phase. |
+| 11:15–13:45 | Present the matched study. Explain why the predictor did not anticipate the first crossings, the SLA and replica-second trade-off, and the WSL2 versus Kind distinction. |
+| 13:45–15:00 | Return to FIXED, stop the temporary load and close Grafana if used. Summarize limitations and take questions. |
 
 Commands for the phases, run from the repository root:
 
@@ -154,6 +161,13 @@ bash "$demo/demo.sh" fixed
 sed 's/value: "90s"/value: "45s"/' "$dir/load.yaml" | kubectl apply -f -
 kubectl -n "$ns" wait --for=condition=complete job/hello-smoke --timeout=95s
 kubectl -n "$ns" logs job/hello-smoke
+proxy="/api/v1/namespaces/$ns/services"
+kubectl get --raw "$proxy/prediction-service:8090/proxy/health" | jq -e .healthy
+kubectl get --raw "$proxy/prediction-service:8090/proxy/predict" |
+  jq -e 'select(.metrics_fresh and .prediction_available) |
+    {current_request_rate_rps, predicted_request_rate_rps, target_forecast_timestamp}'
+kubectl get --raw "$proxy/prometheus:9090/proxy/api/v1/query?query=up%7Bjob%3D%22order-service%22%7D" |
+  jq '.data.result[] | {pod: .metric.pod, up: .value[1]}'
 kubectl -n "$ns" delete job,configmap hello-smoke
 
 bash "$demo/demo.sh" reactive
@@ -171,7 +185,7 @@ bash "$demo/demo.sh" fixed
 bash "$demo/demo.sh" grafana-off
 ```
 
-Allow the full warm-up and readiness time measured during rehearsal. If a mode transition fails, stop the active Job with `bash "$demo/demo.sh" stop-load`, inspect the [troubleshooting guide](TROUBLESHOOTING.md), and select FIXED if possible. Leave K3s running if it serves other work. On the dedicated demo context only, `bash "$demo/demo.sh" cleanup` removes the demo Deployments, Services and ConfigMaps by name. The namespace, PostgreSQL resources, secrets and persistent volumes are retained. Stop port-forwards with Ctrl+C.
+Allow the warm-up and readiness time measured during rehearsal. If scaling misses the 11:15 transition to the results segment, use the recorded fallback. If a mode transition fails, stop the active Job with `bash "$demo/demo.sh" stop-load`, inspect the [troubleshooting guide](TROUBLESHOOTING.md), and select FIXED if possible. Leave K3s running if it serves other work. On the dedicated demo context only, `bash "$demo/demo.sh" cleanup` removes the demo Deployments, Services and ConfigMaps by name. The namespace, PostgreSQL resources, secrets and persistent volumes are retained. Stop port-forwards with Ctrl+C.
 
 ## Recorded-results fallback
 
