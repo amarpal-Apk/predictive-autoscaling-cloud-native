@@ -41,12 +41,15 @@ check_no_predictive_writes() {
 }
 
 start_load() {
-  local rate=$1 seconds=$2 p95=${3:-250} reuse=${4:-false} minimum=$(( $1 * $2 * 99 / 100 ))
+  local rate=$1 seconds=$2 p95=${3:-250} reuse=${4:-false} preallocated=0 minimum=$(( $1 * $2 * 99 / 100 ))
+  # Avoid provisioning additional VUs during the browser/scale-up burst.
+  if [[ -n "$dashboard_pid" && "$rate" -gt 20 ]]; then preallocated=16; fi
   k apply -f <(sed -e "s/value: \"20\"/value: \"$rate\"/" \
     -e "s/value: \"90s\"/value: \"${seconds}s\"/" \
     -e "s/value: \"1\"/value: \"$minimum\"/" \
     -e "s/value: \"250\"/value: \"$p95\"/" \
-    -e "s/value: \"false\"/value: \"$reuse\"/" "$root/load.yaml")
+    -e "s/value: \"false\"/value: \"$reuse\"/" \
+    -e "s/value: \"0\"/value: \"$preallocated\"/" "$root/load.yaml")
 }
 
 sample_hpa() {
