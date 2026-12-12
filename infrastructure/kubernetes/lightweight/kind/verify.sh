@@ -86,6 +86,19 @@ with urllib.request.urlopen("http://grafana:3000/api/datasources/uid/prometheus/
     assert json.load(response)["status"] == "OK"
 '
 
+if [[ ${1:-regression} == dashboard ]]; then
+  # App and Prometheus are ready. No HPA or writer is enabled in this cluster.
+  kubectl apply -f <(sed 's/value: "90s"/value: "180s"/' "$root/load.yaml")
+  browser_status=0
+  "$DASHBOARD_TEST_PYTHON" "$root/kind/dashboard-check.py" "$out" 2>&1 |
+    tee "$out/dashboard-browser.log" || browser_status=$?
+  printf '%s\n' "$browser_status" > "$out/dashboard-exit-status.txt"
+  [[ "$browser_status" == 0 ]]
+  k wait --for=condition=complete job/hello-smoke --timeout=200s
+  k logs job/hello-smoke | tee "$out/dashboard-load.log"
+  exit 0
+fi
+
 if [[ ${1:-regression} == reactive ]]; then
   bash "$root/kind/reactive.sh" "$out"
   exit 0

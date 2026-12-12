@@ -18,7 +18,7 @@ data:
           rate,
           timeUnit: '1s',
           duration: __ENV.DURATION || '90s',
-          preAllocatedVUs: Number(__ENV.PREALLOCATED_VUS) || (rate > 20 ? 8 : 4),
+          preAllocatedVUs: rate > 20 ? 8 : 4,
           maxVUs: rate > 20 ? 16 : 8,
         },
       },
@@ -63,8 +63,6 @@ spec:
               value: "250"
             - name: MIN_REQUESTS
               value: "1"
-            - name: PREALLOCATED_VUS
-              value: "0"
             - name: CONNECTION_REUSE
               value: "false"
           resources:

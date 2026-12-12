@@ -23,4 +23,4 @@ Start the [in-cluster hello workload](../infrastructure/kubernetes/lightweight/R
 
 ## Verification
 
-The reactive hosted Kind check opens the dashboard in Chromium while k6 drives the Order Service through scale-up and recovery. It records desktop and 390 px screenshots, forecast timestamp alignment, pod transitions, browser errors, and disconnect recovery in the workflow artifacts. The target WSL2/K3s demo should be rehearsed separately on the intended laptop.
+The dashboard’s hosted Kind check opens Chromium under the 20 RPS in-cluster k6 workload and observes a Kubernetes rollout from one to two replicas and back to one. The CPU HPA calibration runs independently. It records desktop and 390 px screenshots, forecast timestamp alignment, pod transitions, browser errors, and disconnect recovery in the workflow artifacts. The target WSL2/K3s demo should be rehearsed separately on the intended laptop.

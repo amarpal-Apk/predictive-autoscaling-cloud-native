@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [regression, reactive]
+        suite: [regression, reactive, dashboard]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,8 +30,8 @@ jobs:
           cache: false
       - name: Test prediction and scaling policies
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ml/prediction-service -v
-      - name: Install browser for the reactive dashboard check
-        if: matrix.suite == 'reactive'
+      - name: Install browser for the dashboard check
+        if: matrix.suite == 'dashboard'
         run: |
           python3 -m venv "$RUNNER_TEMP/dashboard-browser"
           "$RUNNER_TEMP/dashboard-browser/bin/pip" install playwright==1.56.0
