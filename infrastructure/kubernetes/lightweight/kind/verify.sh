@@ -89,7 +89,11 @@ with urllib.request.urlopen("http://grafana:3000/api/datasources/uid/prometheus/
 
 if [[ ${1:-regression} == dashboard ]]; then
   # App and Prometheus are ready. No HPA or writer is enabled in this cluster.
-  kubectl apply -f <(sed 's/value: "90s"/value: "180s"/' "$root/load.yaml")
+  # A connection can hit a disappearing endpoint during the deliberate scale-down.
+  # Keep the zero-error smoke and benchmark thresholds outside this transition test.
+  kubectl apply -f <(sed -e 's/value: "90s"/value: "180s"/' \
+    -e "s/checks: \['rate==1'\]/checks: ['rate>=0.999']/" \
+    -e "s/http_req_failed: \['rate==0'\]/http_req_failed: ['rate<=0.001']/" "$root/load.yaml")
   k port-forward service/grafana 18093:3000 > "$out/grafana-forward.log" 2>&1 &
   forward_pids+=("$!")
   retry curl -fsS http://127.0.0.1:18093/api/health
@@ -113,11 +117,11 @@ if [[ ${1:-regression} == dashboard ]]; then
   printf '%s\n' "$browser_status" > "$out/dashboard-exit-status.txt"
   [[ "$browser_status" == 0 ]]
   wait "$grafana_check"
-  k wait --for=condition=complete job/hello-smoke --timeout=200s
-  k logs job/hello-smoke | tee "$out/dashboard-load.log"
   kubectl delete -f "$root/optional/grafana.yaml"
   curl -fsS http://127.0.0.1:18090/dashboard > "$out/html-dashboard-without-grafana.html"
   retry check_prediction_scrape
+  k wait --for=condition=complete job/hello-smoke --timeout=200s
+  k logs job/hello-smoke | tee "$out/dashboard-load.log"
   exit 0
 fi
 
