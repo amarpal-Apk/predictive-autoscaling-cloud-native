@@ -64,7 +64,7 @@ check_prediction_scrape() {
   query 'up{job="prediction-service"} == 1' | jq -e '.data.result | length == 1'
 }
 snapshot_cgroups() {
-  local pod id pid path
+  local pod id pid path target_app=${1:-}
   while read -r pod id; do
     pid=$(docker exec lightweight-control-plane crictl inspect "${id#containerd://}" | jq -er '.info.pid')
     path=$(docker exec lightweight-control-plane cat "/proc/$pid/cgroup" | cut -d: -f3)
@@ -73,8 +73,9 @@ snapshot_cgroups() {
       printf '%s\n' "$file"
       docker exec lightweight-control-plane cat "/sys/fs/cgroup$path/$file"
     done
-  done < <(kubectl get pods -A -o json | jq -r '
+  done < <(kubectl get pods -A -o json | jq -r --arg app "$target_app" '
     .items[] | select(.metadata.namespace == "predictive-autoscaling" or .metadata.labels["k8s-app"] == "metrics-server")
+    | select($app == "" or .metadata.labels.app == $app)
     | .metadata.name as $pod | .status.containerStatuses[]?
     | select(.state.running) | [$pod, .containerID] | @tsv')
 }
@@ -89,11 +90,29 @@ with urllib.request.urlopen("http://grafana:3000/api/datasources/uid/prometheus/
 if [[ ${1:-regression} == dashboard ]]; then
   # App and Prometheus are ready. No HPA or writer is enabled in this cluster.
   kubectl apply -f <(sed 's/value: "90s"/value: "180s"/' "$root/load.yaml")
+  k port-forward service/grafana 18093:3000 > "$out/grafana-forward.log" 2>&1 &
+  forward_pids+=("$!")
+  retry curl -fsS http://127.0.0.1:18093/api/health
+  snapshot_cgroups grafana > "$out/grafana-cgroups-before.txt"
+  (
+    status=0
+    "$DASHBOARD_TEST_PYTHON" "$root/kind/grafana-check.py" "$out" > "$out/grafana-browser.log" 2>&1 || status=$?
+    printf '%s\n' "$status" > "$out/grafana-exit-status.txt"
+    snapshot_cgroups grafana > "$out/grafana-cgroups-after.txt"
+    k top pods -l app=grafana --containers > "$out/grafana-resources.txt"
+    k get pods -l app=grafana -o json | jq -e '
+      .items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'       > "$out/grafana-restarts.txt"
+    cat "$out/grafana-browser.log"
+    exit "$status"
+  ) &
+  grafana_check=$!
+  forward_pids+=("$grafana_check")
   browser_status=0
   "$DASHBOARD_TEST_PYTHON" "$root/kind/dashboard-check.py" "$out" 2>&1 |
     tee "$out/dashboard-browser.log" || browser_status=$?
   printf '%s\n' "$browser_status" > "$out/dashboard-exit-status.txt"
   [[ "$browser_status" == 0 ]]
+  wait "$grafana_check"
   k wait --for=condition=complete job/hello-smoke --timeout=200s
   k logs job/hello-smoke | tee "$out/dashboard-load.log"
   exit 0
