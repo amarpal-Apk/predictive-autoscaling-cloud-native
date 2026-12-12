@@ -1,6 +1,6 @@
 # Predictive Autoscaling for Microservices
 
-The dashboard is served from the existing prediction application. It uses native HTML, CSS, JavaScript and SVG. It reads the Python status API directly and works independently of Grafana.
+The dashboard is served from the existing prediction application. It uses native HTML, CSS, JavaScript and SVG. It reads the Python status API directly and works independently of Grafana. See the [optional Grafana guide](GRAFANA_MONITORING.md) for technical monitoring and historical queries.
 
 ## Open the dashboard
 

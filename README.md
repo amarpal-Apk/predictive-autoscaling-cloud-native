@@ -46,3 +46,5 @@ k6 run load-tests\k6\load-test.js
 ## Live demonstration dashboard
 
 The existing prediction application serves the read-only **Predictive Autoscaling for Microservices** dashboard at `/dashboard`. Open it to follow live request rates, forecasts, replica readiness, and scaling decisions without Grafana. See the [demo guide](docs/DEMO_GUIDE.md) for the URL, operating modes, and telemetry sources.
+
+For Prometheus-backed technical monitoring and historical analysis, use the optional [Grafana dashboard](docs/GRAFANA_MONITORING.md).

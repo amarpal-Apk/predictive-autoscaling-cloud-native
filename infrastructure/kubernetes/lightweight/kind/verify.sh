@@ -101,7 +101,7 @@ if [[ ${1:-regression} == dashboard ]]; then
     snapshot_cgroups grafana > "$out/grafana-cgroups-after.txt"
     k top pods -l app=grafana --containers > "$out/grafana-resources.txt"
     k get pods -l app=grafana -o json | jq -e '
-      .items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)'       > "$out/grafana-restarts.txt"
+      .items | length == 1 and all(.[].status.containerStatuses[]; .restartCount == 0)' > "$out/grafana-restarts.txt"
     cat "$out/grafana-browser.log"
     exit "$status"
   ) &
@@ -115,6 +115,9 @@ if [[ ${1:-regression} == dashboard ]]; then
   wait "$grafana_check"
   k wait --for=condition=complete job/hello-smoke --timeout=200s
   k logs job/hello-smoke | tee "$out/dashboard-load.log"
+  kubectl delete -f "$root/optional/grafana.yaml"
+  curl -fsS http://127.0.0.1:18090/dashboard > "$out/html-dashboard-without-grafana.html"
+  retry check_prediction_scrape
   exit 0
 fi
 

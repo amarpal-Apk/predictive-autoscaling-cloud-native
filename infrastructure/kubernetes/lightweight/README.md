@@ -78,7 +78,7 @@ For the optional CPU HPA, run `bash "$dir/switch-mode.sh" REACTIVE` and inspect 
 
 ## Optional services
 
-Apply `optional/grafana.yaml` for technical monitoring with a preconfigured Prometheus datasource. For local viewing, run `kubectl -n predictive-autoscaling port-forward svc/grafana 3000:3000`. Grafana enables anonymous viewer access for this private demo namespace. Keep the forward local.
+Apply `optional/grafana.yaml` for the provisioned technical dashboard and Prometheus data source. See the [Grafana monitoring guide](../../../docs/GRAFANA_MONITORING.md) for enable and disable commands, panel semantics, and retention.
 
 For PostgreSQL-backed CRUD, supply a password via a Kubernetes Secret and deploy the optional database. The deployment defaults to the same `orders` database and user as the application. It uses disposable storage for local testing. Use a separately managed PostgreSQL instance with durable storage for data you need to retain.
 
