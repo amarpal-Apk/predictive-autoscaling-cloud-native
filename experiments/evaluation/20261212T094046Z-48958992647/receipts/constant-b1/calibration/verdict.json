@@ -1,0 +1,9 @@
+{
+  "qualified": true,
+  "candidate_rps": 70,
+  "minimum_count": 4158.0,
+  "p95_sla_ms": 250,
+  "cpu_max": "20000 100000",
+  "memory_max": "268435456",
+  "connection_reuse": true
+}

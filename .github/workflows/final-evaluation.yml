@@ -1,9 +1,6 @@
 name: Final autoscaling evaluation
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/final-research-evaluation]
-    paths: ['.github/workflows/final-evaluation.yml', 'experiments/research/**']
 permissions:
   contents: read
 jobs:

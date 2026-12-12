@@ -26,7 +26,7 @@ def timestamp(value):
 def write_csv(path, rows):
     if rows:
         with path.open("w", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
 
@@ -140,7 +140,8 @@ def telemetry(samples, common, origin, segments):
         })
     forecasts = [
         {**common, "issued_seconds": timestamp(issued) - origin, "target_seconds": timestamp(target) - origin,
-         "predicted_rps": estimate, "actual_rps": actuals.get(target), "persistence_rps": actuals.get(issued)}
+         "predicted_rps": estimate, "actual_rps": actuals.get(target), "persistence_rps": actuals.get(issued),
+         "offered_rps": expected(segments, timestamp(target) - origin - 5, timestamp(target) - origin) / 5}
         for issued, (target, estimate) in sorted(forecasts.items())
     ]
     for pod in pods.values():
@@ -163,6 +164,26 @@ def integral(rows, key, start, end):
 
 def optional_mean(values):
     return mean(values) if values else None
+
+
+def error_scores(errors):
+    return (mean(abs(e) for e in errors), math.sqrt(mean(e * e for e in errors))) if errors else (None, None)
+
+
+def paired_differences(summaries):
+    outcomes = ("achieved_rps", "mean_ms", "p95_ms", "p99_ms", "failed", "dropped",
+                "violations", "replica_seconds", "cpu_millicores", "memory_mib")
+    blocks = {row["block"] for row in summaries}
+    for block in sorted(blocks):
+        rows = {row["mode"]: row for row in summaries if row["block"] == block}
+        predictive = rows["PREDICTIVE"]
+        for mode in ("FIXED", "REACTIVE"):
+            baseline = rows[mode]
+            differences = {}
+            for field in outcomes:
+                left, right = predictive[field], baseline[field]
+                differences[field + "_delta"] = left - right if left is not None and right is not None else None
+            yield {"block": block, "workload": predictive["workload"], "baseline": mode, **differences}
 
 
 def summarize(directory, block, capacity):
@@ -200,14 +221,26 @@ def summarize(directory, block, capacity):
     second = next((r["observed_elapsed_seconds"] for r in timeline if r["ready"] == 2), None)
     scaled_down = next((r["observed_elapsed_seconds"] for r in timeline
                         if scaled is not None and r["observed_elapsed_seconds"] > scaled and r["configured"] == 1), None)
+    predictive_events = {
+        (event["timestamp"], event["previous_replicas"], event["desired_replicas"], event["reason"])
+        for sample in samples
+        for event in (sample["predictor"] or {}).get("scaling", {}).get("events", [])
+        if event["result"] == "applied"
+    }
+    first_predictive_up = min((event for event in predictive_events if event[1:3] == (1, 2)), default=None)
     replica_s, coverage = integral(timeline, "configured", start, recovery_end)
     ready_s, ready_coverage = integral(timeline, "ready", start, recovery_end)
     cpu, cpu_coverage = integral(timeline, "cpu_millicores", start, end)
     memory, memory_coverage = integral(timeline, "memory_mib", start, end)
     matched = [f for f in forecasts if start <= f["target_seconds"] < end
                and f["actual_rps"] is not None and f["persistence_rps"] is not None]
-    errors = [f["predicted_rps"] - f["actual_rps"] for f in matched]
-    persistence = [f["persistence_rps"] - f["actual_rps"] for f in matched]
+    mae, rmse = error_scores([f["predicted_rps"] - f["actual_rps"] for f in matched])
+    persistence_mae, persistence_rmse = error_scores([f["persistence_rps"] - f["actual_rps"] for f in matched])
+    offered_pairs = [f for f in forecasts if start + 5 <= f["target_seconds"] < end
+                     and f["persistence_rps"] is not None]
+    offered_mae, offered_rmse = error_scores([f["predicted_rps"] - f["offered_rps"] for f in offered_pairs])
+    offered_baseline_mae, offered_baseline_rmse = error_scores(
+        [f["persistence_rps"] - f["offered_rps"] for f in offered_pairs])
     summary = {
         **common, "capacity_rps": capacity, "core_seconds": end - start, "offered_requests": expected(segments, start, end),
         "attempted_requests": len(latencies), "achieved_rps": sum(w["achieved_rps"] * 5 for w in windows) / (end - start),
@@ -216,16 +249,20 @@ def summarize(directory, block, capacity):
         **{key: sum(w[key] for w in windows) for key in ("failed", "dropped", "violations")},
         "windows_p95_over_sla": sum(w["p95_ms"] is not None and w["p95_ms"] > design["sla_ms"] for w in windows),
         "capacity_crossing_seconds": threshold, "scale_up_seconds": scaled, "second_ready_seconds": second,
+        "scale_up_during_warmup": scaled is not None and scaled < start,
+        "predictive_applied_events": len(predictive_events),
+        "predictive_first_up_reason": first_predictive_up[3] if first_predictive_up else None,
         "scale_down_seconds": scaled_down, "scale_request_delay_seconds": scaled - threshold if scaled is not None and threshold is not None else None,
         "ready_delay_seconds": second - threshold if second is not None and threshold is not None else None,
         "replica_seconds": replica_s, "replica_coverage_seconds": coverage,
         "ready_replica_seconds": ready_s, "ready_coverage_seconds": ready_coverage,
         "cpu_millicores": cpu / cpu_coverage if cpu_coverage else None, "cpu_coverage_seconds": cpu_coverage,
         "memory_mib": memory / memory_coverage if memory_coverage else None, "memory_coverage_seconds": memory_coverage,
-        "forecast_pairs": len(errors), "forecast_possible_pairs": (end - start) // 5,
-        "mae_rps": optional_mean([abs(e) for e in errors]), "rmse_rps": math.sqrt(mean(e*e for e in errors)) if errors else None,
-        "persistence_mae_rps": optional_mean([abs(e) for e in persistence]),
-        "persistence_rmse_rps": math.sqrt(mean(e*e for e in persistence)) if persistence else None,
+        "forecast_pairs": len(matched), "forecast_possible_pairs": (end - start) // 5,
+        "mae_rps": mae, "rmse_rps": rmse,
+        "persistence_mae_rps": persistence_mae, "persistence_rmse_rps": persistence_rmse,
+        "offered_forecast_pairs": len(offered_pairs), "offered_mae_rps": offered_mae, "offered_rmse_rps": offered_rmse,
+        "offered_persistence_mae_rps": offered_baseline_mae, "offered_persistence_rmse_rps": offered_baseline_rmse,
     }
     return summary, timeline, pods, forecasts, windows
 
@@ -290,6 +327,8 @@ def main():
     exclusions = []
     for block in args.blocks:
         try:
+            if (block / "exit-status.txt").read_text().strip() != "0":
+                raise ValueError("runner block failed")
             verdict = read(block / "calibration" / "verdict.json")
             if not verdict["qualified"]:
                 raise ValueError("calibration failed")
@@ -306,6 +345,7 @@ def main():
                 results[index].extend([value] if index == 0 else value)
     for filename, rows in zip(("trial-summary", "telemetry", "pod-readiness", "forecasts", "k6-windows"), results):
         write_csv(args.output / f"{filename}.csv", rows)
+    write_csv(args.output / "paired-differences.csv", list(paired_differences(results[0])))
     write_csv(args.output / "excluded-blocks.csv", exclusions)
     if not results[0]:
         raise SystemExit("No complete matched blocks")

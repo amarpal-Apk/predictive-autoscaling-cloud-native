@@ -15,19 +15,26 @@ The experiment compares fixed one-replica operation, CPU-based Kubernetes HPA, a
 | Measure | Method |
 | --- | --- |
 | Offered and achieved rate | Integrate scheduled arrival rate, and divide successful completed requests by the scoring interval. Completions are attributed by their k6 timestamp. |
-| Latency and SLA | Report mean, nearest-rank P95 and P99 from completed k6 request duration, plus failed responses and dropped starts separately. Count a completed request once if failed or slower than 250 ms. Also report five-second windows whose P95 crossed 250 ms. |
+| Latency and SLA | Report mean, nearest-rank P95 and P99 from completed k6 HTTP duration (which excludes client connection setup), plus failed responses and dropped starts separately. Count a completed request once if failed or slower than 250 ms. Also report five-second windows whose P95 crossed 250 ms. |
 | Scaling delay | First observed configured/ready second replica minus the first scheduled crossing of the 70 RPS reference. Negative values indicate lead. An observation is sampled about every five seconds. Report onset and readiness separately, and keep missing transitions blank. |
 | Pod startup/readiness | Time from Kubernetes pod creation to the container running timestamp and first Ready condition observed. |
 | Replica-seconds | Integrate sampled configured and ready replicas across scoring and recovery. Publish observation coverage and leave long sample gaps uninferred. |
 | CPU and memory | Sum Metrics Server per-container CPU mCPU and working-set MiB over the active Order Service pods; publish core-window time-weighted means and coverage. |
-| Forecast errors | Match unique issued forecasts to actual predictor telemetry at the exact 30-second target timestamp. Report coverage, MAE and RMSE alongside last-observation persistence evaluated on the same targets. Forecast targets are trailing Prometheus-observed rates, which can lag scheduled demand. |
+| Forecast errors | Match unique issued forecasts to actual predictor telemetry at the exact 30-second target timestamp. Report coverage, MAE and RMSE alongside last-observation persistence evaluated on the same targets. Also score against scheduled offered demand averaged over the five seconds ending at the forecast target, matching the training label. Prometheus-observed rates can lag offered demand. |
 
-The two blocks are matched comparisons on shared hosted infrastructure. Interpret differences by workload and agreement between blocks. This design does not support population-level significance claims or conclusions about the PostgreSQL-backed business API or the local WSL2 runtime.
+The requested profile, error budget, controller and frozen forecast are held constant across the comparisons. HPA uses the checked-in 50% target against the 50m CPU request. The predictor uses its checked-in 30-second horizon and a verified 70 RPS reference with no additional capacity headroom. The two blocks are matched comparisons on shared hosted infrastructure. Interpret differences by workload and agreement between blocks. This design does not support population-level significance claims or conclusions about the PostgreSQL-backed business API or the local WSL2 runtime.
 
 ## Reproduce
 
-Run the **Final autoscaling evaluation** GitHub Actions workflow. Each block artifact contains designs, k6 samples and summaries, cluster/predictor telemetry, run metadata, and exit statuses. The separate image artifact includes a tarball and SHA-256 checksum. For each downloaded block give the analyzer the directory containing `calibration` and the three mode directories. Python 3.10+ and Matplotlib are required for analysis.
+After the workflow reaches `main`, dispatch **Final autoscaling evaluation** in GitHub Actions. Each block artifact contains designs, k6 samples and summaries, cluster/predictor telemetry, run metadata, and exit statuses. The separate image artifact includes a tarball and SHA-256 checksum. For each downloaded block give the analyzer the directory containing `calibration` and the three mode directories. Python 3.10+ and Matplotlib are required for analysis.
 
 ```bash
 python experiments/research/analyze.py results/analysis results/blocks/*
+```
+
+Verify the prebuilt archive from the run before loading it. The archive contains both the commit-tagged image names and the lightweight runtime aliases used by the manifests.
+
+```bash
+sha256sum -c images.sha256
+docker load -i images.tar.gz
 ```

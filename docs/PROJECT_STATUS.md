@@ -2,6 +2,10 @@
 
 Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on 2026-12-11. The existing clean cloud checkout was fast-forwarded from `4935082`. The audit covers the Git history, application and tests, infrastructure, experiment scripts, offline forecasting, and representative stored artifacts. The original audit left source, runtime configuration, and experiment data as committed. The subsequent baseline repair is recorded below.
 
+## Final autoscaling research evaluation
+
+The [final research evaluation](EXPERIMENT_RESULTS.md) compares fixed, reactive and predictive policy behavior across 24 completed hosted Kind trials. All eight runner blocks qualified at 70 RPS before the comparison. The predictive policy used fewer configured replica-seconds than reactive HPA in seven blocks, but every dynamic first scale-up used the current-rate guard after the demand crossing. The [live model evaluation](research/LIVE_MODEL_EVALUATION.md) and [test plan](TEST_PLAN.md) document scoring coverage, resource and latency measurements, and remaining limits on claims from this experiment.
+
 ## Hello endpoint workload datasets
 
 [Hosted run 48767369134](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48767369134) collected eight 180-second hello workloads across two independent one-replica demo batches, with the 70 RPS calibrated ceiling, enforced 200m/256 MiB limits, unchanged JVM/Tomcat settings, and no autoscaling. Imported evidence includes 288 five-second samples, 48,159 k6 requests, 0 failed requests and 0 drops. 8 of 8 datasets passed the quality gate. No missing cells were found in the saved CSVs. See the [dataset protocol and actual results](HELLO_WORKLOAD_DATASETS.md). Historical datasets were preserved.
@@ -16,7 +20,7 @@ The existing predictor now contains a bounded Order Service controller and a nat
 
 ## Real-time workload prediction
 
-The [Compose predictor](REALTIME_PREDICTION.md) uses the published Linear Regression model for 30-second forecasts after six consecutive five-second observations. It provides health, status, forecast and Prometheus endpoints. Live forecast-accuracy measurement and matched policy comparisons remain pending.
+The [Compose predictor](REALTIME_PREDICTION.md) uses the published Linear Regression model for 30-second forecasts after six consecutive five-second observations. It provides health, status, forecast and Prometheus endpoints. The final evaluation above records live forecast accuracy and matched policy comparisons.
 
 Cloud verification passed seven predictor tests and 13 existing training tests. Both Compose variants rendered and the predictor image built and started. A live smoke test verified the sum of two independently scraped Order Service request rates and returned a forecast timestamped 30 seconds ahead. With Prometheus stopped, the forecast endpoint returned HTTP 503 with a null forecast and freshness false. The Compose resource limits were reflected in Docker container settings. The Cloud Docker daemon used the `none` cgroup driver, so runtime enforcement of the 50m CPU and 64 MiB memory limits remains unverified.
 

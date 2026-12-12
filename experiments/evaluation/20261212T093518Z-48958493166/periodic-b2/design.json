@@ -1,0 +1,15 @@
+{
+  "workload": "constant",
+  "mode": null,
+  "scenario": {
+    "executor": "constant-arrival-rate",
+    "timeUnit": "1s",
+    "rate": 70,
+    "duration": "60s",
+    "preAllocatedVUs": 20,
+    "maxVUs": 50
+  },
+  "core_start_seconds": 100,
+  "core_seconds": 60,
+  "sla_ms": 250
+}
