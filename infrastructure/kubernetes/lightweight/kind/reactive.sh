@@ -44,7 +44,9 @@ start_load() {
     -e "s/value: \"90s\"/value: \"${seconds}s\"/" \
     -e "s/value: \"1\"/value: \"$minimum\"/" \
     -e "s/value: \"250\"/value: \"$p95\"/" \
-    -e "s/value: \"false\"/value: \"$reuse\"/" "$root/load.yaml")
+    -e "s/value: \"false\"/value: \"$reuse\"/" \
+    -e 's/preAllocatedVUs: rate > 20 ? 8 : 4/preAllocatedVUs: rate > 20 ? 20 : 4/' \
+    -e 's/maxVUs: rate > 20 ? 16 : 8/maxVUs: rate > 20 ? 50 : 8/' "$root/load.yaml")
 }
 
 sample_hpa() {
@@ -128,9 +130,11 @@ jq -e '.spec | .minReplicas == 1 and .maxReplicas == 2 and
   .metrics[0].resource.name == "cpu" and .metrics[0].resource.target.averageUtilization == 50' "$out/hpa.json"
 k get deploy order-service -o json | jq -e '.spec.template.spec.containers[0].resources.requests.cpu == "50m"'
 
-watch_load 5 35 warmup
-jq -se 'any(.[]; .phase == "warmup" and .utilization != null and (.pods | length) >= 1)
-  and all(.[]; .phase != "warmup" or .configured == 1)' "$out/reactive-samples.jsonl"
+# Allow startup CPU to settle through the HPA stabilization window. Verify
+# that the measured high-load trial starts from one ready pod.
+watch_load 5 175 warmup
+jq -se 'last | .phase == "warmup" and .utilization != null and .configured == 1 and .ready == 1' \
+  "$out/reactive-samples.jsonl"
 watch_load 70 190 high-70
 jq -se 'any(.[]; .phase == "high-70" and .configured == 2 and .ready == 2)' "$out/reactive-samples.jsonl"
 check_no_predictive_writes
