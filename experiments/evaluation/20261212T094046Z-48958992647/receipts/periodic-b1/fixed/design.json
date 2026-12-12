@@ -1,0 +1,61 @@
+{
+  "workload": "periodic",
+  "mode": "FIXED",
+  "scenario": {
+    "executor": "ramping-arrival-rate",
+    "timeUnit": "1s",
+    "startRate": 5,
+    "preAllocatedVUs": 20,
+    "maxVUs": 50,
+    "gracefulStop": "5s",
+    "stages": [
+      {
+        "duration": "100s",
+        "target": 5
+      },
+      {
+        "duration": "10s",
+        "target": 140
+      },
+      {
+        "duration": "25s",
+        "target": 140
+      },
+      {
+        "duration": "10s",
+        "target": 5
+      },
+      {
+        "duration": "35s",
+        "target": 5
+      },
+      {
+        "duration": "10s",
+        "target": 140
+      },
+      {
+        "duration": "25s",
+        "target": 140
+      },
+      {
+        "duration": "10s",
+        "target": 5
+      },
+      {
+        "duration": "35s",
+        "target": 5
+      },
+      {
+        "duration": "5s",
+        "target": 5
+      },
+      {
+        "duration": "105s",
+        "target": 5
+      }
+    ]
+  },
+  "core_start_seconds": 100,
+  "core_seconds": 160,
+  "sla_ms": 250
+}

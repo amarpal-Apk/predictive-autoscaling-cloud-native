@@ -1,0 +1,89 @@
+name: Final autoscaling evaluation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build versioned images and test controller
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ml/prediction-service
+          docker build -t order-service:lightweight services/order-service
+          docker build -t prediction-service:lightweight -f ml/prediction-service/Dockerfile .
+          docker tag order-service:lightweight "order-service:$GITHUB_SHA"
+          docker tag prediction-service:lightweight "prediction-service:$GITHUB_SHA"
+          docker save order-service:lightweight prediction-service:lightweight "order-service:$GITHUB_SHA" "prediction-service:$GITHUB_SHA" | gzip -1 > "$RUNNER_TEMP/images.tar.gz"
+          cd "$RUNNER_TEMP"
+          sha256sum images.tar.gz > images.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-images-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/images.tar.gz
+            ${{ runner.temp }}/images.sha256
+          retention-days: 30
+  evaluate:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      matrix:
+        workload: [constant, ramp-up, spike, periodic]
+        block: [1, 2]
+    env:
+      WORKLOAD: ${{ matrix.workload }}
+      BLOCK: ${{ matrix.block }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: research-images-${{ github.sha }}
+          path: ${{ runner.temp }}/images
+      - name: Prepare evidence and testbed
+        run: |
+          out="$RUNNER_TEMP/research/$(date -u +%Y%m%dT%H%M%SZ)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$WORKLOAD-b$BLOCK"
+          mkdir -p "$out"
+          echo "RESULTS=$out" >> "$GITHUB_ENV"
+          export KUBECONFIG="$RUNNER_TEMP/research.kubeconfig"
+          echo "KUBECONFIG=$KUBECONFIG" >> "$GITHUB_ENV"
+          (cd "$RUNNER_TEMP/images" && sha256sum -c images.sha256 && docker load -i images.tar.gz)
+          go install sigs.k8s.io/kind@v0.27.0
+          kind="$(go env GOPATH)/bin/kind"
+          "$kind" create cluster --name research --image kindest/node:v1.32.2 --wait 120s
+          "$kind" load docker-image --name research order-service:lightweight prediction-service:lightweight
+          docker pull grafana/k6:0.57.0
+          { git rev-parse HEAD; uname -a; lscpu; kubectl version; docker image inspect --format '{{.Id}} {{.RepoTags}} {{.RepoDigests}}' order-service:lightweight prediction-service:lightweight grafana/k6:0.57.0 kindest/node:v1.32.2; } > "$out/inputs.txt"
+          kubectl apply -f infrastructure/kubernetes/lightweight/kind/metrics-server.yaml
+      - name: Run all three modes
+        run: |
+          status=0
+          python3 experiments/research/evaluate.py "$RESULTS" || status=$?
+          printf '%s\n' "$status" > "$RESULTS/exit-status.txt"
+          exit "$status"
+      - name: Collect final diagnostics
+        if: always() && env.RESULTS != ''
+        run: |
+          kubectl get pods,deploy,svc,hpa,events -A -o wide > "$RESULTS/cluster.txt" 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always() && env.RESULTS != ''
+        with:
+          name: research-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.workload }}-b${{ matrix.block }}
+          path: ${{ env.RESULTS }}
+          retention-days: 30
+      - name: Remove testbed
+        if: always()
+        run: |
+          kind="$(go env GOPATH)/bin/kind"
+          if [[ -x "$kind" ]]; then "$kind" delete cluster --name research; fi

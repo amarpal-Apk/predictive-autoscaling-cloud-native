@@ -1,0 +1,6 @@
+{
+  "qualified": false,
+  "candidate_rps": 70,
+  "minimum_count": 4158.0,
+  "p95_sla_ms": 250
+}
