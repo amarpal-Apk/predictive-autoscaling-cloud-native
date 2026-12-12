@@ -32,6 +32,7 @@ def quantity(value, unit, factors):
 def summarize_resources(rows):
     samples = defaultdict(list)
     total = {"cpu_m": [], "memory_mib": []}
+    application = {"cpu_m": [], "memory_mib": []}
     for row in rows:
         aggregate = defaultdict(float)
         for resource in ("metrics", "system_metrics"):
@@ -51,10 +52,15 @@ def summarize_resources(rows):
                     samples[component].append(dict(values))
                     for key, value in values.items():
                         aggregate[key] += value
+            if resource == "metrics" and aggregate:
+                for key, value in aggregate.items():
+                    application[key].append(value)
         if aggregate:
             for key, value in aggregate.items():
                 total[key].append(value)
     return {
+        "peak_observed_application_sum": {key: round(max(values), 2) if values else None
+                                          for key, values in application.items()},
         "peak_observed_sum_including_metrics_server": {key: round(max(values), 2) if values else None
                                                        for key, values in total.items()},
         "per_pod_sample_p95": {name: {key: percentile([p[key] for p in values], .95) for key in values[0]}

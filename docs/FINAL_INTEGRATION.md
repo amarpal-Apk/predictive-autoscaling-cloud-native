@@ -24,6 +24,27 @@ The same job verified the exact Hello World endpoint, then switched a disposable
 
 The HTML dashboard observed 1 → 2 → 1 ready replicas, displayed starting and running pods, aligned forecasts to their 30-second targets, and recovered after disconnect. Desktop and 390 px browser checks reported zero errors. Grafana first rendered in 2.64 seconds with 117 successful data query batches over 80.59 seconds, zero browser errors and zero OOM events. Grafana measured 13m CPU and 95 MiB working set at the recorded snapshot. The resource cgroup recorded 107 throttled active periods out of 415 during the browser check. The load issued 3,601 requests with zero failures or drops. The HTML route remained available after Grafana was removed. [Recorded outputs](../experiments/rehearsals/20261212T103047Z-48963541216/)
 
+## Hosted 30-minute predictive stability test
+
+[Run 48963509135](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48963509135) qualified one replica at 70 RPS (4,201 requests, 32.43 ms P95, zero failures or drops) and then ran one continuous k6 Job with three high/low cycles and a 140 RPS peak. The release reviewer passed all nine gates on the resulting data. This was an Ubuntu Kind run with Grafana enabled and PostgreSQL inactive. [Raw artifact](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48963509135/artifacts/16614165927) · [Checked-in receipt](../experiments/rehearsals/20261212T103309Z-48963509135-1/review.json)
+
+| Measurement | Observed |
+| --- | --- |
+| Continuous k6 load | 1,800.0 s · 61,650 requests · 0 failures · 0 dropped starts |
+| Request latency | 4.90 ms mean · 39.79 ms P95 · 78.63 ms P99 · 480.25 ms maximum |
+| Predictive scaling and discovery | Three scale-ups and three scale-downs. Ready replicas followed 1 → 2 → 1 → 2 → 1 → 2 → 1; Prometheus saw both pods when ready. All scale-ups used the current-rate guard. |
+| Startup and health | New Order Service containers started in 1 s. Added pods became Ready in 53–62 s. The monitored pods recorded zero restarts and OOM kills. |
+| Working set and CPU | Peak sampled application sum 443.77 MiB and 393.97m. Including Metrics Server, 463.99 MiB and 397.56m. CPU and memory peaks occurred independently. |
+| CPU quota throttling | Original Order Service 436/11,010 active periods. Added pods 753/1,107, 684/1,108 and 685/1,120. Predictor 559/3,704, Grafana 38/5,707, Prometheus 122/3,260 and k6 8/13,807. Totals are deltas over each container's sampled lifetime. |
+| Freshness and forecast coverage | 354 of 362 probes reported fresh metrics, with 8.45 s P95 scrape age among fresh samples. 325 reported an available forecast. The longest sampler gap was approximately 5.00 s. |
+| API and dashboard responsiveness | All 362 probes succeeded at each of application readiness, predictor status, HTML, and Grafana data-source health. Via the Kubernetes API proxy, P95 was 179 ms for predictor status, 177 ms for HTML and 191 ms for Grafana data-source health. These timings include command and proxy overhead. |
+
+The hosted run passed its P95 gate, with a slower maximum request and notable CPU throttling during added-pod startup. Expect visible readiness delay under the frozen settings. The laptop gate remains necessary before deciding whether the optional components fit the local runtime.
+
+## Reactive HPA integration retest
+
+The first two attempts in [run 48963541216](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48963541216) failed in different places. The 70 RPS stage completed 13,296 requests and dropped four starts. The retry requested a second replica during the 5 RPS warm-up when measured CPU reached 60% of the CPU request. Both records are archived. The revised test waits for one ready replica after a longer low-load warm-up and gives high-rate k6 more VUs within the existing k6 CPU and memory limits. HPA target, stabilization settings, workload rates, application configuration and failure thresholds stay the same. [Reactive attempt 1](../experiments/rehearsals/20261212T103047Z-48963541216/reactive-attempt-1/) · [Reactive attempt 2](../experiments/rehearsals/20261212T103047Z-48963541216/reactive-attempt-2/) · [Release retest](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48965737172)
+
 ## Model inference timing
 
 A separate Python 3.12.14 Cloud microbenchmark replayed one six-sample window from the measured ramp-up trace through the frozen model. Thirty batches of 1,000 calls had a median batch-average of 2.94 μs per call and a P95 batch-average of 3.79 μs per call after 1,000 warm-up calls. This measures feature extraction and inference in process. The predictor API and browser measurements include additional work and are reported separately. [Timing receipt](../experiments/rehearsals/20261212T104227Z-cloud-inference/inference-timing.json)
