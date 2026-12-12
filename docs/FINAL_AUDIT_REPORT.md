@@ -36,6 +36,8 @@ The first live scale-ups used the current-rate guard. A separate fixture replay 
 
 ### Dependency advisory screen
 
+The repository has no checked-in dependency or image scanning workflow. GitHub's Dependabot Alerts API returned HTTP 403 with the explicit message that alerts are disabled. The on-demand advisory screen below provides point-in-time evidence.
+
 On 2026-12-12, from Codex Cloud, the audit queried GitHub Global Security Advisories against exact Maven versions in the Order Service application JAR built from the audited main. The inventory used embedded Maven metadata and byte-for-byte matches to the Maven cache where metadata was absent. It screened 71 of 72 nested JARs, matched 55 distinct reviewed advisories, including **2 critical and 20 high**, and left Spring Boot's jarmode tooling JAR unmapped. The critical matches were on Spring Web MVC 6.2.7 and concern SSE fragment rendering and XSLT views. The project routes inspected are REST/Actuator. Runtime reachability for these findings was not assessed. Image OS packages, supporting container images, and Python training dependencies were outside this scan. No dependency versions were changed.
 
 [Screen results](../experiments/audits/20261212-maven-advisories.json) · [CVE-2026-47890](https://github.com/advisories/GHSA-j9f9-w8pj-32f8) · [CVE-2026-47884](https://github.com/advisories/GHSA-pc63-qcmh-9cmg)
@@ -45,3 +47,5 @@ The advisory matches remain open security work. Plan a supported dependency upda
 ## Closure checks
 
 The closure passed 11 Java tests, 23 predictor/controller tests and 13 training tests. Both Compose variants rendered with loopback host bindings. All four k6 scripts returned exit 0 on a healthy route and exit 99 on an HTTP failure when running an explicit strict smoke scenario. A mocked kubectl check rejected the former number-and-label invocation and a mismatched node receipt before mutation. The matching receipt reached the transition lock. The matched study and 30-minute stability experiments were not rerun.
+
+Hosted dashboard and regression checks passed at the closure revision, and the regression job produced the checksummed image archive. The reactive job stopped at the warm-up assertion with two ready replicas, before reaching the new receipt path. Its retry stopped during the image build when Maven Central returned HTTP 429. The full handoff order passed a mocked check. A new end-to-end reactive receipt validation remains open. [Hosted integration run](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48995852956) · [Checksummed images](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48995852956/artifacts/16627040536)
