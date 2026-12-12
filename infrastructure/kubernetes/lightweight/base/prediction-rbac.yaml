@@ -14,6 +14,9 @@ rules:
     resources: [deployments, deployments/scale]
     resourceNames: [order-service]
     verbs: [get]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
   # HPA names are independent of their scale targets. Read the namespace list
   # to detect any HPA targeting Order Service, including renamed HPAs.
   - apiGroups: [autoscaling]

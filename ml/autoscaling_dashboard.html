@@ -1,62 +1,96 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<title>Order Service autoscaling</title>
-<style>
-body { font: 1rem system-ui; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; color: #152439; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; }
-dd { margin: 0; }
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ccd5e0; }
-</style>
-<h1>Order Service autoscaling</h1>
-<p id="connection" role="status">Loading telemetry…</p>
-<dl id="status"></dl>
-<h2>Recent scaling events</h2>
-<table>
-  <thead><tr><th>Time (UTC)</th><th>Previous</th><th>Desired</th><th>Reason</th><th>Result</th></tr></thead>
-  <tbody id="events"></tbody>
-</table>
-<script>
-const fields = {
-  operating_mode: 'Operating mode', mode: 'Predictive controller', reason: 'Decision', current_replicas: 'Current replicas',
-  ready_replicas: 'Ready replicas', desired_replicas: 'Desired replicas',
-  current_request_rate_rps: 'Current requests/s', predicted_request_rate_rps: 'Predicted requests/s',
-  effective_capacity_rps: 'Capacity per replica (requests/s)'
-};
-const display = value => typeof value === 'number' ? Number(value.toFixed(2)) : value ?? 'Unavailable';
-async function refresh() {
-  const connection = document.querySelector('#connection');
-  const status = document.querySelector('#status');
-  const events = document.querySelector('#events');
-  try {
-    const response = await fetch('/scaling', {cache: 'no-store', signal: AbortSignal.timeout(4000)});
-    if (!response.ok) throw new Error('Request failed');
-    const data = await response.json();
-    status.replaceChildren();
-    for (const [key, label] of Object.entries(fields)) {
-      const term = document.createElement('dt');
-      const description = document.createElement('dd');
-      term.textContent = label;
-      description.textContent = display(data[key]);
-      status.append(term, description);
-    }
-    events.replaceChildren();
-    for (const event of (data.events ?? []).slice().reverse()) {
-      const row = events.insertRow();
-      for (const key of ['timestamp', 'previous_replicas', 'desired_replicas', 'reason', 'result']) {
-        row.insertCell().textContent = display(event[key]);
-      }
-    }
-    connection.textContent = 'Updated ' + new Date().toISOString();
-  } catch {
-    status.replaceChildren();
-    events.replaceChildren();
-    connection.textContent = 'Scaling telemetry unavailable';
-  } finally {
-    setTimeout(refresh, 5000);
-  }
-}
-refresh();
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141a35">
+  <title>Predictive Autoscaling for Microservices</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="shell hero-inner">
+      <div>
+        <p class="eyebrow">M.Tech project · Live demonstration</p>
+        <h1>Predictive Autoscaling<br> for Microservices</h1>
+        <p class="subtitle">Live workload forecasting and replica activity for the Order Service.</p>
+      </div>
+      <div class="connection">
+        <p id="connection" role="status" class="badge pending"><span class="dot"></span><span id="connection-text">Connecting</span></p>
+        <p id="updated">Waiting for telemetry</p>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section aria-labelledby="overview-title">
+      <div class="section-heading">
+        <h2 id="overview-title">Service overview</h2>
+        <span class="muted">Refreshes every 5 seconds</span>
+      </div>
+      <div class="overview">
+        <article class="card metric"><h3>Current request rate</h3><p><strong id="current-rate">—</strong> <small>req/s</small></p><span>Observed traffic</span></article>
+        <article class="card metric forecast"><h3>Predicted request rate</h3><p><strong id="predicted-rate">—</strong> <small>req/s</small></p><span id="horizon">Forecast horizon —</span></article>
+        <article class="card metric"><h3>P95 latency</h3><p><strong id="latency">—</strong> <small>ms</small></p><span>Order Service request latency</span></article>
+        <article class="card metric"><h3>CPU utilization</h3><p><strong id="cpu">—</strong> <small>% of one core</small></p><span>Combined JVM process usage</span></article>
+        <article class="card metric"><h3>JVM memory</h3><p><strong id="memory">—</strong> <small>MiB</small></p><span>Across reporting instances</span></article>
+      </div>
+    </section>
+    <section class="card health-strip" aria-label="Health and telemetry">
+      <div><h3>Application health</h3><span class="badge" id="health">—</span></div>
+      <div><h3>Model availability</h3><span class="badge" id="model">—</span></div>
+      <div><h3>Metrics freshness</h3><span class="badge" id="freshness">—</span></div>
+      <div><h3>Scaling mode</h3><span class="badge mode" id="mode">—</span></div>
+    </section>
+    <section aria-labelledby="trends-title">
+      <div class="section-heading">
+        <h2 id="trends-title">Trends</h2>
+        <div class="ranges" role="group" aria-label="Chart time range">
+          <button type="button" data-minutes="2" aria-pressed="false">2 min</button>
+          <button type="button" data-minutes="5" aria-pressed="true">5 min</button>
+          <button type="button" data-minutes="10" aria-pressed="false">10 min</button>
+        </div>
+      </div>
+      <div class="trends">
+        <article class="card chart-card">
+          <h3>Actual vs. predicted workload</h3>
+          <p class="muted">Forecasts are plotted at their target times.</p>
+          <div class="legend"><span><i></i>Actual</span><span><i class="forecast-line"></i>Forecast</span></div>
+          <div class="plot"><svg id="workload-chart" role="img" aria-label="Actual and predicted requests per second"></svg><p class="plot-empty" id="workload-empty">Waiting for workload samples</p></div>
+        </article>
+        <article class="card chart-card">
+          <h3>Replicas over time</h3>
+          <p class="muted">Deployment state and the latest scaling decision.</p>
+          <div class="legend"><span><i></i>Current</span><span><i class="ready-line"></i>Ready</span><span><i class="forecast-line"></i>Desired</span></div>
+          <div class="plot"><svg id="replica-chart" role="img" aria-label="Current, ready and desired replica counts"></svg><p class="plot-empty" id="replica-empty">Waiting for replica samples</p></div>
+        </article>
+      </div>
+    </section>
+    <div class="operations">
+      <section class="card operations-card" aria-labelledby="pods-title">
+        <div class="section-heading"><h2 id="pods-title">Order Service pods</h2><span class="muted">Kubernetes</span></div>
+        <dl class="replica-counts">
+          <div><dt>Current</dt><dd id="current-replicas">—</dd></div>
+          <div><dt>Ready</dt><dd id="ready-replicas">—</dd></div>
+          <div><dt>Desired</dt><dd id="desired-replicas">—</dd></div>
+        </dl>
+        <p id="pods-empty" class="muted">Waiting for pod telemetry</p>
+        <ul class="pods" id="pods"></ul>
+      </section>
+      <section class="card operations-card" aria-labelledby="decision-title">
+        <h2 id="decision-title">Latest scaling decision</h2>
+        <div class="decision"><strong id="decision-result">—</strong><time id="decision-time"></time></div>
+        <p id="decision-reason" class="muted">Waiting for controller telemetry</p>
+        <h3 class="events-heading">Recent scaling events</h3>
+        <div class="table-scroll" role="region" aria-label="Scaling event history" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Replicas</th><th scope="col">Reason</th><th scope="col">Result</th></tr></thead>
+            <tbody id="events"><tr><td colspan="4">Waiting for events</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <footer>Order Service telemetry <span aria-hidden="true">·</span> <span>— means unavailable</span></footer>
+  </main>
+</body>
 </html>

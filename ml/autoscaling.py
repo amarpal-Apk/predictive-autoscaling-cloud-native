@@ -111,15 +111,18 @@ class Kubernetes:
                    and current == ready == status.get("updatedReplicas") == desired)
         return ReplicaState(desired, current, ready, settled, version)
 
-    def has_hpa(self):
+    def target_hpa(self):
         result = self.request(self.hpas)
         if result["metadata"].get("continue"):
             raise ValueError("Cannot verify HPA ownership within one page")
         for item in result["items"]:
             ref = item["spec"]["scaleTargetRef"]
             if ref["kind"] == "Deployment" and ref["name"] == TARGET:
-                return True
-        return False
+                return item
+        return None
+
+    def has_hpa(self):
+        return self.target_hpa() is not None
 
     def scale(self, replicas, version):
         if replicas not in (MIN_REPLICAS, MAX_REPLICAS):
@@ -175,7 +178,8 @@ class Controller:
         previous = observation["configured_replicas"]
         key = (previous, desired, reason, result)
         with self.lock:
-            self.state.update(observation, desired_replicas=desired, reason=reason)
+            self.state.update(observation, desired_replicas=desired, reason=reason,
+                              observed_at=datetime.now(timezone.utc).isoformat())
             if key != self.last_event_key or result in {"applied", "api_error"}:
                 self.events.append({
                     "timestamp": datetime.now(timezone.utc).isoformat(),

@@ -4,12 +4,14 @@ out=$1
 root=infrastructure/kubernetes/lightweight
 namespace=predictive-autoscaling
 account="system:serviceaccount:$namespace:prediction-service"
+dashboard_pid=
 proxy="/api/v1/namespaces/$namespace/services/prediction-service:8090/proxy"
 k() { kubectl -n "$namespace" "$@"; }
 switch() { bash "$root/switch-mode.sh" "$@"; }
 
 finish() {
   local status=$?
+  if [[ -n "$dashboard_pid" ]]; then kill "$dashboard_pid" 2>/dev/null || true; fi
   printf '%s\n' "$status" > "$out/reactive-exit-status.txt"
   k get hpa,deploy,pods -o wide > "$out/reactive-final-cluster.txt" 2>&1 || true
   k logs job/hello-smoke > "$out/reactive-last-k6.log" 2>&1 || true
@@ -131,6 +133,10 @@ k get deploy order-service -o json | jq -e '.spec.template.spec.containers[0].re
 watch_load 5 35 warmup
 jq -se 'any(.[]; .phase == "warmup" and .utilization != null and (.pods | length) >= 1)
   and all(.[]; .phase != "warmup" or .configured == 1)' "$out/reactive-samples.jsonl"
+if [[ -n ${DASHBOARD_TEST_PYTHON:-} ]]; then
+  "$DASHBOARD_TEST_PYTHON" "$root/kind/dashboard-check.py" "$out" > "$out/dashboard-browser.log" 2>&1 &
+  dashboard_pid=$!
+fi
 watch_load 70 190 high-70
 jq -se 'any(.[]; .phase == "high-70" and .configured == 2 and .ready == 2)' "$out/reactive-samples.jsonl"
 check_no_predictive_writes
@@ -149,6 +155,14 @@ for attempt in {1..25}; do
   fi
   sleep 2
 done
+if [[ -n "$dashboard_pid" ]]; then
+  browser_status=0
+  wait "$dashboard_pid" || browser_status=$?
+  dashboard_pid=
+  printf '%s\n' "$browser_status" > "$out/dashboard-exit-status.txt"
+  cat "$out/dashboard-browser.log"
+  [[ "$browser_status" == 0 ]]
+fi
 k describe hpa order-service > "$out/reactive-hpa-events.txt"
 
 # Qualify the predictive handoff only after measuring the HPA. Reuse HTTP
