@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: lightweight-kubernetes-${{ github.ref }}
+  group: lightweight-kubernetes-shared-images-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   images:
