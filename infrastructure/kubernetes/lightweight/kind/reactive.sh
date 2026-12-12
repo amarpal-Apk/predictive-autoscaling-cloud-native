@@ -12,6 +12,8 @@ finish() {
   local status=$?
   printf '%s\n' "$status" > "$out/reactive-exit-status.txt"
   k get hpa,deploy,pods -o wide > "$out/reactive-final-cluster.txt" 2>&1 || true
+  k describe hpa order-service > "$out/reactive-final-hpa.txt" 2>&1 || true
+  k get events --field-selector involvedObject.kind=HorizontalPodAutoscaler -o json > "$out/reactive-hpa-events.json" 2>&1 || true
   k logs job/hello-smoke > "$out/reactive-last-k6.log" 2>&1 || true
 }
 trap finish EXIT
@@ -119,6 +121,27 @@ k get deploy/order-service -o json | jq -e '.spec.replicas == 1 and .status.read
 
 # Keep cold-start CPU out of the quiet-load comparison before enabling HPA.
 fixed_load 5 60 fixed-warmup
+# With HPA inactive, wait for fresh idle CPU rather than using a fixed delay
+# or assuming 5 RPS consumes less than its utilization target.
+for attempt in {1..42}; do
+  cpu=$(k get --raw "/apis/metrics.k8s.io/v1beta1/namespaces/$namespace/pods")
+  jq -c --arg at "$(date -u +%FT%TZ)" '{at:$at,items:.items}' <<<"$cpu" >> "$out/reactive-fixed-idle.jsonl"
+  if jq -e '
+    [.items[] | select(.metadata.name | startswith("order-service-")) |
+      .containers[] | select(.name == "order-service") |
+      .usage.cpu | if endswith("n") then rtrimstr("n") | tonumber
+        elif endswith("u") then (rtrimstr("u") | tonumber) * 1000
+        elif endswith("m") then (rtrimstr("m") | tonumber) * 1000000
+        else tonumber * 1000000000 end] |
+    length == 1 and .[0] < 12000000' <<<"$cpu" >/dev/null; then
+    break
+  fi
+  if [[ "$attempt" == 42 ]]; then
+    echo "FIXED CPU did not settle below 12m before enabling HPA" >&2
+    exit 1
+  fi
+  sleep 5
+done
 
 switch REACTIVE
 wait_mode REACTIVE
@@ -130,17 +153,19 @@ jq -e '.spec | .minReplicas == 1 and .maxReplicas == 2 and
   .metrics[0].resource.name == "cpu" and .metrics[0].resource.target.averageUtilization == 50' "$out/hpa.json"
 k get deploy order-service -o json | jq -e '.spec.template.spec.containers[0].resources.requests.cpu == "50m"'
 
-# Allow startup CPU to settle through the HPA stabilization window. Verify
-# that the measured high-load trial starts from one ready pod.
-watch_load 5 175 warmup
-jq -se 'last | .phase == "warmup" and .utilization != null and .configured == 1 and .ready == 1' \
-  "$out/reactive-samples.jsonl"
+# Preserve every observed HPA transition. A 70 RPS stage must reach two
+# Ready pods and record an actual HPA increase.
+[[ $(k get hpa -o json | jq '.items | length') == 1 ]]
 watch_load 70 190 high-70
 jq -se 'any(.[]; .phase == "high-70" and .configured == 2 and .ready == 2)' "$out/reactive-samples.jsonl"
+k get events --field-selector involvedObject.kind=HorizontalPodAutoscaler,reason=SuccessfulRescale -o json |
+  jq -e 'any(.items[]; .involvedObject.name == "order-service" and (.message | contains("New size: 2")))' >/dev/null
 check_no_predictive_writes
 
-watch_load 5 135 recovery
+watch_load 1 250 recovery
 jq -se 'any(.[]; .phase == "recovery" and .configured == 1 and .ready == 1)' "$out/reactive-samples.jsonl"
+k get events --field-selector involvedObject.kind=HorizontalPodAutoscaler,reason=SuccessfulRescale -o json |
+  jq -e 'any(.items[]; .involvedObject.name == "order-service" and (.message | contains("New size: 1")))' >/dev/null
 check_no_predictive_writes
 for attempt in {1..25}; do
   if k get --raw "$proxy/predict" 2>/dev/null |
