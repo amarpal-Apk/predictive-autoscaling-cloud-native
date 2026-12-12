@@ -103,6 +103,17 @@ python3 "$demo/soak.py" "$receipt" --capacity 70 --qualify-only
 
 For the commands below, set `receipt` to the actual passing local run directory and `safe=$(jq -er .verified_rps "$receipt/capacity.json")`. A receipt from another node or Order Service image fails the predictive-mode check.
 
+Rehearse REACTIVE separately if you plan to show its live transition. Observe the workload and HPA from different tabs so you can catch the scale request and readiness change.
+
+```bash
+bash "$demo/demo.sh" reactive
+kubectl -n predictive-autoscaling get hpa order-service
+python3 "$demo/soak.py" "rehearsal/$(date -u +%Y%m%dT%H%M%SZ)-reactive" \
+  --capacity "$safe" --minutes 5 --mode REACTIVE --load-only
+bash "$demo/demo.sh" clean-load
+bash "$demo/demo.sh" fixed
+```
+
 ## Run the 15-minute demonstration
 
 Keep the host deployment, health checks and local qualification outside the timed session. In two WSL tabs, start the singleton dashboard forwards:
@@ -164,7 +175,7 @@ Allow the full warm-up and readiness time measured during rehearsal. If a mode t
 
 ## Recorded-results fallback
 
-Label the screen **Recorded hosted Kind results — not live**. Open the [actual matched-run evidence](../experiments/evaluation/20261212T094046Z-48958992647/) and its [research report](EXPERIMENT_RESULTS.md). Use the replica, workload, latency and resource charts, then the k6 receipts. For dashboard screenshots, download the dashboard job artifact from the [Kubernetes integration run](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48963541216). If the laptop stops serving fresh data, explain the failure, label any browser screenshots as recorded, and keep the fallback visually distinct from the live UI.
+Label the screen **Recorded hosted Kind results — not live**. Open the [actual matched-run evidence](../experiments/evaluation/20261212T094046Z-48958992647/) and its [research report](EXPERIMENT_RESULTS.md). Use the replica, workload, latency and resource charts, then the k6 receipts. Open the [recorded browser screenshots](../experiments/rehearsals/20261212T103047Z-48963541216/) from the hosted Kubernetes integration run. If the laptop stops serving fresh data, explain the failure, label any browser screenshots as recorded, and keep the fallback visually distinct from the live UI.
 
 ## Read the display
 

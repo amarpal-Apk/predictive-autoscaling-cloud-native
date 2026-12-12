@@ -1,0 +1,134 @@
+{
+  "grafana_version": "12.1.1",
+  "chromium_version": "158.0.8127.88",
+  "provisioned_dashboard": "predictive-autoscaling",
+  "refresh": "10s",
+  "initial_render_seconds": 2.64,
+  "successful_browser_query_batches": 117,
+  "observed_query_span_seconds": 80.59,
+  "browser_errors": [],
+  "query_samples": {
+    "Current request rate": [
+      {
+        "labels": {
+          "__name__": "workload_prediction_current_request_rate_rps",
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 10.097546666666668
+      }
+    ],
+    "Predicted request rate": [
+      {
+        "labels": {
+          "__name__": "workload_prediction_predicted_request_rate_rps",
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 30.915525266869995
+      }
+    ],
+    "Prediction availability": [
+      {
+        "labels": {
+          "__name__": "workload_prediction_prediction_available",
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 1.0
+      }
+    ],
+    "P95 request latency": [
+      {
+        "labels": {
+          "__name__": "workload_prediction_p95_latency_ms",
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 0.9595959595959596
+      }
+    ],
+    "Failed request percentage": [
+      {
+        "labels": {},
+        "value": 0.0
+      }
+    ],
+    "JVM memory": [
+      {
+        "labels": {
+          "__name__": "workload_prediction_jvm_memory_mb",
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 88.73115539550781
+      }
+    ],
+    "CPU utilization": [
+      {
+        "labels": {
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 6.0
+      }
+    ],
+    "Current replicas": [
+      {
+        "labels": {
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 2.0
+      }
+    ],
+    "Ready replicas": [
+      {
+        "labels": {
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 2.0
+      }
+    ],
+    "Desired replicas": [
+      {
+        "labels": {
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 2.0
+      }
+    ],
+    "Forecast at target time": [
+      {
+        "labels": {
+          "__name__": "workload_prediction_predicted_request_rate_rps",
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 32.699572923466775
+      }
+    ],
+    "Scaling events": [
+      {
+        "labels": {
+          "instance": "prediction-service:8090",
+          "job": "prediction-service"
+        },
+        "value": 1.0
+      }
+    ],
+    "Scaling mode": [
+      {
+        "labels": {
+          "__name__": "order_autoscaling_operating_mode",
+          "instance": "prediction-service:8090",
+          "job": "prediction-service",
+          "mode": "UNKNOWN"
+        },
+        "value": 1.0
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Project architecture
 
-The existing Spring Boot Order Service keeps its order CRUD, entities and Spring Data repositories backed by PostgreSQL. The new `GET /api/hello` is a cheap path in the same service. Keep `/api/test` and the previous collectors usable for historical reproduction.
+The existing Spring Boot Order Service keeps order creation, lookup, listing, entities and Spring Data repositories backed by PostgreSQL. The new `GET /api/hello` is a cheap path in the same service. Keep `/api/test` and the previous collectors usable for historical reproduction.
 
 ```mermaid
 flowchart LR

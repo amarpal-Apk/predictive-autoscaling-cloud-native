@@ -1,0 +1,114 @@
+{
+  "mode": "live",
+  "configured_mode": "live",
+  "operating_mode": "PREDICTIVE",
+  "capacity_verified": true,
+  "capacity_evidence": "kind-48963541216-1",
+  "safe_capacity_rps": 70.0,
+  "effective_capacity_rps": 63.0,
+  "current_replicas": 2,
+  "ready_replicas": 2,
+  "configured_replicas": 2,
+  "desired_replicas": 2,
+  "current_request_rate_rps": null,
+  "predicted_request_rate_rps": null,
+  "reason": "metrics_missing_stale_or_incomplete",
+  "observed_at": "2026-12-12T10:43:04.997349+00:00",
+  "events": [
+    {
+      "timestamp": "2026-12-12T10:39:35.000648+00:00",
+      "previous_replicas": 1,
+      "desired_replicas": 1,
+      "reason": "at_target",
+      "result": "held",
+      "error": null,
+      "current_request_rate_rps": 0.0,
+      "predicted_request_rate_rps": null
+    },
+    {
+      "timestamp": "2026-12-12T10:39:54.996301+00:00",
+      "previous_replicas": 1,
+      "desired_replicas": 2,
+      "reason": "cooldown",
+      "result": "held",
+      "error": null,
+      "current_request_rate_rps": 68.60000000000001,
+      "predicted_request_rate_rps": null
+    },
+    {
+      "timestamp": "2026-12-12T10:40:34.995766+00:00",
+      "previous_replicas": 1,
+      "desired_replicas": 2,
+      "reason": "current_rate_guard_scale_up",
+      "result": "api_error",
+      "error": 403,
+      "current_request_rate_rps": 70.0,
+      "predicted_request_rate_rps": 46.64672251631246
+    },
+    {
+      "timestamp": "2026-12-12T10:40:44.993660+00:00",
+      "previous_replicas": 1,
+      "desired_replicas": 2,
+      "reason": "cooldown",
+      "result": "held",
+      "error": null,
+      "current_request_rate_rps": 70.0,
+      "predicted_request_rate_rps": 46.49269561323872
+    },
+    {
+      "timestamp": "2026-12-12T10:41:04.999016+00:00",
+      "previous_replicas": 1,
+      "desired_replicas": 2,
+      "reason": "current_rate_guard_scale_up",
+      "result": "applied",
+      "error": null,
+      "current_request_rate_rps": 70.0,
+      "predicted_request_rate_rps": 46.49803139912135
+    },
+    {
+      "timestamp": "2026-12-12T10:41:14.998090+00:00",
+      "previous_replicas": 2,
+      "desired_replicas": 2,
+      "reason": "replicas_not_ready",
+      "result": "held",
+      "error": null,
+      "current_request_rate_rps": 70.0,
+      "predicted_request_rate_rps": 46.49803139912135
+    },
+    {
+      "timestamp": "2026-12-12T10:41:54.994221+00:00",
+      "previous_replicas": 2,
+      "desired_replicas": 2,
+      "reason": "metrics_missing_stale_or_incomplete",
+      "result": "held",
+      "error": null,
+      "current_request_rate_rps": null,
+      "predicted_request_rate_rps": null
+    },
+    {
+      "timestamp": "2026-12-12T10:42:04.900382+00:00",
+      "previous_replicas": 2,
+      "desired_replicas": 2,
+      "reason": "at_target",
+      "result": "held",
+      "error": null,
+      "current_request_rate_rps": 70.0,
+      "predicted_request_rate_rps": null
+    },
+    {
+      "timestamp": "2026-12-12T10:42:44.996546+00:00",
+      "previous_replicas": 2,
+      "desired_replicas": 2,
+      "reason": "metrics_missing_stale_or_incomplete",
+      "result": "held",
+      "error": null,
+      "current_request_rate_rps": null,
+      "predicted_request_rate_rps": null
+    }
+  ],
+  "event_counters": {
+    "held": 7,
+    "api_error": 1,
+    "applied": 1
+  }
+}

@@ -31,6 +31,18 @@ rollout() {
   done
 }
 
+frozen_limits() {
+  k get deploy order-service -o json | jq -e '
+    .spec.template.spec.containers[0].resources |
+    .requests.cpu == "50m" and .limits.cpu == "200m" and
+    .requests.memory == "128Mi" and .limits.memory == "256Mi" and
+    .requests["ephemeral-storage"] == "64Mi" and .limits["ephemeral-storage"] == "256Mi"'
+  k exec deploy/order-service -- cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max |
+    awk 'NR==1 {cpu=($1*5==$2)} NR==2 {mem=($1==268435456)} END {exit !(cpu && mem)}'
+  k exec deploy/order-service -- cat /proc/1/cmdline | tr '\000' ' ' |
+    grep -F -- '-Xms32m -Xmx96m -XX:+UseSerialGC -XX:ActiveProcessorCount=1'
+}
+
 preflight() {
   resources
   kubectl wait --for=condition=Ready node --all --timeout=45s
@@ -38,6 +50,7 @@ preflight() {
   kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=60s
   demo_profile
   rollout
+  frozen_limits
   k get deployment -o json | jq -r '.items[]|[.metadata.name, .spec.template.spec.containers[0].image]|@tsv'
   k get pods -o json | jq -e '
     [.items[] | select(.metadata.labels.app == "order-service" or .metadata.labels.app == "prometheus"
@@ -72,6 +85,7 @@ case "${1:-}" in
   reactive) demo_profile; switch FIXED; switch REACTIVE ;;
   predictive)
     demo_profile
+    frozen_limits
     receipt=${2:?Pass the local qualification directory}
     capacity=$(jq -er '.verified_rps | select(. == 60 or . == 70)' "$receipt/capacity.json")
     node_uid=$(kubectl get nodes -o json | jq -er '.items | select(length==1) | .[0].metadata.uid')

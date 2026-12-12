@@ -84,7 +84,7 @@ def report(directory, require_grafana=True):
                 if entry["started"] is None and state.get("running"):
                     entry["started"] = state["running"]["startedAt"]
                 entry["oom"] |= any(x.get("terminated", {}).get("reason") == "OOMKilled"
-                                    for x in (state, c["lastState"]))
+                                    for x in (state, c.get("lastState", {})))
             for condition in pod["conditions"]:
                 if condition["type"] == "Ready" and condition["status"] == "True" and entry["ready"] is None:
                     entry["ready"] = condition["lastTransitionTime"]
@@ -131,8 +131,12 @@ def report(directory, require_grafana=True):
         "replica_bounds": all(1 <= r["configured"] <= 2 and 0 <= r["ready"] <= 2 for r in rows),
         "repeated_predictive_scaling": mode == "PREDICTIVE" and up >= 3 and down >= 3 and completed_cycles >= 3,
         "discovery_of_two_reporting_pods": seen_two_targets,
-        "http_surfaces": (all(http[n]["count"] > 0 for n in ("prediction", "dashboard", "application"))
-                          and (not require_grafana or any(r["grafana"].get("body", {}).get("status") == "OK" for r in rows))),
+        "http_surfaces": (
+            http["prediction"]["count"] == len(rows)
+            and all(r["dashboard"].get("body") is True for r in rows)
+            and all(r["application"].get("body", {}).get("status") == "UP" for r in rows)
+            and (not require_grafana or all(r["grafana"].get("body", {}).get("status") == "OK" for r in rows))
+        ),
     }
     return {"gates": gates, "mode": mode, "duration_seconds": duration, "count": count, "failed": failed,
             "drops": drops, "k6_latency_ms": latency, "samples": len(rows), "max_gap_seconds": max_gap,

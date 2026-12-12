@@ -145,24 +145,26 @@ export function handleSummary(data) {
 def collect(out, minutes):
     deadline = time.monotonic() + minutes * 60 + 245
     tick = 0
+    grafana_installed = bool(k("get", "svc/grafana", "--ignore-not-found", "-o", "name").strip())
     with (out / "samples.jsonl").open("w", buffering=1) as stream, concurrent.futures.ThreadPoolExecutor() as pool:
         while time.monotonic() < deadline:
             start = time.monotonic()
             at = time.time()
             paths = {"prediction": "prediction-service:8090/proxy/status",
                      "dashboard": "prediction-service:8090/proxy/dashboard",
-                     "grafana": "grafana:3000/proxy/api/datasources/uid/prometheus/health",
                      "targets": 'prometheus:9090/proxy/api/v1/query?query=up%7Bjob%3D%22order-service%22%7D',
                      "application": "order-service:8080/proxy/actuator/health/readiness"}
+            if grafana_installed:
+                paths["grafana"] = "grafana:3000/proxy/api/datasources/uid/prometheus/health"
             probes = {name: pool.submit(optional, raw, API + path) for name, path in paths.items()}
             d = deployment()
             pods = json.loads(k("get", "pods", "-o", "json"))["items"]
             metrics = pool.submit(optional, raw, f"/apis/metrics.k8s.io/v1beta1/namespaces/{NS}/pods")
             kube_metrics = pool.submit(optional, raw, "/apis/metrics.k8s.io/v1beta1/namespaces/kube-system/pods")
             cgroup_samples = {p["metadata"]["name"]: pool.submit(optional, cgroups, p["metadata"]["name"])
-                              for p in pods if tick % 6 == 0 and p["status"]["phase"] == "Running"}
+                              for p in pods if tick % 6 == 0 and p.get("status", {}).get("phase") == "Running"}
             job = json.loads(k("get", "job", K6, "-o", "json"))
-            data = {}
+            data = {"grafana": {}}
             for name, task in probes.items():
                 result = task.result()
                 if isinstance(result, dict):
