@@ -15,6 +15,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import ProxyHandler, build_opener
 
 from ml import autoscaling
+from ml.dashboard_telemetry import DashboardTelemetry
 from ml.forecast_runtime import FEATURES, HORIZON_SECONDS, SAMPLE_SECONDS, WINDOW, predict
 
 MAX_AGE = 12
@@ -226,7 +227,15 @@ def prometheus_text(status):
     return "\n".join(lines) + "\n"
 
 
-def handler(predictor, controller=None):
+def handler(predictor, controller=None, dashboard=None):
+    directory = Path(__file__).parent
+    assets = {
+        "/dashboard": (directory / "autoscaling_dashboard.html", "text/html; charset=utf-8"),
+        "/dashboard.css": (directory / "autoscaling_dashboard.css", "text/css; charset=utf-8"),
+        "/dashboard.js": (directory / "autoscaling_dashboard.js", "text/javascript; charset=utf-8"),
+    }
+    assets = {route: (file.read_bytes(), media) for route, (file, media) in assets.items()}
+
     class Handler(BaseHTTPRequestHandler):
         timeout = 2
 
@@ -235,9 +244,9 @@ def handler(predictor, controller=None):
 
         def do_GET(self):
             path = urlsplit(self.path).path
-            if path == "/dashboard":
-                body = Path(__file__).with_name("autoscaling_dashboard.html").read_bytes()
-                self.respond(body, 200, "text/html; charset=utf-8")
+            if path in assets:
+                body, media = assets[path]
+                self.respond(body, 200, media)
                 return
             if path not in ("/health", "/predict", "/status", "/metrics", "/scaling"):
                 self.send_error(404)
@@ -255,6 +264,8 @@ def handler(predictor, controller=None):
                     status = scaling
                 elif path == "/status":
                     status["scaling"] = scaling
+                    if dashboard is not None:
+                        status["dashboard"] = dashboard.snapshot()
                 body = json.dumps(status, allow_nan=False).encode()
                 content_type = "application/json"
                 unavailable = (path == "/health" and not status["healthy"]) or (
@@ -267,6 +278,7 @@ def handler(predictor, controller=None):
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
 
@@ -290,13 +302,15 @@ def main():
         raise ValueError("Order Service capacity is calibrated only for /api/hello")
     api = autoscaling.Kubernetes() if settings.mode != "off" else None
     controller = autoscaling.Controller(settings, api)
+    dashboard = DashboardTelemetry(api) if api is not None else None
     scaling_worker = threading.Thread(target=autoscaling.run,
                                       args=(controller, predictor.status, stop), daemon=True)
     worker = threading.Thread(target=poll, args=(client, predictor, stop), daemon=True)
-    with HTTPServer(("0.0.0.0", int(os.getenv("PORT", "8090"))), handler(predictor, controller)) as server:
+    with HTTPServer(("0.0.0.0", int(os.getenv("PORT", "8090"))), handler(predictor, controller, dashboard)) as server:
         worker.start()
         if settings.mode != "off":
             scaling_worker.start()
+            threading.Thread(target=dashboard.run, args=(stop,), daemon=True).start()
         logging.info("Prediction service listening on port %s", server.server_port)
         try:
             server.serve_forever()
