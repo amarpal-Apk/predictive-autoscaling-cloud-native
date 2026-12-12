@@ -55,14 +55,16 @@ The [checked-in measured summary](../experiments/results/hello-capacity-actions-
 
 The [measured summary](../experiments/results/hello-capacity-actions-48761382759.json) preserves the values emitted by the hosted runner. Use the original run artifact for the raw k6 summaries, logs and cgroup samples. Retain the original 400 RPS confirmation and 280 RPS recommendation as evidence for that host. Use 70 RPS as the more conservative remote planning rate across the two observed hosts. The difference in p95 and throttling under the same configured limits indicates run-to-run variability. These runs do not identify its cause.
 
-## WSL2 demonstration check
+## Local qualification on WSL2/K3s
 
-Use a prebuilt image on one K3s replica with HPA and predictive control disabled. Verify that the selected container has the expected cgroup limits and is healthy. Forward the demo Service to a free port with `kubectl -n order-capacity port-forward service/order-service 18080:8080`. In another WSL2 terminal with k6 already installed, check the endpoint and use a short run such as:
+Use the one-replica, database-free profile and Kubernetes Service path in the [demo guide](DEMO_GUIDE.md). Run from the repository root with the dedicated kubeconfig and release image bundle.
 
 ```bash
-curl -fsS http://127.0.0.1:18080/api/hello
-BASE_URL=http://127.0.0.1:18080 OFFERED_RPS=5 STAGE_DURATION=15s \
-  k6 run load-tests/k6/hello-capacity.js
+mkdir -p rehearsal
+demo=infrastructure/kubernetes/lightweight/demo
+receipt="rehearsal/$(date -u +%Y%m%dT%H%M%SZ)-qualification"
+python3 "$demo/soak.py" "$receipt" --capacity 70 --qualify-only
+jq . "$receipt/capacity.json"
 ```
 
-Check p95, failed checks, drops, pod restarts, CPU throttling and memory, then stop k6. Increase to 10 RPS only if the 5 RPS check is stable and the laptop has headroom. Keep Docker Compose and K3s from competing for resources during the demo. The target laptop is an Intel i5-8265U with 4 cores, 8 logical processors, 8 GB RAM, Windows 11 and WSL2. Hosted Linux has a different CPU, OS scheduling, network path and memory envelope. Use the remote capacity as a lab measurement and validate the intended demo load on the laptop.
+The local release qualification checks the cgroup quota and ceiling, warms up for 60 seconds at 5 RPS and offers 70 RPS for 60 seconds through the Service. The demo gate uses P95 ≤250 ms, at least 99% delivery, exact Hello World responses, zero failed requests, zero dropped starts and no Order Service restarts. The legacy higher-rate screening trials retain their separate latency thresholds. A failed 70 RPS candidate is not transferable. Keep FIXED and rerun at the separately tested 60 RPS candidate. If that fails locally, show recorded results until the runtime qualifies. Receipts are tied to the node UID and Order Service image ID.

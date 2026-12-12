@@ -97,8 +97,13 @@ def calibrate(out, capacity):
     current = json.loads(k("get", "pod", pod["metadata"]["name"], "-o", "json"))
     if any(c["restartCount"] for c in current["status"]["containerStatuses"]):
         raise RuntimeError("Order Service restarted during qualification")
+    node = json.loads(k("get", "nodes", "-o", "json"))["items"]
+    if len(node) != 1:
+        raise RuntimeError("The qualification receipt requires a single node")
+    image = next(c["imageID"] for c in current["status"]["containerStatuses"] if c["name"] == "order-service")
     save(out / "capacity.json", {"verified_rps": capacity, "runtime": k("version", "-o", "json"),
-                                 "profile": "demo", "connection_reuse": True})
+                                 "profile": "demo", "connection_reuse": True,
+                                 "node_uid": node[0]["metadata"]["uid"], "order_image_id": image})
 
 
 def steady_job(out, capacity, minutes):
@@ -193,13 +198,27 @@ def main():
     parser.add_argument("--capacity", type=int, default=70, choices=(60, 70), help="candidate to requalify")
     parser.add_argument("--minutes", type=int, default=30, choices=(5, 30))
     parser.add_argument("--mode", choices=("FIXED", "REACTIVE", "PREDICTIVE"), default="PREDICTIVE")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--qualify-only", action="store_true")
+    actions.add_argument("--load-only", action="store_true", help="keep the currently selected mode")
     args = parser.parse_args()
     out = args.output
     out.mkdir()
     (out / "inputs.txt").write_text(call("git", "rev-parse", "HEAD") + k("version"))
-    calibrate(out, args.capacity)
-    mode(args.mode, *([str(args.capacity), out.name] if args.mode == "PREDICTIVE" else []))
-    save(out / "initial-status.json", wait_mode(args.mode))
+    profile = json.loads(k("get", "cm", "order-service", "-o", "json"))["data"]["SPRING_PROFILES_ACTIVE"]
+    overrides = deployment()["spec"]["template"]["spec"]["containers"][0].get("env", [])
+    if profile != "demo" or any(item["name"] in ("SPRING_PROFILES_ACTIVE", "DB_HOST", "DB_PASSWORD")
+                                for item in overrides):
+        raise RuntimeError("Use the dedicated database-free demo deployment")
+    if not args.load_only:
+        calibrate(out, args.capacity)
+        if args.qualify_only:
+            return
+        mode(args.mode, *([str(args.capacity), out.name] if args.mode == "PREDICTIVE" else []))
+    initial = wait_mode(args.mode)
+    if args.mode == "PREDICTIVE" and initial["scaling"]["safe_capacity_rps"] != args.capacity:
+        raise RuntimeError("The active policy uses a different capacity from this workload")
+    save(out / "initial-status.json", initial)
     steady_job(out, args.capacity, args.minutes)
     try:
         collect(out, args.minutes)
