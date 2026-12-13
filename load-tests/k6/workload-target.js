@@ -4,8 +4,13 @@ import { Gauge } from 'k6/metrics';
 const timing = new Gauge('workload_start_ms');
 
 export function configured(legacyOptions) {
-  if (!__ENV.WORKLOAD_SCENARIO) return legacyOptions;
-  return { scenarios: { workload: JSON.parse(__ENV.WORKLOAD_SCENARIO) } };
+  const scenario = __ENV.WORKLOAD_SCENARIO;
+  const options = scenario ? { scenarios: { workload: JSON.parse(scenario) } } : legacyOptions;
+  if (scenario && __ENV.STRICT_SMOKE !== 'true') return options;
+  return {
+    ...options,
+    thresholds: { ...options.thresholds, checks: ['rate==1'], http_req_failed: ['rate==0'] },
+  };
 }
 
 export function setup() {

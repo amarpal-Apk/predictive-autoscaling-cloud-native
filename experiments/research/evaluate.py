@@ -165,6 +165,12 @@ def main(output):
                                        "connection_reuse": True})
     if not qualified:
         raise RuntimeError("70 RPS did not qualify on this runner")
+    identity = json.loads(run("bash", "-c", """
+        k() { kubectl -n predictive-autoscaling "$@"; }
+        source infrastructure/kubernetes/lightweight/capacity-identity.sh
+        capacity_identity
+    """))
+    save(calibration / "capacity.json", dict(identity, verified_rps=CAPACITY, profile="demo"))
     scenario, core = schedule(workload, CAPACITY)
     modes = ["FIXED", "REACTIVE", "PREDICTIVE"]
     shift = (list(SCRIPTS).index(workload) + block - 1) % 3
@@ -174,7 +180,7 @@ def main(output):
     save(output / "order.json", modes)
     for mode in modes:
         reset()
-        args = [str(CAPACITY), output.name] if mode == "PREDICTIVE" else []
+        args = [str(calibration)] if mode == "PREDICTIVE" else []
         run("bash", str(STACK / "switch-mode.sh"), mode, *args)
         await_condition(lambda: raw(PROXY + "/status")["scaling"]["operating_mode"] == mode)
         assert get("deployment", "order-service")["spec"]["replicas"] == 1

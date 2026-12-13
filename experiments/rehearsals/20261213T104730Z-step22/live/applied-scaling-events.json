@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2026-12-13T10:57:25.146233+00:00",
+    "previous_replicas": 1,
+    "desired_replicas": 2,
+    "reason": "current_rate_guard_scale_up",
+    "result": "applied",
+    "error": null,
+    "current_request_rate_rps": 121.0,
+    "predicted_request_rate_rps": 27.443389787568353
+  },
+  {
+    "timestamp": "2026-12-13T10:59:45.057767+00:00",
+    "previous_replicas": 2,
+    "desired_replicas": 1,
+    "reason": "forecast_scale_down",
+    "result": "applied",
+    "error": null,
+    "current_request_rate_rps": 4.9,
+    "predicted_request_rate_rps": 28.495583961758932
+  }
+]

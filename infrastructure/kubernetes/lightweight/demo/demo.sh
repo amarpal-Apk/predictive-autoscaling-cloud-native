@@ -87,13 +87,7 @@ case "${1:-}" in
     demo_profile
     frozen_limits
     receipt=${2:?Pass the local qualification directory}
-    capacity=$(jq -er '.verified_rps | select(. == 60 or . == 70)' "$receipt/capacity.json")
-    node_uid=$(kubectl get nodes -o json | jq -er '.items | select(length==1) | .[0].metadata.uid')
-    [[ "$(jq -r '.node_uid' "$receipt/capacity.json")" == "$node_uid" ]]
-    [[ "$(jq -r '.order_image_id' "$receipt/capacity.json")" == "$(k get pods -l app=order-service -o json |
-      jq -er '[.items[].status.containerStatuses[]|select(.name=="order-service")|.imageID] | unique | select(length==1)|.[0]')" ]]
-    switch FIXED
-    switch PREDICTIVE "$capacity" "$(basename "$receipt")"
+    switch PREDICTIVE "$receipt"
     ;;
   html) k port-forward --address 127.0.0.1 svc/prediction-service 8090:8090 ;;
   grafana-on)

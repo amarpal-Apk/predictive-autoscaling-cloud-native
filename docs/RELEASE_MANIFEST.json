@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "demo_version": "mtech-demo-step21-v1",
+  "release_tag_proposed": "mtech-demo-step21-v1",
+  "release_tag_state": "PENDING_OWNER_APPROVAL",
+  "release_state": "UNPUBLISHED",
+  "operator_script_tested_commit": "683f9a73144195af3b6897a6259e8413ddfe6083",
+  "academic_reviewed_source_commit": "29d5aec86ade08cd27e4fe0216651001bcbbaba1",
+  "bundle": {
+    "source_commit": "c32ff18b0357785e52ff64c9e6d3e94beec22702",
+    "platform": "linux/amd64",
+    "run_id": 49083330835,
+    "artifact_id": 16662733552,
+    "expires_at": "2027-03-13T07:44:04Z",
+    "filename": "lightweight-images.tar.gz",
+    "archive_sha256": "3d224f0dca2b57f5b177b1b7c5583d7ff22641ee5fe73bb0d16477395e7cded3",
+    "github_zip_sha256": "433a35c8ef912b434cda3d1e45d498e751d5fce64567e36f497ca4764d4ce2a3"
+  },
+  "images": [
+    {
+      "tag": "order-service:lightweight",
+      "configuration_id": "sha256:ac0bc3afef9d7145a513fa424360328c78de4e89f9abf51894ea6bfabe6c5cf7",
+      "oci_manifest_digest": "sha256:b7644e7550a9225cbd497c5f99834bc6f4de1a880211288ee1a351f125ae6993"
+    },
+    {
+      "tag": "prediction-service:lightweight",
+      "configuration_id": "sha256:e276db09e4548a4dfd45e9bcc035e7fc4d0351672d7708b3f5fea4dc37e9677f",
+      "oci_manifest_digest": "sha256:6a664dc7c2ae864fb74054759de85c844312c1a32ab8f6d7bd01c7457e0996c7"
+    }
+  ],
+  "model": {
+    "path": "experiments/results/hello-linear-20261211T111143Z/model.json",
+    "sha256": "247374aa495074d4753907a533650f6fc9b0b47852be03c533ae0da4dccbed15"
+  },
+  "hosted_evidence": [
+    {
+      "run_id": 48958992647,
+      "scope": "Historical matched study",
+      "result": "PASS"
+    },
+    {
+      "run_id": 49083330835,
+      "source_commit": "c32ff18b0357785e52ff64c9e6d3e94beec22702",
+      "scope": "Step 21 tested image build, scan, full Kind integration and soak",
+      "result": "PASS"
+    },
+    {
+      "run_id": 49100149747,
+      "source_commit": "683f9a73144195af3b6897a6259e8413ddfe6083",
+      "scope": "Step 22 guided demo and browser checks with the Step 21 bundle",
+      "result": "PASS"
+    }
+  ],
+  "security": {
+    "scanner": "Trivy 0.69.3",
+    "scan_artifact_id": 16663256998,
+    "scope": "Two final Step 21 application images only",
+    "matched_findings": 0,
+    "severity_policy": "PASS",
+    "limitations": [
+      "Supporting images outside scope",
+      "Point-in-time result",
+      "Isolated demo only",
+      "No formal risk acceptance"
+    ]
+  },
+  "academic_artifacts": [
+    "docs/academic/FINAL_PROJECT_REPORT.md",
+    "docs/academic/exports/Final_Project_Report.pdf",
+    "docs/academic/PRESENTATION_OUTLINE.md",
+    "docs/academic/exports/Faculty_Presentation.pptx",
+    "docs/academic/VIVA_QUESTIONS.md",
+    "docs/academic/REPRODUCIBILITY.md",
+    "docs/academic/EVIDENCE_TO_CLAIM.md"
+  ],
+  "outstanding_gates": {
+    "independent_review": "PENDING",
+    "borrowed_laptop_installation": "PENDING",
+    "borrowed_laptop_capacity": "PENDING",
+    "borrowed_laptop_30_minute_stability": "PENDING",
+    "borrowed_laptop_timed_rehearsal": "PENDING",
+    "borrowed_laptop_offline_test": "PENDING",
+    "durable_artifact_available": "PENDING",
+    "academic_title_page_confirmation": "PENDING"
+  },
+  "deployment_ready": false,
+  "durable_distribution": {
+    "status": "BLOCKED_PREFLIGHT",
+    "proposed_private_repository": "amarpal-Apk/predictive-autoscaling-cloud-native-demo-assets",
+    "retained_location": null,
+    "retrieval_run_id": null,
+    "pre_storage_verification": {
+      "run_id": 49107260904,
+      "attempt": 2,
+      "result": "PASS",
+      "scope": "Original Step 21 archive and embedded model, before durable storage"
+    },
+    "owner_authorization": "GRANTED_FOR_PRIVATE_DESTINATION_ONLY",
+    "blockers": [
+      "Destination lookup returned HTTP 404 under available credential; ownership, private visibility and access could not be verified",
+      "GitHub Actions billing and usage endpoints returned HTTP 403; included quota or a hard zero-spend limit could not be verified"
+    ]
+  },
+  "physical_laptop_activity": "DEFERRED"
+}

@@ -1,0 +1,15 @@
+Selected context: kind-lightweight
+Warning: version difference between client (1.37) and server (1.32) exceeds the supported minor version skew of +/-1
+Traceback (most recent call last):
+  File "/home/runner/work/predictive-autoscaling-cloud-native/predictive-autoscaling-cloud-native/infrastructure/kubernetes/lightweight/demo/soak.py", line 239, in <module>
+    main()
+  File "/home/runner/work/predictive-autoscaling-cloud-native/predictive-autoscaling-cloud-native/infrastructure/kubernetes/lightweight/demo/soak.py", line 216, in main
+    calibrate(out, args.capacity)
+  File "/home/runner/work/predictive-autoscaling-cloud-native/predictive-autoscaling-cloud-native/infrastructure/kubernetes/lightweight/demo/soak.py", line 72, in calibrate
+    raise RuntimeError("hello-smoke already exists. Inspect it before running qualification.")
+RuntimeError: hello-smoke already exists. Inspect it before running qualification.
+horizontalpodautoscaler.autoscaling "order-service" deleted from predictive-autoscaling namespace
+deployment "prediction-service" successfully rolled out
+deployment.apps/order-service scaled
+deployment "order-service" successfully rolled out
+Order Service mode: FIXED

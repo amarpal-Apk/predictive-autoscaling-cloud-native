@@ -1,0 +1,28 @@
+[
+  {
+    "phase": "high-70",
+    "min_cpu_utilization": 14,
+    "max_cpu_utilization": 262,
+    "replica_counts": [
+      1,
+      2
+    ],
+    "ready_counts": [
+      1,
+      2
+    ]
+  },
+  {
+    "phase": "recovery",
+    "min_cpu_utilization": 6,
+    "max_cpu_utilization": 80,
+    "replica_counts": [
+      1,
+      2
+    ],
+    "ready_counts": [
+      1,
+      2
+    ]
+  }
+]

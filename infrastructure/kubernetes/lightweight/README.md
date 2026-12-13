@@ -33,22 +33,9 @@ Recheck the packaged Metrics Server resources after K3s restarts or upgrades and
 
 ## Deploy prebuilt images
 
-Download the `lightweight-images-*` artifact from a successful Lightweight Kubernetes Actions run for the revision being deployed. The archive contains `order-service:lightweight` and `prediction-service:lightweight` for linux/amd64. Use a clean demo runtime or restart both Deployments after importing an updated archive under these tags.
+Use the [prebuilt container handoff](../../../docs/CONTAINER_IMAGES.md) for the exact patched release artifact, SHA256 checks, K3s containerd import and running image verification. Both application manifests use local `:lightweight` tags with `IfNotPresent`. The handoff covers updating an existing dedicated demo deployment under those tags.
 
-```bash
-gzip -dc lightweight-images.tar.gz | sudo k3s ctr images import -
-sudo k3s ctr images ls
-export KUBECONFIG=/path/to/your/k3s-kubeconfig
-dir=infrastructure/kubernetes/lightweight
-kubectl apply -f "$dir/order.yaml"
-kubectl apply -f "$dir/base"
-kubectl -n predictive-autoscaling rollout status deploy/order-service
-kubectl -n predictive-autoscaling rollout status deploy/prometheus
-kubectl -n predictive-autoscaling rollout status deploy/prediction-service
-kubectl -n predictive-autoscaling top pods
-```
-
-Use a private copy of `/etc/rancher/k3s/k3s.yaml` as the kubeconfig for your local user, or use `sudo k3s kubectl`. Supporting containers use versioned public images. Pre-pull them with `sudo k3s ctr images pull docker.io/<image>:<tag>` if demo-day networking is constrained.
+Supporting containers use versioned public images. Use a private copy of `/etc/rancher/k3s/k3s.yaml` as the kubeconfig or use `sudo k3s kubectl`.
 
 The Services are ClusterIP. To inspect the singleton tools from a laptop browser, forward their Services on loopback in separate shells.
 

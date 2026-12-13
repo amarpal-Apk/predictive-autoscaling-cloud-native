@@ -4,25 +4,84 @@ on:
     paths:
       - infrastructure/kubernetes/lightweight/**
       - .github/workflows/lightweight-kubernetes.yml
+      - .github/scripts/summarize-image-security.py
       - services/order-service/**
       - ml/**
+      - scripts/**
+      - "!scripts/present.sh"
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: lightweight-kubernetes-${{ github.ref }}
+  group: lightweight-kubernetes-shared-images-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  kind:
+  images:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [regression, reactive, dashboard]
+    timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.bundle.outputs.name }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and test Order Service
+        uses: docker/build-push-action@v6
+        with:
+          context: services/order-service
+          load: true
+          tags: order-service:lightweight
+          build-args: SKIP_TESTS=false
+          cache-from: type=gha,scope=lightweight-order
+          cache-to: type=gha,scope=lightweight-order,mode=max
+      - name: Build predictor
+        run: docker build -t prediction-service:lightweight -f ml/prediction-service/Dockerfile .
+      - name: Save checksummed images and image IDs
+        id: bundle
+        run: |
+          source_commit=$(git rev-parse HEAD)
+          cd "$RUNNER_TEMP"
+          docker image inspect --format '{{index .RepoTags 0}} {{.Id}}' order-service:lightweight prediction-service:lightweight > lightweight-images.ids
+          version="git-$source_commit"
+          printf '%s\n' "$source_commit" > lightweight-images.commit
+          for image in order-service prediction-service; do
+            docker tag "$image:lightweight" "$image:$version"
+          done
+          for image in order-service prediction-service; do
+            printf '%s %s\n' "$image:$version" "$(docker image inspect --format '{{.Id}}' "$image:$version")"
+          done > lightweight-images.versioned.ids
+          docker save order-service:lightweight prediction-service:lightweight \
+            "order-service:$version" "prediction-service:$version" | gzip > lightweight-images.tar.gz
+          sha256sum lightweight-images.tar.gz > lightweight-images.sha256
+          tar -xzOf lightweight-images.tar.gz index.json > lightweight-images.oci.json
+          docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}} {{.Config.User}}' \
+            order-service:lightweight prediction-service:lightweight > lightweight-images.runtime
+          echo "name=lightweight-images-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.bundle.outputs.name }}
+          path: |
+            ${{ runner.temp }}/lightweight-images.tar.gz
+            ${{ runner.temp }}/lightweight-images.sha256
+            ${{ runner.temp }}/lightweight-images.ids
+            ${{ runner.temp }}/lightweight-images.versioned.ids
+            ${{ runner.temp }}/lightweight-images.commit
+            ${{ runner.temp }}/lightweight-images.oci.json
+            ${{ runner.temp }}/lightweight-images.runtime
+  kind:
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.suite == 'stability' && 55 || 30 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [regression, reactive, dashboard, portable, stability]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
@@ -37,25 +96,38 @@ jobs:
           "$RUNNER_TEMP/dashboard-browser/bin/pip" install playwright==1.56.0
           "$RUNNER_TEMP/dashboard-browser/bin/python" -m playwright install --with-deps chromium
           echo "DASHBOARD_TEST_PYTHON=$RUNNER_TEMP/dashboard-browser/bin/python" >> "$GITHUB_ENV"
-      - name: Build application images
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.images.outputs.artifact }}
+          path: ${{ runner.temp }}/images
+      - name: Load the shared validated images
         run: |
           echo "KUBECONFIG=$RUNNER_TEMP/lightweight.kubeconfig" >> "$GITHUB_ENV"
-          docker build -t order-service:lightweight services/order-service
-          docker build -t prediction-service:lightweight -f ml/prediction-service/Dockerfile .
+          cd "$RUNNER_TEMP/images"
+          sha256sum -c lightweight-images.sha256
+          docker load -i lightweight-images.tar.gz
+          while read -r tag id; do
+            test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$id"
+          done < <(cat lightweight-images.ids lightweight-images.versioned.ids)
       - name: Validate the stack on a temporary Kind cluster
         run: |
           go install sigs.k8s.io/kind@v0.27.0
-          "$(go env GOPATH)/bin/kind" create cluster --name lightweight --image kindest/node:v1.32.2 --wait 120s
+          kind="$(go env GOPATH)/bin/kind"
+          mkdir -p "$RUNNER_TEMP/lightweight-results"
+          "$kind" version | tee "$RUNNER_TEMP/lightweight-results/kind-version.txt"
+          grep -q '^kind v0\.27\.0 ' "$RUNNER_TEMP/lightweight-results/kind-version.txt"
+          "$kind" create cluster --name lightweight \
+            --image kindest/node:v1.32.2@sha256:f226345927d7e348497136874b6d207e0b32cc52154ad8323129352923a3142f \
+            --wait 120s
+          kubectl version -o json > "$RUNNER_TEMP/lightweight-results/kubernetes-versions.json"
           "$(go env GOPATH)/bin/kind" load docker-image --name lightweight order-service:lightweight prediction-service:lightweight
-          bash infrastructure/kubernetes/lightweight/kind/verify.sh "${{ matrix.suite }}"
-      - name: Save prebuilt application images
-        if: matrix.suite == 'regression'
-        run: docker save order-service:lightweight prediction-service:lightweight | gzip > "$RUNNER_TEMP/lightweight-images.tar.gz"
-      - uses: actions/upload-artifact@v4
-        if: matrix.suite == 'regression'
-        with:
-          name: lightweight-images-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/lightweight-images.tar.gz
+          if [[ "${{ matrix.suite }}" == portable ]]; then
+            bash infrastructure/kubernetes/lightweight/kind/portable.sh
+          elif [[ "${{ matrix.suite }}" == stability ]]; then
+            bash infrastructure/kubernetes/lightweight/kind/stability.sh
+          else
+            bash infrastructure/kubernetes/lightweight/kind/verify.sh "${{ matrix.suite }}"
+          fi
       - name: Collect cluster diagnostics
         if: always()
         run: |
@@ -83,3 +155,56 @@ jobs:
           if [[ -x "$(go env GOPATH)/bin/kind" ]]; then
             "$(go env GOPATH)/bin/kind" delete cluster --name lightweight
           fi
+  image-security:
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.images.outputs.artifact }}
+          path: ${{ runner.temp }}/images
+      - name: Scan the two exact tested application images
+        run: |
+          cd "$RUNNER_TEMP/images"
+          sha256sum -c lightweight-images.sha256
+          docker load -i lightweight-images.tar.gz
+          mkdir -p "$RUNNER_TEMP/image-security"
+          cp lightweight-images.{ids,versioned.ids,sha256,commit,oci.json,runtime} "$RUNNER_TEMP/image-security"
+          docker run --rm --entrypoint apk order-service:lightweight info -v > "$RUNNER_TEMP/image-security/order-alpine-packages.txt"
+          docker run --rm --entrypoint python prediction-service:lightweight -c '
+          import importlib.util
+          import sys
+          for module in ("pip", "setuptools", "ensurepip"):
+              assert importlib.util.find_spec(module) is None, module
+          print(sys.version)
+          print("pip, setuptools and ensurepip absent")
+          ' > "$RUNNER_TEMP/image-security/predictor-python-runtime.txt"
+          while read -r tag expected; do
+            test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$expected"
+            docker save -o "$RUNNER_TEMP/images/${tag%:*}.tar" "$tag"
+            docker run --rm \
+              -v "$RUNNER_TEMP/images:/images:ro" \
+              -v "$RUNNER_TEMP/image-security:/reports" \
+              aquasec/trivy@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c \
+              --cache-dir /reports/cache image --scanners vuln \
+              --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+              --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
+              --format json --output "/reports/${tag%:*}.json" --input "/images/${tag%:*}.tar"
+          done < lightweight-images.ids
+      - name: Report vulnerability inventory and evaluate severity policy
+        run: |
+          report="$RUNNER_TEMP/image-security"
+          python3 .github/scripts/summarize-image-security.py "$report" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lightweight-image-security-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/image-security/*.json
+            ${{ runner.temp }}/image-security/*.txt
+            ${{ runner.temp }}/image-security/lightweight-images.*

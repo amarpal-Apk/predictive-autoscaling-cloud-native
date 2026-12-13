@@ -1,6 +1,34 @@
 # Repository analysis and status
 
-Audit baseline is GitHub `main` at `0348ef8724bfa373587424d4bd47470044ea20ef` on 2026-12-11. The existing clean cloud checkout was fast-forwarded from `4935082`. The audit covers the Git history, application and tests, infrastructure, experiment scripts, offline forecasting, and representative stored artifacts. The original audit left source, runtime configuration, and experiment data as committed. The subsequent baseline repair is recorded below.
+Latest audit closure starts from main at `5dc0901`. The Spring Boot Order Service, PostgreSQL full profile, database-free demo, Python prediction and scaling application, HPA, and both dashboards are implemented. The [final audit](FINAL_AUDIT_REPORT.md) and [defect record](DEFECT_RESOLUTION_REPORT.md) track validation and remaining work. The Windows/WSL2 rehearsal remains pending.
+
+## PR #19 release blockers
+
+The [release follow-up](FINAL_AUDIT_REPORT.md#pr-19-follow-up) records the HPA warm-up and dependency-download root causes, the shared-image integration check, and the compatible Maven upgrades. The [dependency triage](DEPENDENCY_ADVISORY_TRIAGE.md) records why both critical Spring Web MVC matches remained open in the Boot 3 build. The patched image has a new identity. Prepare the isolated laptop environment if needed, then qualify that image and rehearse before declaring live readiness. Archived experiments retain their original image identities.
+
+Hosted reactive verification passed on the patched image with a real 1→2→1 HPA transition, zero failed requests or dropped iterations across 18,053 requests, and a successful qualification-receipt handoff to PREDICTIVE and back to FIXED. Local capacity, stability and rehearsal remain unverified. PR #19 remains draft pending release blocker disposition. [Hosted verification](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159)
+
+## Step 24 final handoff
+
+The [borrowed-laptop handoff](FINAL_HANDOFF.md) and [release manifest](RELEASE_MANIFEST.json) identify the exact hardened Step 21 bundle. [Read-only staging](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49107260904) passed. Independent review, durable distribution, title-page confirmation and the borrowed-laptop gates remain pending. PR #19 stays draft. See the [final audit](FINAL_AUDIT_REPORT.md#step-24-repository-audit).
+
+## Step 22 guided presentation
+
+The [guided sequence](15_MINUTE_DEMO.md) passed its [hosted presentation and browser checks](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49100149747) using the exact Step 21 images. Live predictive scale-up and scale-down, interruption recovery to FIXED, and the failure-path checks are recorded. The replacement laptop still needs qualification, stability and a timed walkthrough. The academic package is recorded in [Step 23 documentation quality](academic/DOCUMENTATION_QUALITY.md).
+
+## Step 21 clean-runner validation
+
+The [Step 21 validation](STEP_21_VALIDATION.md) passed all seven hosted CI jobs. Both hardened application images passed the image severity policy with zero scan findings. The same bundle passed clean deployment, regression, both autoscaling policies, dashboards and the continuous 30-minute predictive soak. The replacement laptop still needs independent review, image import, node-specific qualification, stability and rehearsal. PR #19 remains draft.
+
+## Step 20 Spring MVC security update
+
+Both critical Spring Web MVC findings are fixed by version in the Boot **4.0.10** build with Spring MVC **7.0.11**. The prior images remain affected by version. Cloud Java, PostgreSQL and demo smoke checks passed. The [Step 20 hosted workflow](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49080878721) passed all six jobs. The packaged JAR advisory screen had zero matches. The hosted image scan reported six distinct high-severity Order Service Alpine findings. Isolated use and independent review remain required. See the [Step 20 audit](FINAL_AUDIT_REPORT.md#step-20-security-review) and [remediation bundle](CONTAINER_IMAGES.md#step-20-spring-mvc-remediation-bundle).
+
+## Portable deployment
+
+The [portable deployment interface](DEPLOYMENT_GUIDE.md) and [versioned image bundle](CONTAINER_IMAGES.md#durable-distribution-for-portable-deployments) prepare the project for a replacement laptop. The [hosted Kind portable job](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/job/150959381583) verified a clean deployment, repeat start, context and ownership guards, both image identities, and repeat cleanup preserving unrelated resources. Its 60 RPS qualification activated live PREDICTIVE and observed 1→2→1 Ready replicas under 14,149 requests with zero HTTP failures and 17.62 ms P95. It returned to FIXED. Physical laptop setup, qualification and rehearsal remain open. Step 21 superseded the Step 20 application images. Independent review and the laptop gates still apply.
+
+The same [hosted workflow](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174) passed image build, dashboard, reactive and regression. Reactive HPA independently captured 1→2→1 and logged 18,051 requests with zero failures and zero dropped iterations. [Reactive evidence](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/artifacts/16660104403) · [Portable evidence](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/artifacts/16660442915)
 
 ## Demo release integration
 
@@ -37,7 +65,7 @@ Cloud verification passed seven predictor tests and 13 existing training tests. 
 - [Extended enforced-limit run 48761382759](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48761382759). 100 offered RPS passed the 60-second confirmation. The 70 RPS headroom stage also passed for 60 seconds. The safety guardrail stopped escalation before 400 RPS.
 - See the [calibration protocol and measurements](CAPACITY_CALIBRATION.md), [resource settings](RESOURCE_BUDGET.md) and [remote workflow instructions](REMOTE_EXECUTION.md). Historical tests and datasets retain their original resource and workload conditions.
 
-## Current repository audit and revised baseline
+## Historical December 11 repository audit and pre-implementation baseline
 
 This audit used the existing configured repository, `amarpal-Apk/predictive-autoscaling-cloud-native`, for the project also referred to as intelligent-cloud-native-autoscaling. Latest GitHub `main` resolved to `0348ef8`. The inspected checkout was `refactor/final-lightweight-architecture` at `5c623d7`, with local Java and Docker baseline repairs. The revised documentation is stacked on the still-open ML PR at `02de15d` to retain its references while replacing the proposed stateless-only architecture from PR #2. Subsequent milestone branches must start from the latest `main`.
 
@@ -133,7 +161,7 @@ Cloud verification ran all eight Python tests. See the [training and test comman
 | `067f917`, `081c5e4`, `789d393` | Validated ten-minute constant run, exploratory leakage-aware forecast, and Milestone 4 specification. |
 | `4935082`, `0348ef8` | Milestone 5 collectors and evaluation, then original and repeated workload artifacts and a separate Kubernetes testbed. The latest commit adds 82 files. The order service, Compose stack and Prometheus configuration match the previous application validation baseline. |
 
-## Capability inventory
+## Historical capability inventory at the pre-implementation baseline
 
 | State | Capability | Evidence and limitation |
 | --- | --- | --- |

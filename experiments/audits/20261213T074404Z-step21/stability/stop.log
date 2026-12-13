@@ -1,0 +1,13 @@
+Selected context: kind-lightweight
+job.batch "demo-stability" deleted from predictive-autoscaling namespace
+configmap "demo-stability" deleted from predictive-autoscaling namespace
+rolebinding.rbac.authorization.k8s.io "prediction-service-writer" deleted from predictive-autoscaling namespace
+deployment.apps/prediction-service env updated
+Waiting for deployment "prediction-service" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "prediction-service" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "prediction-service" rollout to finish: 0 of 1 updated replicas are available...
+deployment "prediction-service" successfully rolled out
+deployment.apps/order-service scaled
+deployment "order-service" successfully rolled out
+Order Service mode: FIXED
+Demo load stopped. FIXED mode selected. Close dashboard forwards with Ctrl+C.

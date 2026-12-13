@@ -12,10 +12,10 @@ Use a kubectl context for the intended cluster with administrative access to thi
 switch_mode=infrastructure/kubernetes/lightweight/switch-mode.sh
 bash "$switch_mode" FIXED
 bash "$switch_mode" REACTIVE
-bash "$switch_mode" PREDICTIVE <measured-safe-rps> <calibration-run-id>
+bash "$switch_mode" PREDICTIVE "$receipt"
 ```
 
-Replace the predictive placeholders with the safe capacity and evidence ID for the deployed runtime. See [predictive calibration](PREDICTIVE_AUTOSCALING.md).
+Set `receipt` to the passing qualification directory for the deployed runtime. See [predictive calibration](PREDICTIVE_AUTOSCALING.md).
 
 | Mode | Replica control | Predictor |
 | --- | --- | --- |

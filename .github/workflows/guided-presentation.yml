@@ -1,0 +1,74 @@
+name: Guided presentation
+on:
+  pull_request:
+    paths:
+      - scripts/present.sh
+      - .github/scripts/verify-presentation.sh
+      - .github/workflows/guided-presentation.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  kind:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [presentation, dashboard]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: lightweight-images-49083330835-1
+          run-id: 49083330835
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/images
+      - name: Verify and load the immutable Step 21 bundle
+        run: |
+          export KUBECONFIG="$RUNNER_TEMP/lightweight.kubeconfig"
+          echo "KUBECONFIG=$KUBECONFIG" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP/images"
+          printf '%s  %s\n' 3d224f0dca2b57f5b177b1b7c5583d7ff22641ee5fe73bb0d16477395e7cded3 lightweight-images.tar.gz | sha256sum -c
+          test "$(cat lightweight-images.commit)" = c32ff18b0357785e52ff64c9e6d3e94beec22702
+          docker load -i lightweight-images.tar.gz
+          while read -r tag id; do
+            test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$id"
+          done < lightweight-images.ids
+          go install sigs.k8s.io/kind@v0.27.0
+          kind="$(go env GOPATH)/bin/kind"
+          "$kind" version
+          "$kind" create cluster --name lightweight --wait 120s \
+            --image kindest/node:v1.32.2@sha256:f226345927d7e348497136874b6d207e0b32cc52154ad8323129352923a3142f
+          "$kind" load docker-image --name lightweight order-service:lightweight prediction-service:lightweight
+      - name: Verify guided presentation and interruption
+        if: matrix.suite == 'presentation'
+        run: bash .github/scripts/verify-presentation.sh
+      - name: Verify both dashboards in Chromium
+        if: matrix.suite == 'dashboard'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dashboard-browser"
+          "$RUNNER_TEMP/dashboard-browser/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/dashboard-browser/bin/python" -m playwright install --with-deps chromium
+          export DASHBOARD_TEST_PYTHON="$RUNNER_TEMP/dashboard-browser/bin/python"
+          bash infrastructure/kubernetes/lightweight/kind/verify.sh dashboard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guided-${{ matrix.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/presentation-results
+            ${{ runner.temp }}/lightweight-results
+      - name: Delete the disposable cluster
+        if: always()
+        run: |
+          kind="$(go env GOPATH)/bin/kind"
+          if [[ -x "$kind" ]]; then "$kind" delete cluster --name lightweight; fi

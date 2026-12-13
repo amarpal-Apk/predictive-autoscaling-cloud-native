@@ -1,0 +1,36 @@
+Presentation evidence: /home/runner/work/_temp/presentation-results/20261213T110248Z-present-vKefZV
+Selected context: kind-lightweight
+Active context: kind-lightweight | Namespace: predictive-autoscaling
+Selected context: kind-lightweight
+NAME                        STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+lightweight-control-plane   Ready    control-plane   14m   v1.32.2   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-1020-azure   containerd://2.0.2
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/order-service        1/1     1            1           13m
+deployment.apps/prediction-service   1/1     1            1           13m
+deployment.apps/prometheus           1/1     1            1           13m
+
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/order-service-6fc8f74d5d-shj78        1/1     Running   0          13m
+pod/prediction-service-5f7968c9c8-jqt2s   1/1     Running   0          36s
+pod/prometheus-59857d785-cqk4w            1/1     Running   0          19s
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/order-service        ClusterIP   10.96.53.130    <none>        8080/TCP   13m
+service/prediction-service   ClusterIP   10.96.76.176    <none>        8090/TCP   13m
+service/prometheus           ClusterIP   10.96.210.132   <none>        9090/TCP   13m
+WSL memory
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.7Gi       8.5Gi        59Mi       5.8Gi        13Gi
+Swap:          3.0Gi          0B       3.0Gi
+
+Repository and K3s disk
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   65G   81G  45% /
+
+CPU and cgroup filesystem
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V74 80-Core Processor
+cgroup2fs
+node/lightweight-control-plane condition met
+true
+error: timed out waiting for the condition on apiservices/v1beta1.metrics.k8s.io

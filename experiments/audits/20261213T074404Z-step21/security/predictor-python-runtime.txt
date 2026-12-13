@@ -1,0 +1,2 @@
+3.12.16 (main, Dec  8 2026, 01:25:09) [GCC 15.2.0]
+pip, setuptools and ensurepip absent

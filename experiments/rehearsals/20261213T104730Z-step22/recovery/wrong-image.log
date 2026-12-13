@@ -1,0 +1,64 @@
+Presentation evidence: /home/runner/work/_temp/presentation-results/20261213T105117Z-present-jYt3ZP
+Selected context: kind-lightweight
+Active context: kind-lightweight | Namespace: predictive-autoscaling
+Selected context: kind-lightweight
+NAME                        STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+lightweight-control-plane   Ready    control-plane   2m44s   v1.32.2   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-1020-azure   containerd://2.0.2
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/order-service        1/1     1            1           100s
+deployment.apps/prediction-service   1/1     1            1           99s
+deployment.apps/prometheus           1/1     1            1           99s
+
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/order-service-6fc8f74d5d-shj78        1/1     Running   0          100s
+pod/prediction-service-5f7968c9c8-rzgnl   1/1     Running   0          28s
+pod/prometheus-59857d785-2nk9v            1/1     Running   0          99s
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/order-service        ClusterIP   10.96.53.130    <none>        8080/TCP   100s
+service/prediction-service   ClusterIP   10.96.76.176    <none>        8090/TCP   99s
+service/prometheus           ClusterIP   10.96.210.132   <none>        9090/TCP   99s
+WSL memory
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.7Gi       8.5Gi        58Mi       5.7Gi        13Gi
+Swap:          3.0Gi          0B       3.0Gi
+
+Repository and K3s disk
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   64G   81G  45% /
+
+CPU and cgroup filesystem
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V74 80-Core Processor
+cgroup2fs
+node/lightweight-control-plane condition met
+true
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io condition met
+deployment "order-service" successfully rolled out
+deployment "prometheus" successfully rolled out
+deployment "prediction-service" successfully rolled out
+true
+java -Xms32m -Xmx96m -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -jar /app/order-service.jar
+order-service	order-service:lightweight
+prediction-service	prediction-service:lightweight
+prometheus	prom/prometheus:v3.5.0
+true
+POD                                   NAME                 CPU(cores)   MEMORY(bytes)
+order-service-6fc8f74d5d-shj78        order-service        10m          129Mi
+prediction-service-5f7968c9c8-rzgnl   prediction-service   9m           14Mi
+prometheus-59857d785-2nk9v            prometheus           2m           21Mi
+true
+Hello World!
+true
+{
+  "model_version": "20261211T111143Z",
+  "status": "warming_up",
+  "metrics_fresh": true,
+  "prediction_available": false,
+  "capacity_verified": false,
+  "mode": "FIXED"
+}
+Predictive Autoscaling
+
+Initial checks passed. Run warm-up, capacity qualification and the local stability gate before the live session.
+Error: order-service:lightweight has sha256:ac0bc3afef9d7145a513fa424360328c78de4e89f9abf51894ea6bfabe6c5cf7, expected sha256:0000000000000000000000000000000000000000000000000000000000000000. Verify and import the correct bundle.

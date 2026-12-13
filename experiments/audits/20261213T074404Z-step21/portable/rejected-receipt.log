@@ -1,0 +1,4 @@
+Selected context: kind-lightweight
+true
+java -Xms32m -Xmx96m -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -jar /app/order-service.jar
+Calibration receipt does not match the ready image, node, or demo profile

@@ -1,0 +1,9 @@
+flowchart LR
+    T["Independent k6 and Prometheus traces"] --> S["Split complete batches"]
+    S --> A["Fit scaler and linear regression using training only"]
+    S --> B["Score held-out timestamps and baselines"]
+    A --> J["Versioned JSON model"]
+    O["Six consecutive 5-second observations"] --> X["Current rate, lags, mean and trend"]
+    X --> I["Standard-library inference"]
+    J --> I
+    I --> Y["30-second forecast with target timestamp"]

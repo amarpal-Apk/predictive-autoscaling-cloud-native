@@ -1,0 +1,10 @@
+flowchart LR
+    K["k6 HTTP arrivals"] --> S["ClusterIP Service"]
+    S --> A["Ready Order Service pod"]
+    S --> B["Second Ready pod when present"]
+    A --> MA["Actuator counter and histogram"]
+    B --> MB["Actuator counter and histogram"]
+    MA --> P["Prometheus per-pod scrape"]
+    MB --> P
+    P --> R["Route rate and latency aggregation"]
+    R --> F["Prediction and dashboard state"]

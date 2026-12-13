@@ -7,9 +7,10 @@ lock=order-service-mode-transition
 writer=prediction-service-writer
 account="system:serviceaccount:$namespace:prediction-service"
 k() { kubectl -n "$namespace" "$@"; }
+source "$root/capacity-identity.sh"
 
 usage() {
-  echo "Usage: $0 FIXED|REACTIVE|PREDICTIVE [safe-capacity-rps calibration-run-id]" >&2
+  echo "Usage: $0 FIXED|REACTIVE|PREDICTIVE [qualification-directory]" >&2
   exit 2
 }
 
@@ -17,8 +18,23 @@ mode=${1:-}
 case "$mode" in
   FIXED|REACTIVE) [[ $# == 1 ]] || usage ;;
   PREDICTIVE)
-    [[ $# == 3 && -n ${3//[[:space:]]/} ]] || usage
-    jq -en --arg capacity "$2" '$capacity | tonumber | isfinite and . > 0' >/dev/null || usage
+    [[ $# == 2 && -f "$2/capacity.json" ]] || usage
+    receipt="$2/capacity.json"
+    capacity=$(jq -er '.verified_rps | numbers | select(isfinite and . > 0)' "$receipt")
+    evidence=$(basename "$(realpath "$2")")
+    identity=$(capacity_identity)
+    jq -e --argjson identity "$identity" '
+      .profile == "demo" and .node_uid == $identity.node_uid and
+      .order_image_id == $identity.order_image_id' "$receipt" >/dev/null ||
+      { echo "Calibration receipt does not match the ready image, node, or demo profile" >&2; exit 1; }
+    [[ $(k get cm order-service -o jsonpath='{.data.SPRING_PROFILES_ACTIVE}') == demo ]]
+    k get deploy order-service -o json | jq -e '
+      .spec.template.spec.containers[0] |
+      ((.env // []) | all(.[]; .name != "SPRING_PROFILES_ACTIVE" and .name != "DB_HOST" and .name != "DB_PASSWORD")) and
+      (.resources.requests | .cpu == "50m" and .memory == "128Mi" and .["ephemeral-storage"] == "64Mi") and
+      (.resources.limits | .cpu == "200m" and .memory == "256Mi" and .["ephemeral-storage"] == "256Mi")' >/dev/null
+    k exec deploy/order-service -- cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max |
+      awk 'NR==1 {cpu=($1*5==$2)} NR==2 {mem=($1==268435456)} END {exit !(cpu && mem)}'
     ;;
   *) usage ;;
 esac
@@ -62,9 +78,11 @@ case "$mode" in
     k apply -f "$root/optional/hpa.yaml"
     ;;
   PREDICTIVE)
+    k scale deployment/order-service --replicas=1
+    k rollout status deploy/order-service --timeout=180s
     # Activate the new controller before granting write authority. Its startup
     # cooldown and HPA detection remain in force after the rollout.
-    k set env deploy/prediction-service SCALING_MODE=live "SAFE_CAPACITY_RPS=$2" "CAPACITY_EVIDENCE=$3"
+    k set env deploy/prediction-service SCALING_MODE=live "SAFE_CAPACITY_RPS=$capacity" "CAPACITY_EVIDENCE=$evidence"
     k rollout status deploy/prediction-service --timeout=120s
     existing=$(target_hpas)
     [[ -z "$existing" ]]

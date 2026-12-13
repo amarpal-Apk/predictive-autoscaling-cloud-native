@@ -4,9 +4,9 @@ Use GitHub-hosted Ubuntu runners for clean integration tests and controlled expe
 
 ## CI and images
 
-[Remote CI](../.github/workflows/remote-ci.yml) runs on pull requests and relevant pushes to main. It builds with Java 17 and cached Maven dependencies, runs Java and Python tests, builds a Linux amd64 Docker image, validates the existing Kubernetes manifests against a temporary Kind API server, and exercises PostgreSQL-backed REST and Actuator. The cluster is deleted at job end. Download Surefire reports and any port-forward log from the run's **Artifacts** panel.
+Use the active [Lightweight Kubernetes workflow](../.github/workflows/lightweight-kubernetes.yml) to build and test the deployable Linux images. Select **Run workflow** on the intended ref. After the regression job passes, download its `lightweight-images-<run>-<attempt>` artifact and check `lightweight-images.sha256` if present. Use the [K3s import steps](DEMO_GUIDE.md). Record the workflow run and source revision. Keep a local copy if the demo is scheduled past artifact expiry. Run the workflow again on the exact ref when a fresh archive is needed.
 
-To publish, open **Actions → Remote CI → Run workflow**, choose `main` and enable `publish_image`. After verification passes, the publish job pushes `ghcr.io/<owner>/<repo>/order-service:<commit-sha>`. Only that job requests package write access. Private package access, Actions availability, and registry quotas depend on repository settings. The image is for Linux amd64, including an x86-64 WSL2 installation.
+The historical [Remote CI workflow](../.github/workflows/remote-ci.yml) is manually disabled in GitHub. Its GHCR publish job is currently unavailable. The active artifact workflow is the supported distribution path.
 
 ## Workload collection and training
 

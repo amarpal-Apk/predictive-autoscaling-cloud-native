@@ -130,7 +130,7 @@ export function handleSummary(data) {
     env = {"BASE_URL": "http://order-service:8080", "TARGET_PATH": "/api/hello",
            "WORKLOAD_SCENARIO": json.dumps(scenario)}
     container = {"name": "k6", "image": "grafana/k6:0.57.0",
-                 "args": ["run", "--quiet", "--summary-trend-stats=avg,p(95),p(99),max", "/scripts/stability.js"],
+                 "args": ["run", "--quiet", "--summary-trend-stats=avg,p(50),p(95),p(99),max", "/scripts/stability.js"],
                  "env": [{"name": name, "value": value} for name, value in env.items()],
                  "resources": {"requests": {"cpu": "50m", "memory": "32Mi"},
                                "limits": {"cpu": "200m", "memory": "128Mi"}},
@@ -216,7 +216,7 @@ def main():
         calibrate(out, args.capacity)
         if args.qualify_only:
             return
-        mode(args.mode, *([str(args.capacity), out.name] if args.mode == "PREDICTIVE" else []))
+        mode(args.mode, *([str(out)] if args.mode == "PREDICTIVE" else []))
     initial = wait_mode(args.mode)
     if args.mode == "PREDICTIVE" and initial["scaling"]["safe_capacity_rps"] != args.capacity:
         raise RuntimeError("The active policy uses a different capacity from this workload")

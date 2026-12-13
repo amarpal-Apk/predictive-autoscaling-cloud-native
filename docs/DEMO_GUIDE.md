@@ -2,6 +2,8 @@
 
 **Live readiness requires a recorded pass on the actual Windows 11/WSL2/K3s laptop.** Use the rehearsal gate below before scheduling the live session. The current status and hosted results are in the [release validation record](FINAL_INTEGRATION.md).
 
+Use the [portable quick start](QUICK_START.md) on a fresh dedicated environment. It wraps the same qualification and mode controls used by the detailed sequence below.
+
 ## Prepare the laptop before the session
 
 Use the Windows 11 Intel Core i5-8265U laptop with 8 GB RAM and an Ubuntu WSL2 distribution. In PowerShell, substitute the installed distribution name shown by `wsl -l -v` if needed.
@@ -20,7 +22,7 @@ Keep the checkout and image archive on the WSL filesystem. Shut down the project
 For a fresh WSL checkout before the pull request is merged:
 
 ```bash
-git clone --branch release/demo-ready https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native.git
+git clone --branch fix/final-audit-closure https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native.git
 cd predictive-autoscaling-cloud-native
 ```
 
@@ -54,31 +56,17 @@ kubectl -n kube-system set resources deploy/metrics-server -c metrics-server \
 kubectl -n kube-system rollout status deploy/metrics-server --timeout=120s
 ```
 
-Download and unzip the [commit-tagged, checksum-verified research images](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48958992647/artifacts/16610645567) into `$HOME/demo-images` on WSL while the artifact is available. The release keeps the application build inputs unchanged. The images include the tags expected by the manifests. If the download expired, use the newest successful Lightweight Kubernetes image artifact as documented in the [deployment guide](../infrastructure/kubernetes/lightweight/README.md#deploy-prebuilt-images). Record the source run and image IDs at rehearsal. Perform image builds and ML training remotely.
+Follow the [prebuilt container handoff](CONTAINER_IMAGES.md) to download, verify and import the patched application images, deploy them, and check the running pod identities. The archived research images are evidence for their original experiments. Use the patched bundle for this rehearsal.
 
-```bash
-(cd "$HOME/demo-images" && sha256sum -c images.sha256)
-gzip -dc "$HOME/demo-images/images.tar.gz" | sudo k3s ctr images import -
-sudo k3s ctr images list | grep -E 'order-service:lightweight|prediction-service:lightweight'
-sudo k3s ctr images pull docker.io/prom/prometheus:v3.5.0
-sudo k3s ctr images pull docker.io/grafana/k6:0.57.0
-# Optional technical dashboard image
-sudo k3s ctr images pull docker.io/grafana/grafana:12.1.1
-```
-
-From the repository root in WSL:
+From the repository root in WSL, with the kubeconfig exported above:
 
 ```bash
 demo=infrastructure/kubernetes/lightweight/demo
 bash "$demo/demo.sh" resources
-bash "$demo/demo.sh" deploy
-bash "$demo/demo.sh" preflight
-# If reusing an existing dedicated demo stack after importing newer aliases:
-kubectl -n predictive-autoscaling rollout restart deploy/order-service deploy/prediction-service
 bash "$demo/demo.sh" preflight
 ```
 
-Use `rollout restart` only after an image update. The preflight checks the single node, Metrics API, image IDs, health probes, exact Hello World body, Prometheus pod targets, predictor model and dashboard route. Before the session, additionally confirm fresh forecasts under load and pass the local capacity and stability checks.
+Preflight checks node and Metrics API readiness, the demo profile, frozen limits, pod readiness, Hello World, Prometheus targets, the model and the dashboard route. The separate identity check in the handoff verifies the exact release digests. Continue with local capacity qualification and the stability checks below.
 
 ## Laptop qualification and 30-minute stability rehearsal
 
@@ -123,69 +111,7 @@ bash "$demo/demo.sh" fixed
 
 ## Run the 15-minute demonstration
 
-Keep the host deployment, health checks and local qualification outside the timed session. In two WSL tabs, start the singleton dashboard forwards:
-
-```bash
-export KUBECONFIG="$HOME/.kube/k3s-demo.yaml"
-bash infrastructure/kubernetes/lightweight/demo/demo.sh html
-# Separate tab, optional
-bash infrastructure/kubernetes/lightweight/demo/demo.sh grafana
-```
-
-From Windows PowerShell:
-
-```powershell
-Start-Process 'http://127.0.0.1:8090/dashboard'
-# Optional
-Start-Process 'http://127.0.0.1:3000/d/predictive-autoscaling'
-```
-
-Use another WSL tab for `bash "$demo/demo.sh" watch`. The load always enters via the Kubernetes Service, which can distribute across ready pods.
-
-| Time | Demonstrate |
-| --- | --- |
-| 0:00–2:00 | Explain the problem and the 1–2 replica resource budget. Show FIXED with one ready pod, the Hello World route and Prometheus targets. |
-| 2:00–4:00 | Start a 45-second FIXED smoke load. Show observed and forecast rates and explain the 30-second target. Compare the HPA and predictive inputs. |
-| 4:00–4:45 | Select REACTIVE and show its Metrics Server CPU target. Exercise reactive scaling here only if its short sequence passed locally. Otherwise show the recorded reactive sequence and identify it as recorded. |
-| 4:45–11:15 | Select PREDICTIVE using the local receipt. Start the five-minute controlled load. Show the applied reason, starting pod, two ready pods and separate Prometheus targets, then return to one after the low phase. |
-| 11:15–13:45 | Present the matched study. Explain why the predictor did not anticipate the first crossings, the SLA and replica-second trade-off, and the WSL2 versus Kind distinction. |
-| 13:45–15:00 | Return to FIXED, stop the temporary load and close Grafana if used. Summarize limitations and take questions. |
-
-Commands for the phases, run from the repository root:
-
-```bash
-demo=infrastructure/kubernetes/lightweight/demo
-dir=infrastructure/kubernetes/lightweight
-ns=predictive-autoscaling
-bash "$demo/demo.sh" fixed
-sed 's/value: "90s"/value: "45s"/' "$dir/load.yaml" | kubectl apply -f -
-kubectl -n "$ns" wait --for=condition=complete job/hello-smoke --timeout=95s
-kubectl -n "$ns" logs job/hello-smoke
-proxy="/api/v1/namespaces/$ns/services"
-kubectl get --raw "$proxy/prediction-service:8090/proxy/health" | jq -e .healthy
-kubectl get --raw "$proxy/prediction-service:8090/proxy/predict" |
-  jq -e 'select(.metrics_fresh and .prediction_available) |
-    {current_request_rate_rps, predicted_request_rate_rps, target_forecast_timestamp}'
-kubectl get --raw "$proxy/prometheus:9090/proxy/api/v1/query?query=up%7Bjob%3D%22order-service%22%7D" |
-  jq '.data.result[] | {pod: .metric.pod, up: .value[1]}'
-kubectl -n "$ns" delete job,configmap hello-smoke
-
-bash "$demo/demo.sh" reactive
-kubectl -n "$ns" get hpa order-service
-kubectl -n "$ns" get --raw /api/v1/namespaces/"$ns"/services/prediction-service:8090/proxy/status |
-  jq '.scaling | {operating_mode, mode, ready_replicas}'
-
-# receipt is a real local run directory from qualification or the stability rehearsal
-safe=$(jq -er .verified_rps "$receipt/capacity.json")
-bash "$demo/demo.sh" predictive "$receipt"
-python3 "$demo/soak.py" "rehearsal/$(date -u +%Y%m%dT%H%M%SZ)-live" \
-  --capacity "$safe" --minutes 5 --mode PREDICTIVE --load-only
-bash "$demo/demo.sh" clean-load
-bash "$demo/demo.sh" fixed
-bash "$demo/demo.sh" grafana-off
-```
-
-Allow the warm-up and readiness time measured during rehearsal. If scaling misses the 11:15 transition to the results segment, use the recorded fallback. If a mode transition fails, stop the active Job with `bash "$demo/demo.sh" stop-load`, inspect the [troubleshooting guide](TROUBLESHOOTING.md), and select FIXED if possible. Leave K3s running if it serves other work. On the dedicated demo context only, `bash "$demo/demo.sh" cleanup` removes the demo Deployments, Services and ConfigMaps by name. The namespace, PostgreSQL resources, secrets and persistent volumes are retained. Stop port-forwards with Ctrl+C.
+Use the [guided 15-minute sequence](15_MINUTE_DEMO.md) and [pre-demo checklist](DEMO_CHECKLIST.md). They cover prequalification, dashboard forwarding, receipt-gated load, successful and interrupted cleanup, and the recorded fallback.
 
 ## Recorded-results fallback
 

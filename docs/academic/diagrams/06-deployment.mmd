@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph Node["Single Kubernetes node: hosted Kind or demo K3s"]
+      subgraph Namespace["predictive-autoscaling namespace"]
+        K["In-cluster k6 Job"] --> S["Order Service ClusterIP"]
+        S --> O["Order Service Deployment: one or two replicas"]
+        O --> P["Prometheus"]
+        P --> F["Prediction Service Deployment and dashboard"]
+        P --> G["Optional Grafana"]
+        O --> D[("Optional PostgreSQL in full profile")]
+      end
+      M["Metrics Server"] --> H["Order Service HPA in REACTIVE"]
+      H --> O
+    end
+    L["Operator on loopback"] -->|"Port forward"| F

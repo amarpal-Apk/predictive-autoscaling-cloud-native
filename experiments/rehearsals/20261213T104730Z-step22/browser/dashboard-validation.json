@@ -1,0 +1,13 @@
+{
+  "latest_forecast_target_offset_seconds": 30,
+  "starting_and_running_pods_seen": true,
+  "ready_replica_sequence": [
+    1,
+    2,
+    1
+  ],
+  "desktop_and_390px_mobile": true,
+  "disconnect_and_recovery": true,
+  "browser_errors": [],
+  "chromium_version": "141.0.7390.37"
+}

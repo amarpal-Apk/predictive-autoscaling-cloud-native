@@ -1,0 +1,44 @@
+Presentation evidence: /home/runner/work/_temp/presentation-results/20261213T110228Z-present-Tm9gYD
+Selected context: kind-lightweight
+Active context: kind-lightweight | Namespace: predictive-autoscaling
+Selected context: kind-lightweight
+NAME                        STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+lightweight-control-plane   Ready    control-plane   13m   v1.32.2   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-1020-azure   containerd://2.0.2
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/order-service        1/1     1            1           12m
+deployment.apps/prediction-service   1/1     1            1           12m
+deployment.apps/prometheus           0/0     0            0           12m
+
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/order-service-6fc8f74d5d-shj78        1/1     Running   0          12m
+pod/prediction-service-5f7968c9c8-jqt2s   1/1     Running   0          16s
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/order-service        ClusterIP   10.96.53.130    <none>        8080/TCP   12m
+service/prediction-service   ClusterIP   10.96.76.176    <none>        8090/TCP   12m
+service/prometheus           ClusterIP   10.96.210.132   <none>        9090/TCP   12m
+WSL memory
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.7Gi       8.5Gi        59Mi       5.8Gi        13Gi
+Swap:          3.0Gi          0B       3.0Gi
+
+Repository and K3s disk
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   65G   81G  45% /
+
+CPU and cgroup filesystem
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V74 80-Core Processor
+cgroup2fs
+node/lightweight-control-plane condition met
+true
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io condition met
+deployment "order-service" successfully rolled out
+deployment "prometheus" successfully rolled out
+deployment "prediction-service" successfully rolled out
+true
+java -Xms32m -Xmx96m -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -jar /app/order-service.jar
+order-service	order-service:lightweight
+prediction-service	prediction-service:lightweight
+prometheus	prom/prometheus:v3.5.0
+false

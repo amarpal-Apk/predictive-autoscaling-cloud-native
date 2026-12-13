@@ -1,0 +1,2 @@
+deployment.apps/order-service scaled
+deployment.apps/order-service scaled
