@@ -42,11 +42,14 @@ check_no_predictive_writes() {
 
 start_load() {
   local rate=$1 seconds=$2 p95=${3:-250} reuse=${4:-false} minimum=$(( $1 * $2 * 99 / 100 ))
-  k apply -f <(sed -e "s/value: \"20\"/value: \"$rate\"/" \
-    -e "s/value: \"90s\"/value: \"${seconds}s\"/" \
-    -e "s/value: \"1\"/value: \"$minimum\"/" \
-    -e "s/value: \"250\"/value: \"$p95\"/" \
-    -e "s/value: \"false\"/value: \"$reuse\"/" \
+  # Target each variable by name. A global value replacement can turn a
+  # 1 RPS recovery rate into MIN_REQUESTS after substituting OFFERED_RPS.
+  k apply -f <(sed \
+    -e "/name: OFFERED_RPS/{n;s/value: .*/value: \"$rate\"/;}" \
+    -e "/name: DURATION/{n;s/value: .*/value: \"${seconds}s\"/;}" \
+    -e "/name: MIN_REQUESTS/{n;s/value: .*/value: \"$minimum\"/;}" \
+    -e "/name: P95_MS/{n;s/value: .*/value: \"$p95\"/;}" \
+    -e "/name: CONNECTION_REUSE/{n;s/value: .*/value: \"$reuse\"/;}" \
     -e 's/preAllocatedVUs: rate > 20 ? 8 : 4/preAllocatedVUs: rate > 20 ? 20 : 4/' \
     -e 's/maxVUs: rate > 20 ? 16 : 8/maxVUs: rate > 20 ? 50 : 8/' "$root/load.yaml")
 }
