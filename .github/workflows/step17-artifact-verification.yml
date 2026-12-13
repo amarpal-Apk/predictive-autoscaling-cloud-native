@@ -1,0 +1,84 @@
+name: Step 17 release artifact verification
+on:
+  pull_request:
+    paths:
+      - .github/workflows/step17-artifact-verification.yml
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9837912e3e098943edd6b6014f6b25bcec8c70eb
+          persist-credentials: false
+      - name: Download the original ZIP and verify both checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          work="$RUNNER_TEMP/step17"
+          mkdir -p "$work"
+          cd "$work"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16655962407/zip" > bundle.zip
+          echo '805d0d586f409eb9fb1dc215522b9558221db4d23188d07efb258992b6f1865e  bundle.zip' | sha256sum -c
+          unzip -q bundle.zip
+          sha256sum -c lightweight-images.sha256
+          cat lightweight-images.sha256 lightweight-images.ids
+          gzip -dc lightweight-images.tar.gz > images.tar
+      - name: Inspect image configs, packaged binaries, and trained model
+        run: |
+          python3 - "$RUNNER_TEMP/step17" <<'PY'
+          import hashlib, io, json, sys, tarfile, zipfile
+          from pathlib import Path
+          work = Path(sys.argv[1])
+          receipts = dict(line.split() for line in (work / 'lightweight-images.ids').read_text().splitlines())
+          model = Path('experiments/results/hello-linear-20261211T111143Z/model.json').read_bytes()
+          with tarfile.open(work / 'images.tar') as archive:
+              entries = json.load(archive.extractfile('manifest.json'))
+              assert {tag for entry in entries for tag in entry['RepoTags']} == set(receipts)
+              assert set(receipts) == {'order-service:lightweight', 'prediction-service:lightweight'}
+              for entry in entries:
+                  tag, = entry['RepoTags']
+                  config = archive.extractfile(entry['Config']).read()
+                  image_id = 'sha256:' + hashlib.sha256(config).hexdigest()
+                  assert image_id == receipts[tag]
+                  image = json.loads(config)
+                  assert (image['os'], image['architecture']) == ('linux', 'amd64')
+                  print(tag, image_id, 'linux/amd64')
+                  filename = 'app/order-service.jar' if tag.startswith('order-service:') else 'app/model.json'
+                  for layer_name in reversed(entry['Layers']):
+                      with tarfile.open(fileobj=archive.extractfile(layer_name), mode='r:*') as layer:
+                          paths = {m.name.removeprefix('./'): m for m in layer}
+                          if filename in paths:
+                              contents = layer.extractfile(paths[filename]).read()
+                              break
+                  else:
+                      raise AssertionError(filename)
+                  if filename.endswith('.jar'):
+                      with zipfile.ZipFile(io.BytesIO(contents)) as jar:
+                          names = set(jar.namelist())
+                          for name in ['spring-boot-3.5.16', 'spring-webmvc-6.2.19', 'jackson-core-2.21.7',
+                                       'jackson-databind-2.21.7', 'postgresql-42.7.12', 'tomcat-embed-core-10.1.59']:
+                              assert 'BOOT-INF/lib/' + name + '.jar' in names, name
+                              print(name)
+                          assert 'BOOT-INF/lib/spring-boot-3.5.0.jar' not in names
+                  else:
+                      assert contents == model
+                      print(filename, hashlib.sha256(contents).hexdigest())
+          PY
+      - name: Import into containerd and verify tag-to-config identities
+        run: |
+          sudo systemctl start containerd
+          work="$RUNNER_TEMP/step17"
+          sudo ctr -n k8s.io images import "$work/images.tar"
+          sudo ctr -n k8s.io images ls
+          while read -r tag expected; do
+            local_ref="docker.io/library/$tag"
+            target=$(sudo ctr -n k8s.io images ls | awk -v ref="$local_ref" '$1 == ref { print $3 }')
+            actual=$(sudo ctr -n k8s.io content get "$target" | jq -er '.config.digest')
+            test "$actual" = "$expected"
+            printf '%s manifest %s config %s\n' "$local_ref" "$target" "$actual"
+          done < "$work/lightweight-images.ids"
