@@ -2,6 +2,12 @@
 
 Latest audit closure starts from main at `5dc0901`. The Spring Boot Order Service, PostgreSQL full profile, database-free demo, Python prediction and scaling application, HPA, and both dashboards are implemented. The [final audit](FINAL_AUDIT_REPORT.md) and [defect record](DEFECT_RESOLUTION_REPORT.md) track validation and remaining work. The Windows/WSL2 rehearsal remains pending.
 
+## PR #19 release blockers
+
+The [release follow-up](FINAL_AUDIT_REPORT.md#pr-19-follow-up) records the HPA warm-up and dependency-download root causes, the shared-image integration check, and the compatible Maven upgrades. The [dependency triage](DEPENDENCY_ADVISORY_TRIAGE.md) documents why both critical Spring Web MVC matches remain open. The patched image has a new identity. Prepare the isolated laptop environment if needed, then qualify that image and rehearse before declaring live readiness. Archived experiments retain their original image identities.
+
+Hosted reactive verification passed on the patched image with a real 1→2→1 HPA transition, zero failed requests or dropped iterations across 18,053 requests, and a successful qualification-receipt handoff to PREDICTIVE and back to FIXED. Local capacity, stability and rehearsal remain unverified. PR #19 remains draft pending release blocker disposition. [Hosted verification](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159)
+
 ## Demo release integration
 
 See the [release validation record](FINAL_INTEGRATION.md) for preservation checks, hosted integration and stability measurements, and the remaining local laptop gate. The [demo guide](DEMO_GUIDE.md) has the exact WSL2/K3s rehearsal and fallback commands.

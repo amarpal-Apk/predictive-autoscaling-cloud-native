@@ -10,8 +10,10 @@
 | Documented GHCR distribution was disabled | **RESOLVED** for the demo distribution workflow | Run the active Kubernetes workflow on the intended source ref and download its checksummed archive. A durable GHCR endpoint is unavailable, and GitHub Actions artifact expiry still applies. |
 | Live early scaling and positive performance benefit | **ACCEPTED RESEARCH** | The live increases used the current-rate guard. Fixture replay verified forecast-origin actuation. The 53–62 s startup exceeds the 30 s model horizon in the hosted soak. The 23% replica-second reduction against HPA is a measured aggregate rather than a general efficiency claim. |
 | Demo Grafana access and Kind Metrics Server TLS exceptions | **RESOLVED** as an audit documentation gap | Documented the demo-only exposure and trust boundary. Production authentication, secrets and network controls remain deployment requirements. |
+| Reactive warm-up and recovery test sequencing | **RESOLVED** | Hosted Kind captured HPA events for 1→2→1 and zero failed HTTP requests or k6 drops across all 18,053 requests. The node- and image-bound 70 RPS qualification receipt enabled live PREDICTIVE and safe return to FIXED. [Reactive evidence](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159/artifacts/16657360116) |
+| Repeated independent builds and Maven Central HTTP 429 | **RESOLVED** for the CI design | Build once with the GHA BuildKit cache and share the checksum- and image-ID-verified bundle. The corrected hosted run reused the tested image. Maven Central can still throttle a cold cache. [Image build](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159/job/150930391074) |
 
 ## Open verification and security work
 
 - Target laptop qualification, 30-minute stability and 15-minute live rehearsal have no recorded result.
-- Maven version matches include critical/high advisories. Remediation and reachability verification remain open. The scan excludes OS and supporting-image packages. See the [security review](FINAL_AUDIT_REPORT.md#security-review).
+- The patched Maven application JAR no longer matched the 20 baseline high advisories. The two critical Spring Web MVC advisories remain open. See the [dependency triage](DEPENDENCY_ADVISORY_TRIAGE.md) for reachability, fixes and scan limits.
