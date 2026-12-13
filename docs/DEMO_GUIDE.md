@@ -20,7 +20,7 @@ Keep the checkout and image archive on the WSL filesystem. Shut down the project
 For a fresh WSL checkout before the pull request is merged:
 
 ```bash
-git clone --branch release/demo-ready https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native.git
+git clone --branch fix/final-audit-closure https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native.git
 cd predictive-autoscaling-cloud-native
 ```
 
