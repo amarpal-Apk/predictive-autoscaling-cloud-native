@@ -175,7 +175,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/image-security"
           cp lightweight-images.{ids,versioned.ids,sha256,commit,oci.json,runtime} "$RUNNER_TEMP/image-security"
           docker run --rm --entrypoint apk order-service:lightweight info -v > "$RUNNER_TEMP/image-security/order-alpine-packages.txt"
-          docker run --rm --entrypoint python prediction-service:lightweight -m pip --version > "$RUNNER_TEMP/image-security/predictor-pip-version.txt"
+          docker run --rm --entrypoint python prediction-service:lightweight -c '
+          import importlib.util
+          import sys
+          for module in ("pip", "setuptools", "ensurepip"):
+              assert importlib.util.find_spec(module) is None, module
+          print(sys.version)
+          print("pip, setuptools and ensurepip absent")
+          ' > "$RUNNER_TEMP/image-security/predictor-python-runtime.txt"
           while read -r tag expected; do
             test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$expected"
             docker save -o "$RUNNER_TEMP/images/${tag%:*}.tar" "$tag"
