@@ -108,3 +108,18 @@ The [full Step 20 workflow](https://github.com/amarpal-Apk/predictive-autoscalin
 ## Step 21 container hardening
 
 See the [Step 21 evidence and disposition](STEP_21_VALIDATION.md) for the rebuilt images, Alpine and pip changes, scan completion and severity policy results, and fresh-runner validation. The Step 20 findings above describe their original image identities.
+
+## Step 24 repository audit
+
+**PARTIAL PASS.** The repository has a verified hosted demonstration package and a reproducible handoff. The [gate checklist](FINAL_HANDOFF.md#8-gate-checklist) records independent review, long-term storage, institutional confirmation and the physical laptop work as pending. The final documentation commit does not represent a new application runtime test.
+
+| Area | Result and evidence |
+| --- | --- |
+| Preservation | **PASS.** The service, model, manifests, resource limits and historic dataset and result directories match the Step 21 tested runtime source. The archive contains the original trained model SHA256 `247374aa495074d4753907a533650f6fc9b0b47852be03c533ae0da4dccbed15`. |
+| Source and local checks | **PASS.** Codex Cloud ran 11 Java, 23 predictor/controller and 13 training tests. Bash syntax and portable guard checks passed. Parsed 26 lightweight manifest objects and checked frozen resources, 1–2 scaling, internal Services and the named scale writer. |
+| Reused runtime checks | **PASS.** [Step 21](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49083330835) covered the build and scan, clean Kind, PostgreSQL and demo APIs, telemetry, dashboard/Grafana, HPA and a 30-minute predictive soak. [Step 22](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49100149747) covered the guided script, receipt rejection, live scaling, interruption recovery, browser checks and scoped cleanup with those exact images. A duplicate soak and rebuild were unnecessary for the handoff-only changes. |
+| New staging checks | **PASS.** [Step 24 read-only CI](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49107260904) reloaded the original artifact, verified archive SHA256, image config and manifest identities, linux/amd64, the embedded model and the existing scan receipt. The stage job did not rescan the image or run Kubernetes. |
+| Security assessment | **PASS within scope.** The archived Step 21 scan reported zero findings in the two application images and passed the no-critical-or-high policy. Supporting images and future advisories remain outside the result. No formal risk acceptance. |
+| Academic package | **PASS for repository completeness.** Recomputed matched study and forecast claims. Verified the 24-section report, 14-slide timed presentation, 40 viva answers and seven diagrams. Reopened the committed 12-page PDF and 14-slide PPTX including notes. No report content or binary changed in Step 24. |
+| Documentation fixes | **RESOLVED.** Project status previously left Step 23 pending and described the superseded Step 20 image findings as current. Status now points to the completed academic package and authoritative Step 21 bundle. The handoff gives one exact checkout and archive path. No runtime defect justified rebuilding. |
+| Durable distribution | **PENDING.** [Temporary staged bundle](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49107260904/artifacts/16673292732) expires on 2027-01-12. Reviewed the CLI draft and target flags without creating a release or tag. Verified retrieval from a durable store requires explicit owner action. |

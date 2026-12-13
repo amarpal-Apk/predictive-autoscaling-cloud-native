@@ -8,9 +8,13 @@ The [release follow-up](FINAL_AUDIT_REPORT.md#pr-19-follow-up) records the HPA w
 
 Hosted reactive verification passed on the patched image with a real 1→2→1 HPA transition, zero failed requests or dropped iterations across 18,053 requests, and a successful qualification-receipt handoff to PREDICTIVE and back to FIXED. Local capacity, stability and rehearsal remain unverified. PR #19 remains draft pending release blocker disposition. [Hosted verification](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159)
 
+## Step 24 final handoff
+
+The [borrowed-laptop handoff](FINAL_HANDOFF.md) and [release manifest](RELEASE_MANIFEST.json) identify the exact hardened Step 21 bundle. [Read-only staging](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49107260904) passed. Independent review, durable distribution, title-page confirmation and the borrowed-laptop gates remain pending. PR #19 stays draft. See the [final audit](FINAL_AUDIT_REPORT.md#step-24-repository-audit).
+
 ## Step 22 guided presentation
 
-The [guided sequence](15_MINUTE_DEMO.md) passed its [hosted presentation and browser checks](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49100149747) using the exact Step 21 images. Live predictive scale-up and scale-down, interruption recovery to FIXED, and the failure-path checks are recorded. The replacement laptop still needs qualification, stability and a timed walkthrough. Step 23 awaits review.
+The [guided sequence](15_MINUTE_DEMO.md) passed its [hosted presentation and browser checks](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49100149747) using the exact Step 21 images. Live predictive scale-up and scale-down, interruption recovery to FIXED, and the failure-path checks are recorded. The replacement laptop still needs qualification, stability and a timed walkthrough. The academic package is recorded in [Step 23 documentation quality](academic/DOCUMENTATION_QUALITY.md).
 
 ## Step 21 clean-runner validation
 
@@ -22,7 +26,7 @@ Both critical Spring Web MVC findings are fixed by version in the Boot **4.0.10*
 
 ## Portable deployment
 
-The [portable deployment interface](DEPLOYMENT_GUIDE.md) and [versioned image bundle](CONTAINER_IMAGES.md#durable-distribution-for-portable-deployments) prepare the project for a replacement laptop. The [hosted Kind portable job](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/job/150959381583) verified a clean deployment, repeat start, context and ownership guards, both image identities, and repeat cleanup preserving unrelated resources. Its 60 RPS qualification activated live PREDICTIVE and observed 1→2→1 Ready replicas under 14,149 requests with zero HTTP failures and 17.62 ms P95. It returned to FIXED. Physical laptop setup, qualification and rehearsal remain open. The Step 20 scan findings and independent review still gate release.
+The [portable deployment interface](DEPLOYMENT_GUIDE.md) and [versioned image bundle](CONTAINER_IMAGES.md#durable-distribution-for-portable-deployments) prepare the project for a replacement laptop. The [hosted Kind portable job](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/job/150959381583) verified a clean deployment, repeat start, context and ownership guards, both image identities, and repeat cleanup preserving unrelated resources. Its 60 RPS qualification activated live PREDICTIVE and observed 1→2→1 Ready replicas under 14,149 requests with zero HTTP failures and 17.62 ms P95. It returned to FIXED. Physical laptop setup, qualification and rehearsal remain open. Step 21 superseded the Step 20 application images. Independent review and the laptop gates still apply.
 
 The same [hosted workflow](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174) passed image build, dashboard, reactive and regression. Reactive HPA independently captured 1→2→1 and logged 18,051 requests with zero failures and zero dropped iterations. [Reactive evidence](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/artifacts/16660104403) · [Portable evidence](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/artifacts/16660442915)
 

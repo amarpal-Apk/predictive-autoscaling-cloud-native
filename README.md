@@ -4,6 +4,7 @@ This project studies predictive autoscaling for a Java 17/Spring Boot Order Serv
 
 ## Demo and research
 
+- [Final borrowed-laptop handoff](docs/FINAL_HANDOFF.md) and [release manifest](docs/RELEASE_MANIFEST.json)
 - [M.Tech report](docs/academic/FINAL_PROJECT_REPORT.md), [faculty presentation](docs/academic/PRESENTATION_OUTLINE.md), and [viva preparation](docs/academic/VIVA_QUESTIONS.md)
 - [Guided 15-minute demonstration](docs/15_MINUTE_DEMO.md) and [operator checklist](docs/DEMO_CHECKLIST.md)
 - [Step 21 clean-runner validation and container hardening](docs/STEP_21_VALIDATION.md)
