@@ -15,7 +15,10 @@ if [[ ${1:-} == --grafana ]]; then demo grafana-on; fi
 verify_images running
 # Metrics Server and Prometheus may need a few scrapes on first deployment.
 for attempt in {1..8}; do
-  if demo preflight; then exit 0; fi
+  if demo preflight && prediction_ready; then
+    printf 'Predictor health and fresh Prometheus metrics verified.\n'
+    exit 0
+  fi
   printf 'Waiting for initial metrics (attempt %s of 8).\n' "$attempt"
   sleep 5
 done

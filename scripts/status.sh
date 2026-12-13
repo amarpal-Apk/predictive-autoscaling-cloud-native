@@ -6,4 +6,5 @@ require_owner
 kubectl get nodes -o wide
 k get deployments,pods,services,hpa,jobs
 demo preflight
+prediction_ready || die 'Predictor health requires fresh Prometheus metrics. Check the next scrape and retry.'
 verify_images running

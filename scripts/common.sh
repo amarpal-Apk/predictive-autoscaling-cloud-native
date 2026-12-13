@@ -79,6 +79,11 @@ metrics_ready() {
     die 'Metrics API unavailable. Check packaged K3s Metrics Server or the repository Kind overlay.'
 }
 
+prediction_ready() {
+  k get --raw "/api/v1/namespaces/$ns/services/prediction-service:8090/proxy/health" |
+    jq -e '.healthy and .metrics_fresh' >/dev/null
+}
+
 verify_images() {
   local phase=$1 receipt=${DEMO_IMAGE_RECEIPT:-} tag deployment expected actual ref node items
   [[ -f $receipt ]] || die 'Set DEMO_IMAGE_RECEIPT to the verified lightweight-images.ids file.'
