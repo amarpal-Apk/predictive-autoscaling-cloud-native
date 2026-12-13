@@ -37,6 +37,12 @@ kubectl get --raw "$proxy/grafana:3000/proxy/api/health" | jq -e '.database == "
 scripts/demo.sh reactive
 kubectl -n "$ns" get hpa order-service
 scripts/stop.sh
+mkdir "$out/wrong-node"
+jq -n '{verified_rps:60,profile:"demo",node_uid:"different-node",order_image_id:"different-image"}' \
+  > "$out/wrong-node/capacity.json"
+if scripts/demo.sh predictive "$out/wrong-node" > "$out/rejected-receipt.log" 2>&1; then exit 1; fi
+grep -F 'Calibration receipt does not match' "$out/rejected-receipt.log"
+scripts/stop.sh
 scripts/demo.sh run "$out/predictive" 60
 jq -e '.profile == "demo" and .verified_rps == 60 and
   (.node_uid | length > 0) and (.order_image_id | length > 0)' "$out/predictive/capacity.json"
