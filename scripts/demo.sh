@@ -17,7 +17,7 @@ case "$1" in
     [[ -d $(dirname "$output") ]] || die 'Create the evidence directory parent first.'
     candidate=${3:-70}
     [[ $candidate == 60 || $candidate == 70 ]] || die 'Capacity candidate must be 60 or 70 RPS.'
-    [[ -z $(k get job demo-stability --ignore-not-found -o name) ]] ||
+    [[ -z $(k get job,configmap demo-stability --ignore-not-found -o name) ]] ||
       die 'A previous demo Job exists. Preserve its evidence and use scripts/stop.sh first.'
     if [[ $1 == qualify ]]; then
       soak "$output" --capacity "$candidate" --qualify-only
@@ -29,7 +29,7 @@ case "$1" in
         if [[ -d $output ]]; then
           k get events --sort-by=.lastTimestamp >"$output/events.txt" || status=1
         fi
-        demo stop-load || status=1
+        demo clean-load || status=1
         demo fixed || status=1
         rm -f "$KUBECONFIG_TEMP"
         exit "$status"

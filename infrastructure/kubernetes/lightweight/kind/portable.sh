@@ -36,6 +36,12 @@ kubectl get --raw "$proxy/grafana:3000/proxy/api/health" | jq -e '.database == "
 scripts/demo.sh reactive
 kubectl -n "$ns" get hpa order-service
 scripts/stop.sh
+scripts/demo.sh run "$out/predictive" 60
+jq -e '.profile == "demo" and .verified_rps == 60 and
+  (.node_uid | length > 0) and (.order_image_id | length > 0)' "$out/predictive/capacity.json"
+jq -se 'map(.ready) | index(2) as $up |
+  .[0] == 1 and $up != null and (.[$up+1:] | index(1) != null)' "$out/predictive/samples.jsonl"
+kubectl -n "$ns" get deploy/order-service -o json | jq -e '.spec.replicas == 1'
 scripts/cleanup.sh "$DEMO_CONTEXT:$ns"
 scripts/cleanup.sh "$DEMO_CONTEXT:$ns"
 kubectl -n "$ns" get secret/portable-sentinel configmap/portable-sentinel

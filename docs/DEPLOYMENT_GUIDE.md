@@ -26,7 +26,7 @@ Follow the [quick start](QUICK_START.md). The namespace is claimed only when fre
 | `scripts/demo.sh qualify DIR [60\|70]` | Qualify a candidate on this node and Order Service image. Choose a new directory under an existing parent. |
 | `scripts/demo.sh run DIR [60\|70]` | Qualify, run the existing five-minute predictive workload, save evidence and return to FIXED. |
 | `scripts/demo.sh html\|grafana\|grafana-on\|watch` | Serve local forwards, enable Grafana or observe replica changes. |
-| `scripts/stop.sh` | Delete the named demo load Job and select FIXED. |
+| `scripts/stop.sh` | Remove the named demo load Job and its script ConfigMap, then select FIXED. |
 | `scripts/cleanup.sh "$DEMO_CONTEXT:predictive-autoscaling"` | Confirm removal of named demo resources. Retains namespace, PostgreSQL, Secrets and persistent data. |
 
 For existing hosted Kind tests, set `DEMO_RUNTIME=kind`, load the verified bundle into the Kind node, and use the repository's [test-only Metrics Server overlay](../infrastructure/kubernetes/lightweight/kind/metrics-server.yaml). The portable suite runs on temporary GitHub-hosted Kind; these checks are separate from target laptop qualification. The [demo guide](DEMO_GUIDE.md) details real replica observation and fallback options.
