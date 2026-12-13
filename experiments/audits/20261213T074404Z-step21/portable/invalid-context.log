@@ -1,0 +1,5 @@
+Host: 4 logical CPUs, 15983 MiB RAM, 82567 MiB free in the checkout filesystem.
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.8Gi       8.8Gi        57Mi       5.3Gi        13Gi
+Swap:          3.0Gi          0B       3.0Gi
+Error: Current context does not match DEMO_CONTEXT=invalid. Select the dedicated demo kubeconfig.

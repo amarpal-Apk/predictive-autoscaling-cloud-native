@@ -8,6 +8,10 @@ The [release follow-up](FINAL_AUDIT_REPORT.md#pr-19-follow-up) records the HPA w
 
 Hosted reactive verification passed on the patched image with a real 1→2→1 HPA transition, zero failed requests or dropped iterations across 18,053 requests, and a successful qualification-receipt handoff to PREDICTIVE and back to FIXED. Local capacity, stability and rehearsal remain unverified. PR #19 remains draft pending release blocker disposition. [Hosted verification](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159)
 
+## Step 21 clean-runner validation
+
+The [Step 21 validation](STEP_21_VALIDATION.md) passed all seven hosted CI jobs. Both hardened application images passed the image severity policy with zero scan findings. The same bundle passed clean deployment, regression, both autoscaling policies, dashboards and the continuous 30-minute predictive soak. The replacement laptop still needs independent review, image import, node-specific qualification, stability and rehearsal. PR #19 remains draft.
+
 ## Step 20 Spring MVC security update
 
 Both critical Spring Web MVC findings are fixed by version in the Boot **4.0.10** build with Spring MVC **7.0.11**. The prior images remain affected by version. Cloud Java, PostgreSQL and demo smoke checks passed. The [Step 20 hosted workflow](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49080878721) passed all six jobs. The packaged JAR advisory screen had zero matches. The hosted image scan reported six distinct high-severity Order Service Alpine findings. Isolated use and independent review remain required. See the [Step 20 audit](FINAL_AUDIT_REPORT.md#step-20-security-review) and [remediation bundle](CONTAINER_IMAGES.md#step-20-spring-mvc-remediation-bundle).

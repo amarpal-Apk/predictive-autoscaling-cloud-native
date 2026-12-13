@@ -24,3 +24,9 @@ Use the [recorded fallback](DEMO_GUIDE.md#recorded-results-fallback) when local 
 - **Image mismatch.** Verify the bundle checksum, confirm `DEMO_IMAGE_RECEIPT` is an absolute path, and import the correct bundle into the selected runtime. If old pods keep using an earlier image under the same alias, restart only the two demo Deployments after import and rerun `scripts/status.sh`.
 - **Resource or metrics gate.** Check available Windows and Linux RAM, free space on the runtime volume, `kubectl describe node`, and `kubectl -n kube-system rollout status deployment/metrics-server`. Pause competing workloads normally. Reduce optional workload use before rehearsal.
 - **Stale or mismatched capacity receipt.** Qualify again after changing the node or Order Service image. Check the prior run's evidence before using `scripts/stop.sh` and rerunning.
+
+
+## Hosted bundle and security checks
+
+- **A completed scan fails CI.** Open the image-security artifact and check `security-summary.json` for the policy result. The raw reports retain all findings. A critical or high match fails policy even when the scanner finishes successfully.
+- **The hosted stability job fails.** Inspect its `exit-status.txt`, `soak/review.json`, `warnings.json` and `stop.log` in the Kind artifact. A missing review can indicate a failure before or during load collection. The latest [Step 21 record](STEP_21_VALIDATION.md) links the actual run and evidence.

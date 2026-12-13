@@ -1,0 +1,9 @@
+Host: 4 logical CPUs, 15983 MiB RAM, 82496 MiB free in the checkout filesystem.
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.4Gi       9.2Gi        58Mi       5.4Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+Selected context: kind-lightweight
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io condition met
+imported order-service:lightweight sha256:ac0bc3afef9d7145a513fa424360328c78de4e89f9abf51894ea6bfabe6c5cf7
+imported prediction-service:lightweight sha256:e276db09e4548a4dfd45e9bcc035e7fc4d0351672d7708b3f5fea4dc37e9677f
+Error: This namespace is not owned by the portable demo. Use a fresh dedicated cluster.

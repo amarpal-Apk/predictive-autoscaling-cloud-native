@@ -1,0 +1,245 @@
+{
+  "gates": {
+    "full_30_minute_load": true,
+    "sample_continuity": true,
+    "latency_errors_and_drops": true,
+    "no_oom_or_restarts": true,
+    "fresh_forecast_available": true,
+    "replica_bounds": true,
+    "repeated_predictive_scaling": true,
+    "discovery_of_two_reporting_pods": true,
+    "http_surfaces": true
+  },
+  "mode": "PREDICTIVE",
+  "duration_seconds": 1800.001170803,
+  "count": 61649,
+  "failed": 0,
+  "drops": 0,
+  "k6_latency_ms": {
+    "avg": 3.2985414329835416,
+    "p(50)": 0.329484,
+    "p(95)": 21.438764799999973,
+    "p(99)": 69.00155335999995,
+    "max": 195.361088
+  },
+  "samples": 362,
+  "max_gap_seconds": 5.000137567520142,
+  "fresh_samples": 357,
+  "available_forecasts": 334,
+  "metrics_age_p95_seconds": 8.87,
+  "ready_sequence": [
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1
+  ],
+  "applied_up": 3,
+  "applied_down": 3,
+  "events": [
+    {
+      "timestamp": "2026-12-13T07:55:19.838694+00:00",
+      "previous_replicas": 1,
+      "desired_replicas": 2,
+      "reason": "current_rate_guard_scale_up",
+      "result": "applied",
+      "error": null,
+      "current_request_rate_rps": 124.7,
+      "predicted_request_rate_rps": 35.59306523095539
+    },
+    {
+      "timestamp": "2026-12-13T07:58:00.029641+00:00",
+      "previous_replicas": 2,
+      "desired_replicas": 1,
+      "reason": "forecast_scale_down",
+      "result": "applied",
+      "error": null,
+      "current_request_rate_rps": 5.0,
+      "predicted_request_rate_rps": 28.543313874221745
+    },
+    {
+      "timestamp": "2026-12-13T08:05:19.684999+00:00",
+      "previous_replicas": 1,
+      "desired_replicas": 2,
+      "reason": "current_rate_guard_scale_up",
+      "result": "applied",
+      "error": null,
+      "current_request_rate_rps": 124.0,
+      "predicted_request_rate_rps": 35.37600638955639
+    },
+    {
+      "timestamp": "2026-12-13T08:07:59.735276+00:00",
+      "previous_replicas": 2,
+      "desired_replicas": 1,
+      "reason": "forecast_scale_down",
+      "result": "applied",
+      "error": null,
+      "current_request_rate_rps": 4.7,
+      "predicted_request_rate_rps": 28.433567149930646
+    },
+    {
+      "timestamp": "2026-12-13T08:15:19.685917+00:00",
+      "previous_replicas": 1,
+      "desired_replicas": 2,
+      "reason": "current_rate_guard_scale_up",
+      "result": "applied",
+      "error": null,
+      "current_request_rate_rps": 124.0,
+      "predicted_request_rate_rps": 35.37600638955639
+    },
+    {
+      "timestamp": "2026-12-13T08:17:59.734453+00:00",
+      "previous_replicas": 2,
+      "desired_replicas": 1,
+      "reason": "forecast_scale_down",
+      "result": "applied",
+      "error": null,
+      "current_request_rate_rps": 5.1,
+      "predicted_request_rate_rps": 28.58926519139032
+    }
+  ],
+  "startup": {
+    "order-service-6fc8f74d5d-sm5pt": {
+      "created": "2026-12-13T07:47:27Z",
+      "started": "2026-12-13T07:47:27Z",
+      "ready": "2026-12-13T07:48:23Z",
+      "restarts": 0,
+      "oom": false,
+      "start_seconds": 0.0,
+      "readiness_seconds": 56.0
+    },
+    "order-service-6fc8f74d5d-rh5j5": {
+      "created": "2026-12-13T07:55:19Z",
+      "started": "2026-12-13T07:55:20Z",
+      "ready": "2026-12-13T07:56:17Z",
+      "restarts": 0,
+      "oom": false,
+      "start_seconds": 1.0,
+      "readiness_seconds": 58.0
+    },
+    "order-service-6fc8f74d5d-nnmbp": {
+      "created": "2026-12-13T08:05:19Z",
+      "started": "2026-12-13T08:05:20Z",
+      "ready": "2026-12-13T08:06:19Z",
+      "restarts": 0,
+      "oom": false,
+      "start_seconds": 1.0,
+      "readiness_seconds": 60.0
+    },
+    "order-service-6fc8f74d5d-9rttg": {
+      "created": "2026-12-13T08:15:19Z",
+      "started": "2026-12-13T08:15:20Z",
+      "ready": "2026-12-13T08:16:20Z",
+      "restarts": 0,
+      "oom": false,
+      "start_seconds": 1.0,
+      "readiness_seconds": 61.0
+    }
+  },
+  "cgroups": {
+    "grafana-7d497477c-5dzhd": {
+      "periods": 5737,
+      "throttled_periods": 38,
+      "throttled_usec": 2817865,
+      "oom_kills": 0
+    },
+    "order-service-6fc8f74d5d-sm5pt": {
+      "periods": 10848,
+      "throttled_periods": 357,
+      "throttled_usec": 18956168,
+      "oom_kills": 0
+    },
+    "prediction-service-5c88744858-lvzln": {
+      "periods": 3289,
+      "throttled_periods": 661,
+      "throttled_usec": 31691011,
+      "oom_kills": 0
+    },
+    "prometheus-59857d785-jnh7m": {
+      "periods": 3761,
+      "throttled_periods": 101,
+      "throttled_usec": 3968208,
+      "oom_kills": 0
+    },
+    "demo-stability-jj42w": {
+      "periods": 15593,
+      "throttled_periods": 4,
+      "throttled_usec": 147682,
+      "oom_kills": 0
+    },
+    "order-service-6fc8f74d5d-rh5j5": {
+      "periods": 1210,
+      "throttled_periods": 714,
+      "throttled_usec": 21029900,
+      "oom_kills": 0
+    },
+    "order-service-6fc8f74d5d-nnmbp": {
+      "periods": 1245,
+      "throttled_periods": 702,
+      "throttled_usec": 47729338,
+      "oom_kills": 0
+    },
+    "order-service-6fc8f74d5d-9rttg": {
+      "periods": 1242,
+      "throttled_periods": 746,
+      "throttled_usec": 118331540,
+      "oom_kills": 0
+    }
+  },
+  "http_via_kubectl_proxy": {
+    "prediction": {
+      "count": 362,
+      "p95_ms": 192.05
+    },
+    "dashboard": {
+      "count": 362,
+      "p95_ms": 197.13
+    },
+    "grafana": {
+      "count": 362,
+      "p95_ms": 199.96
+    },
+    "application": {
+      "count": 362,
+      "p95_ms": 186.9
+    }
+  },
+  "resources": {
+    "peak_observed_application_sum": {
+      "cpu_m": 394.44,
+      "memory_mib": 446.26
+    },
+    "peak_observed_sum_including_metrics_server": {
+      "cpu_m": 397.3,
+      "memory_mib": 467.0
+    },
+    "per_pod_sample_p95": {
+      "grafana": {
+        "cpu_m": 5.16,
+        "memory_mib": 77.68
+      },
+      "order-service": {
+        "cpu_m": 199.58,
+        "memory_mib": 148.5
+      },
+      "prometheus": {
+        "cpu_m": 3.3,
+        "memory_mib": 37.61
+      },
+      "metrics-server": {
+        "cpu_m": 3.09,
+        "memory_mib": 20.75
+      },
+      "demo-stability": {
+        "cpu_m": 77.57,
+        "memory_mib": 28.11
+      },
+      "prediction-service": {
+        "cpu_m": 4.56,
+        "memory_mib": 16.41
+      }
+    }
+  }
+}

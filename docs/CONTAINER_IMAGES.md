@@ -1,6 +1,6 @@
 # Prebuilt container handoff
 
-Use the [Step 20 remediation bundle](#step-20-spring-mvc-remediation-bundle) for new isolated demo qualification. Earlier bundles below are retained as historical evidence.
+Use the [Step 21 hardened bundle](#step-21-hardened-bundle) for new isolated demo qualification. Earlier bundles below are retained as historical evidence.
 
 Use these application images only in an isolated local demonstration environment until security remediation or formal risk acceptance. Keep Kubernetes services internal and dashboard forwarding on loopback. The earlier Step 17 and Step 19 Order Service contains Spring Web MVC 6.2.19 and matches two critical advisories, CVE-2026-47890 (GHSA-j9f9-w8pj-32f8) and CVE-2026-47884 (GHSA-pc63-qcmh-9cmg). See the [dependency advisory report](DEPENDENCY_ADVISORY_TRIAGE.md).
 
@@ -186,3 +186,33 @@ export DEMO_IMAGE_RECEIPT="$HOME/demo-images/49080878721-1/lightweight-images.id
 ```
 
 This image updates Spring MVC to 7.0.11 and fixes CVE-2026-47890 and CVE-2026-47884. The scan recorded six distinct high-severity Alpine CVEs in Order Service. Keep this bundle isolated while those findings and operational hardening remain open. The earlier Step 17 and Step 19 artifacts still contain affected Spring MVC versions. [Advisory disposition](DEPENDENCY_ADVISORY_TRIAGE.md#step-20-disposition--2026-12-13) · [Image scan and receipts](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49080878721/artifacts/16662451593)
+
+
+## Step 21 hardened bundle
+
+Download [artifact 16662733552](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49083330835/artifacts/16662733552), named `lightweight-images-49083330835-1`, from source `c32ff18b0357785e52ff64c9e6d3e94beec22702`. GitHub records ZIP SHA256 `433a35c8ef912b434cda3d1e45d498e751d5fce64567e36f497ca4764d4ce2a3` and expiration on **2027-03-13 07:44:04 UTC**. The portable release procedure above also describes how to retain an approved draft release bundle offline.
+
+| Runtime alias | Configuration ID | Docker archive OCI manifest digest |
+| --- | --- | --- |
+| `order-service:lightweight` | `sha256:ac0bc3afef9d7145a513fa424360328c78de4e89f9abf51894ea6bfabe6c5cf7` | `sha256:b7644e7550a9225cbd497c5f99834bc6f4de1a880211288ee1a351f125ae6993` |
+| `prediction-service:lightweight` | `sha256:e276db09e4548a4dfd45e9bcc035e7fc4d0351672d7708b3f5fea4dc37e9677f` | `sha256:6a664dc7c2ae864fb74054759de85c844312c1a32ab8f6d7bd01c7457e0996c7` |
+
+Both are `linux/amd64` and include `git-c32ff18b0357785e52ff64c9e6d3e94beec22702` tags. The inner archive digest below was independently checked by the hosted scan job. Follow the [quick start](QUICK_START.md) for context setup and repeat qualification on the actual replacement laptop.
+
+```bash
+(
+  set -euo pipefail
+  bundle_dir="$HOME/demo-images/49083330835-1"
+  mkdir -p "$bundle_dir"
+  gh run download 49083330835 --repo amarpal-Apk/predictive-autoscaling-cloud-native \
+    --name lightweight-images-49083330835-1 --dir "$bundle_dir"
+  cd "$bundle_dir"
+  test "$(cat lightweight-images.commit)" = c32ff18b0357785e52ff64c9e6d3e94beec22702
+  printf '%s  %s\n' 3d224f0dca2b57f5b177b1b7c5583d7ff22641ee5fe73bb0d16477395e7cded3 \
+    lightweight-images.tar.gz | sha256sum -c
+  gzip -dc lightweight-images.tar.gz | sudo k3s ctr -n k8s.io images import -
+)
+export DEMO_IMAGE_RECEIPT="$HOME/demo-images/49083330835-1/lightweight-images.ids"
+```
+
+The built application images passed the no-critical-or-high policy and returned zero findings at all severities in the recorded Trivy scan. The approval and deployment restrictions described in the [Step 21 validation record](STEP_21_VALIDATION.md) still apply. Historical artifact checksums and capacities remain bound to their original image identities.

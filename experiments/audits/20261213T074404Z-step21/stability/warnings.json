@@ -1,0 +1,431 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:46:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "coredns-668d6bf9bc-l86pj",
+                "namespace": "kube-system",
+                "resourceVersion": "393",
+                "uid": "2e8117ac-7416-498f-a43f-56aa8b86feba"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:46:34Z",
+            "message": "0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/not-ready: }. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:46:34Z",
+                "name": "coredns-668d6bf9bc-l86pj.18f0c094351c0a81",
+                "namespace": "kube-system",
+                "resourceVersion": "401",
+                "uid": "6510eba3-9581-4279-a0e4-4247476f9b50"
+            },
+            "reason": "FailedScheduling",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:46:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "coredns-668d6bf9bc-mcngl",
+                "namespace": "kube-system",
+                "resourceVersion": "391",
+                "uid": "0e4cf6b7-92bf-4458-88a8-805720e0d3c1"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:46:34Z",
+            "message": "0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/not-ready: }. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:46:34Z",
+                "name": "coredns-668d6bf9bc-mcngl.18f0c094326593c1",
+                "namespace": "kube-system",
+                "resourceVersion": "395",
+                "uid": "9e58f738-4798-4a66-a294-464ea33d1812"
+            },
+            "reason": "FailedScheduling",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:46:27Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{kube-scheduler}",
+                "kind": "Pod",
+                "name": "kube-scheduler-lightweight-control-plane",
+                "namespace": "kube-system",
+                "uid": "bad76c92a69ec931be3022f0aa4043e6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:46:27Z",
+            "message": "Readiness probe failed: HTTP probe failed with statuscode: 500",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:46:27Z",
+                "name": "kube-scheduler-lightweight-control-plane.18f0c092c11e0b8c",
+                "namespace": "kube-system",
+                "resourceVersion": "279",
+                "uid": "07a8d820-2acb-46aa-bd34-890214eda2e0"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:47:07Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{metrics-server}",
+                "kind": "Pod",
+                "name": "metrics-server-677c45c69b-jns6f",
+                "namespace": "kube-system",
+                "resourceVersion": "516",
+                "uid": "42df19b4-a4a0-4423-ac76-b8b2214aad0e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:47:07Z",
+            "message": "Liveness probe failed: Get \"https://10.244.0.5:10250/livez\": dial tcp 10.244.0.5:10250: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:47:07Z",
+                "name": "metrics-server-677c45c69b-jns6f.18f0c09be1c1ae4e",
+                "namespace": "kube-system",
+                "resourceVersion": "546",
+                "uid": "3f222aea-289e-4d7a-a8f4-edfb813416f4"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:46:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "local-path-provisioner-7dc846544d-d74wh",
+                "namespace": "local-path-storage",
+                "resourceVersion": "392",
+                "uid": "9ab7c3d6-9ccc-44b0-94c8-5badb47d5632"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:46:34Z",
+            "message": "0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/not-ready: }. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:46:34Z",
+                "name": "local-path-provisioner-7dc846544d-d74wh.18f0c094360021b4",
+                "namespace": "local-path-storage",
+                "resourceVersion": "405",
+                "uid": "2a28becd-bea9-4749-8a08-82f8729ec83c"
+            },
+            "reason": "FailedScheduling",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 4,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:49:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{grafana}",
+                "kind": "Pod",
+                "name": "grafana-7d497477c-5dzhd",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "894",
+                "uid": "a8cbbbe0-14a3-459a-9c25-23119359a166"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:49:37Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.10:3000/api/health\": dial tcp 10.244.0.10:3000: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:49:16Z",
+                "name": "grafana-7d497477c-5dzhd.18f0c0b9f9f7795f",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "951",
+                "uid": "c226c941-b584-4243-8484-52fed0cb9365"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 25,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T08:15:21Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{order-service}",
+                "kind": "Pod",
+                "name": "order-service-6fc8f74d5d-9rttg",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "3213",
+                "uid": "0be30717-8040-4c74-a5eb-7f9a8d60fb1d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T08:16:09Z",
+            "message": "Startup probe failed: Get \"http://10.244.0.17:8080/actuator/health/liveness\": dial tcp 10.244.0.17:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T08:15:21Z",
+                "name": "order-service-6fc8f74d5d-9rttg.18f0c22672f3b9ef",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "3313",
+                "uid": "03669d33-5658-4bcf-b2ee-d1023acf7db6"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 25,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T08:05:21Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{order-service}",
+                "kind": "Pod",
+                "name": "order-service-6fc8f74d5d-nnmbp",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "2364",
+                "uid": "0fe41d1a-91f7-4e93-9cb3-118d4620b884"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T08:06:09Z",
+            "message": "Startup probe failed: Get \"http://10.244.0.16:8080/actuator/health/liveness\": dial tcp 10.244.0.16:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T08:05:21Z",
+                "name": "order-service-6fc8f74d5d-nnmbp.18f0c19abfe2ff84",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "2467",
+                "uid": "73d8b593-654d-46e8-ab79-df4ac7db0940"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 25,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:55:21Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{order-service}",
+                "kind": "Pod",
+                "name": "order-service-6fc8f74d5d-rh5j5",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "1519",
+                "uid": "ba1f5c64-67c0-43bf-8990-2de66520dd9e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:56:09Z",
+            "message": "Startup probe failed: Get \"http://10.244.0.15:8080/actuator/health/liveness\": dial tcp 10.244.0.15:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:55:21Z",
+                "name": "order-service-6fc8f74d5d-rh5j5.18f0c10f169f9680",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "1621",
+                "uid": "2ef50d4e-df8f-415d-ac67-00f4513c72a2"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 25,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:47:29Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{order-service}",
+                "kind": "Pod",
+                "name": "order-service-6fc8f74d5d-sm5pt",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "595",
+                "uid": "a4100b56-2cf0-41d2-8f57-2454dcc6c95c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:48:17Z",
+            "message": "Startup probe failed: Get \"http://10.244.0.6:8080/actuator/health/liveness\": dial tcp 10.244.0.6:8080: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:47:29Z",
+                "name": "order-service-6fc8f74d5d-sm5pt.18f0c0a10ff39541",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "768",
+                "uid": "8f512bec-9eda-4fbf-9ca6-df3ac5a2494e"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:52:46Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{prediction-service}",
+                "kind": "Pod",
+                "name": "prediction-service-5c88744858-lvzln",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "1273",
+                "uid": "8cf46843-8581-42db-9617-5f47cd16c444"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:52:48Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.13:8090/status\": dial tcp 10.244.0.13:8090: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:52:46Z",
+                "name": "prediction-service-5c88744858-lvzln.18f0c0eaf786539f",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "1295",
+                "uid": "d81b39fb-18ec-4918-887b-683465bad1aa"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:48:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{prediction-service}",
+                "kind": "Pod",
+                "name": "prediction-service-5f7968c9c8-jfrq6",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "846",
+                "uid": "daf7f5f3-a239-41e2-a0f0-f17c4de6017d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:48:59Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.9:8090/status\": dial tcp 10.244.0.9:8090: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:48:58Z",
+                "name": "prediction-service-5f7968c9c8-jfrq6.18f0c0b5c70694d6",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "865",
+                "uid": "d78fb3c9-0476-4468-b89e-3551581a4a03"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:47:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{prediction-service}",
+                "kind": "Pod",
+                "name": "prediction-service-d5555844b-xb7w4",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "615",
+                "uid": "600bd8dd-6a67-45b1-b712-2623f7989f4d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:47:32Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.7:8090/status\": dial tcp 10.244.0.7:8090: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:47:30Z",
+                "name": "prediction-service-d5555844b-xb7w4.18f0c0a13f5c56b6",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "674",
+                "uid": "8fe651e6-5ba6-4ba0-bc59-b627ecddb601"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "lightweight-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "lightweight-control-plane"
+            },
+            "type": "Warning"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

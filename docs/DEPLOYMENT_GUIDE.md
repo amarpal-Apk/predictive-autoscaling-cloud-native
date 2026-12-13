@@ -29,7 +29,7 @@ Follow the [quick start](QUICK_START.md). The namespace is claimed only when fre
 | `scripts/stop.sh` | Remove the named demo load Job and its script ConfigMap, then select FIXED. |
 | `scripts/cleanup.sh "$DEMO_CONTEXT:predictive-autoscaling"` | Confirm removal of named demo resources. Retains namespace, PostgreSQL, Secrets and persistent data. |
 
-For existing hosted Kind tests, set `DEMO_RUNTIME=kind`, load the verified bundle into the Kind node, and use the repository's [test-only Metrics Server overlay](../infrastructure/kubernetes/lightweight/kind/metrics-server.yaml). The portable suite runs on temporary GitHub-hosted Kind; these checks are separate from target laptop qualification. The [demo guide](DEMO_GUIDE.md) details real replica observation and fallback options.
+For existing hosted Kind tests, set `DEMO_RUNTIME=kind`, load the verified bundle into the Kind node, and use the repository's [test-only Metrics Server overlay](../infrastructure/kubernetes/lightweight/kind/metrics-server.yaml). The hosted workflow checks out the exact source, verifies the prebuilt image bundle and provisions fresh single-node Kind v0.27.0 clusters using the published Kubernetes v1.32.2 node-image digest. Its separate jobs exercise regression, reactive HPA, dashboards, portable deployment and a 30-minute predictive soak using the same bundle. Follow the [Step 21 validation record](STEP_21_VALIDATION.md) for evidence. Target laptop qualification is a separate gate. The [demo guide](DEMO_GUIDE.md) details real replica observation and fallback options.
 
 ## Distribute the prebuilt bundle
 

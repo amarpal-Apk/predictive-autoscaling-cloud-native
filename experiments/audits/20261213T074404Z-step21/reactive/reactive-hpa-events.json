@@ -1,0 +1,71 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:50:45Z",
+            "involvedObject": {
+                "apiVersion": "autoscaling/v2",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "order-service",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "1019",
+                "uid": "5af92330-edd0-41f9-b61f-bae73c6b7c8e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:50:45Z",
+            "message": "New size: 2; reason: cpu resource utilization (percentage of request) above target",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:50:45Z",
+                "name": "order-service.18f0c0ceb3db6358",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "1040",
+                "uid": "327b0d47-d55e-4ead-b3e5-0414de721360"
+            },
+            "reason": "SuccessfulRescale",
+            "reportingComponent": "horizontal-pod-autoscaler",
+            "reportingInstance": "",
+            "source": {
+                "component": "horizontal-pod-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-13T07:55:00Z",
+            "involvedObject": {
+                "apiVersion": "autoscaling/v2",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "order-service",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "1436",
+                "uid": "5af92330-edd0-41f9-b61f-bae73c6b7c8e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-13T07:55:00Z",
+            "message": "New size: 1; reason: All metrics below target",
+            "metadata": {
+                "creationTimestamp": "2026-12-13T07:55:00Z",
+                "name": "order-service.18f0c10a27c32d57",
+                "namespace": "predictive-autoscaling",
+                "resourceVersion": "1460",
+                "uid": "06590863-78ef-42e7-9f99-42e38a9bf12d"
+            },
+            "reason": "SuccessfulRescale",
+            "reportingComponent": "horizontal-pod-autoscaler",
+            "reportingInstance": "",
+            "source": {
+                "component": "horizontal-pod-autoscaler"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

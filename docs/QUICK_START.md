@@ -14,10 +14,10 @@ export DEMO_RUNTIME=k3s
 scripts/setup.sh
 ```
 
-Import the verified bundle using the [Step 20 remediation bundle handoff](CONTAINER_IMAGES.md#step-20-spring-mvc-remediation-bundle). Use an absolute path to its receipt:
+Import the verified bundle using the [Step 21 hardened bundle handoff](CONTAINER_IMAGES.md#step-21-hardened-bundle). Use an absolute path to its receipt:
 
 ```bash
-export DEMO_IMAGE_RECEIPT="$HOME/demo-images/49080878721-1/lightweight-images.ids"
+export DEMO_IMAGE_RECEIPT="$HOME/demo-images/49083330835-1/lightweight-images.ids"
 scripts/start.sh                          # add --grafana to enable Grafana
 scripts/status.sh
 scripts/demo.sh html                       # keep running in a separate terminal

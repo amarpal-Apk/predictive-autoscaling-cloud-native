@@ -1,0 +1,110 @@
+{
+  "scan": "COMPLETE",
+  "images": {
+    "order-service:lightweight": {
+      "image_id": "sha256:ac0bc3afef9d7145a513fa424360328c78de4e89f9abf51894ea6bfabe6c5cf7",
+      "by_severity": {
+        "CRITICAL": {
+          "package_findings": 0,
+          "distinct_cves": 0,
+          "distinct_advisories": 0
+        },
+        "HIGH": {
+          "package_findings": 0,
+          "distinct_cves": 0,
+          "distinct_advisories": 0
+        },
+        "MEDIUM": {
+          "package_findings": 0,
+          "distinct_cves": 0,
+          "distinct_advisories": 0
+        },
+        "LOW": {
+          "package_findings": 0,
+          "distinct_cves": 0,
+          "distinct_advisories": 0
+        },
+        "UNKNOWN": {
+          "package_findings": 0,
+          "distinct_cves": 0,
+          "distinct_advisories": 0
+        }
+      },
+      "package_findings": 0,
+      "distinct_cves": 0,
+      "distinct_advisories": 0
+    },
+    "prediction-service:lightweight": {
+      "image_id": "sha256:28e271e6798fcceaf75d121e8913b2712cb18008fa140f53590c80138e882eed",
+      "by_severity": {
+        "CRITICAL": {
+          "package_findings": 1,
+          "distinct_cves": 1,
+          "distinct_advisories": 1
+        },
+        "HIGH": {
+          "package_findings": 5,
+          "distinct_cves": 4,
+          "distinct_advisories": 5
+        },
+        "MEDIUM": {
+          "package_findings": 2,
+          "distinct_cves": 2,
+          "distinct_advisories": 2
+        },
+        "LOW": {
+          "package_findings": 1,
+          "distinct_cves": 0,
+          "distinct_advisories": 1
+        },
+        "UNKNOWN": {
+          "package_findings": 0,
+          "distinct_cves": 0,
+          "distinct_advisories": 0
+        }
+      },
+      "package_findings": 9,
+      "distinct_cves": 7,
+      "distinct_advisories": 9
+    }
+  },
+  "all_images": {
+    "by_severity": {
+      "CRITICAL": {
+        "package_findings": 1,
+        "distinct_cves": 1,
+        "distinct_advisories": 1
+      },
+      "HIGH": {
+        "package_findings": 5,
+        "distinct_cves": 4,
+        "distinct_advisories": 5
+      },
+      "MEDIUM": {
+        "package_findings": 2,
+        "distinct_cves": 2,
+        "distinct_advisories": 2
+      },
+      "LOW": {
+        "package_findings": 1,
+        "distinct_cves": 0,
+        "distinct_advisories": 1
+      },
+      "UNKNOWN": {
+        "package_findings": 0,
+        "distinct_cves": 0,
+        "distinct_advisories": 0
+      }
+    },
+    "package_findings": 9,
+    "distinct_cves": 7,
+    "distinct_advisories": 9
+  },
+  "policy": {
+    "blocking_severities": [
+      "CRITICAL",
+      "HIGH"
+    ],
+    "result": "FAIL"
+  }
+}
