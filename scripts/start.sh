@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# shellcheck source=scripts/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+[[ $# == 0 || ( $# == 1 && $1 == --grafana ) ]] || die 'Usage: scripts/start.sh [--grafana]'
+host_checks
+context
+metrics_ready
+verify_images imported
+claim
+demo deploy
+if [[ ${1:-} == --grafana ]]; then demo grafana-on; fi
+verify_images running
+# Metrics Server and Prometheus may need a few scrapes on first deployment.
+for attempt in {1..8}; do
+  if demo preflight; then exit 0; fi
+  sleep 5
+done
+die 'Application preflight did not pass. Inspect scripts/status.sh and namespace events.'
