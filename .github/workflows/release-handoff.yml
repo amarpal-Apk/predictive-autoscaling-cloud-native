@@ -1,0 +1,60 @@
+name: Release handoff verification
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release-handoff.yml
+      - docs/RELEASE_MANIFEST.json
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: lightweight-images-49083330835-1
+          run-id: 49083330835
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/handoff
+      - name: Verify the archive, loaded image identities and embedded model
+        run: |
+          manifest="$PWD/docs/RELEASE_MANIFEST.json"
+          receipt="$PWD/experiments/audits/20261213T074404Z-step21/security"
+          model="$PWD/$(jq -er '.model.path' "$manifest")"
+          cd "$RUNNER_TEMP/handoff"
+          for suffix in commit ids versioned.ids sha256 oci.json runtime; do
+            cmp "lightweight-images.$suffix" "$receipt/lightweight-images.$suffix"
+          done
+          test "$(cat lightweight-images.commit)" = "$(jq -er '.bundle.source_commit' "$manifest")"
+          printf '%s  %s\n' "$(jq -er '.bundle.archive_sha256' "$manifest")" lightweight-images.tar.gz | sha256sum -c
+          jq -er '.images[] | [.tag,.configuration_id,.oci_manifest_digest] | @tsv' "$manifest" > "$RUNNER_TEMP/expected-images.tsv"
+          docker load -i lightweight-images.tar.gz
+          while IFS=$'\t' read -r tag config digest; do
+            test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$config"
+            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$tag")" = linux/amd64
+            jq -e --arg tag "docker.io/library/$tag" --arg digest "$digest" '
+              any(.manifests[]; .annotations["io.containerd.image.name"] == $tag and .digest == $digest)' lightweight-images.oci.json
+            printf '%s %s %s\n' "$tag" "$config" "$digest"
+          done < "$RUNNER_TEMP/expected-images.tsv"
+          expected=$(jq -er '.model.sha256' "$manifest")
+          printf '%s  %s\n' "$expected" "$model" | sha256sum -c
+          actual=$(docker run --rm --entrypoint sha256sum prediction-service:lightweight /app/model.json)
+          test "${actual%% *}" = "$expected"
+          printf 'Embedded model SHA256 %s\n' "$expected"
+          cp "$manifest" "$receipt/security-summary.json" .
+          jq -e '.scan == "COMPLETE" and .policy.result == "PASS" and .all_images.package_findings == 0' security-summary.json
+          sha256sum lightweight-images.* RELEASE_MANIFEST.json security-summary.json > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-release-staging-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/handoff
+          if-no-files-found: error
+          retention-days: 30
