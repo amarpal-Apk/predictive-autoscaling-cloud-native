@@ -4,7 +4,8 @@ root=infrastructure/kubernetes/lightweight
 ns=predictive-autoscaling
 export DEMO_CONTEXT=kind-lightweight DEMO_RUNTIME=kind
 export DEMO_IMAGE_RECEIPT="$RUNNER_TEMP/images/lightweight-images.ids"
-out=$(mktemp -d "$RUNNER_TEMP/portable-XXXXXX")
+mkdir -p "$RUNNER_TEMP/lightweight-results"
+out=$(mktemp -d "$RUNNER_TEMP/lightweight-results/portable-XXXXXX")
 printf '%s\n' "$out" > "$RUNNER_TEMP/lightweight-results-dir"
 
 for script in scripts/*.sh "$root/kind/portable.sh"; do bash -n "$script"; done
