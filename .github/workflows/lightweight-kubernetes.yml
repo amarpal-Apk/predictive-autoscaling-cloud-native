@@ -173,7 +173,9 @@ jobs:
           sha256sum -c lightweight-images.sha256
           docker load -i lightweight-images.tar.gz
           mkdir -p "$RUNNER_TEMP/image-security"
-          cp lightweight-images.* "$RUNNER_TEMP/image-security"
+          cp lightweight-images.{ids,versioned.ids,sha256,commit,oci.json,runtime} "$RUNNER_TEMP/image-security"
+          docker run --rm --entrypoint apk order-service:lightweight info -v > "$RUNNER_TEMP/image-security/order-alpine-packages.txt"
+          docker run --rm --entrypoint python prediction-service:lightweight -m pip --version > "$RUNNER_TEMP/image-security/predictor-pip-version.txt"
           while read -r tag expected; do
             test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$expected"
             docker save -o "$RUNNER_TEMP/images/${tag%:*}.tar" "$tag"
@@ -196,4 +198,5 @@ jobs:
           name: lightweight-image-security-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/image-security/*.json
+            ${{ runner.temp }}/image-security/*.txt
             ${{ runner.temp }}/image-security/lightweight-images.*

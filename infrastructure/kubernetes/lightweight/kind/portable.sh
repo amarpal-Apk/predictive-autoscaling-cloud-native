@@ -31,11 +31,21 @@ uid=$(kubectl -n "$ns" get deploy/order-service -o jsonpath='{.metadata.uid}')
 scripts/start.sh --grafana
 test "$(kubectl -n "$ns" get deploy/order-service -o jsonpath='{.metadata.uid}')" = "$uid"
 scripts/status.sh
+model=experiments/results/hello-linear-20261211T111143Z/model.json
+test "$(kubectl -n "$ns" exec deploy/prediction-service -- sha256sum /app/model.json | cut -d' ' -f1)" =   "$(sha256sum "$model" | cut -d' ' -f1)"
 proxy="/api/v1/namespaces/$ns/services"
 kubectl get --raw "$proxy/prediction-service:8090/proxy/health" | jq -e .healthy
 kubectl get --raw "$proxy/grafana:3000/proxy/api/health" | jq -e '.database == "ok"'
 scripts/demo.sh reactive
 kubectl -n "$ns" get hpa order-service
+# Trigger a safe refusal after run has registered its recovery handler.
+kubectl -n "$ns" create configmap hello-smoke --from-literal=fixture=keep
+if scripts/demo.sh run "$out/refused-run" 60 > "$out/refused-run.log" 2>&1; then exit 1; fi
+grep -F 'hello-smoke already exists' "$out/refused-run.log"
+kubectl -n "$ns" get configmap hello-smoke -o json | jq -e '.data.fixture == "keep"'
+kubectl -n "$ns" get hpa -o json | jq -e '.items | length == 0'
+kubectl -n "$ns" get deploy/order-service -o json | jq -e '.spec.replicas == 1 and .status.readyReplicas == 1'
+kubectl -n "$ns" delete configmap hello-smoke
 scripts/stop.sh
 mkdir "$out/wrong-node"
 jq -n '{verified_rps:60,profile:"demo",node_uid:"different-node",order_image_id:"different-image"}' \
