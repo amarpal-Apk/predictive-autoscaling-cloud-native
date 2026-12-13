@@ -111,69 +111,7 @@ bash "$demo/demo.sh" fixed
 
 ## Run the 15-minute demonstration
 
-Keep the host deployment, health checks and local qualification outside the timed session. In two WSL tabs, start the singleton dashboard forwards:
-
-```bash
-export KUBECONFIG="$HOME/.kube/k3s-demo.yaml"
-bash infrastructure/kubernetes/lightweight/demo/demo.sh html
-# Separate tab, optional
-bash infrastructure/kubernetes/lightweight/demo/demo.sh grafana
-```
-
-From Windows PowerShell:
-
-```powershell
-Start-Process 'http://127.0.0.1:8090/dashboard'
-# Optional
-Start-Process 'http://127.0.0.1:3000/d/predictive-autoscaling'
-```
-
-Use another WSL tab for `bash "$demo/demo.sh" watch`. The load always enters via the Kubernetes Service, which can distribute across ready pods.
-
-| Time | Demonstrate |
-| --- | --- |
-| 0:00–2:00 | Explain the problem and the 1–2 replica resource budget. Show FIXED with one ready pod, the Hello World route and Prometheus targets. |
-| 2:00–4:00 | Start a 45-second FIXED smoke load. Show observed and forecast rates and explain the 30-second target. Compare the HPA and predictive inputs. |
-| 4:00–4:45 | Select REACTIVE and show its Metrics Server CPU target. Exercise reactive scaling here only if its short sequence passed locally. Otherwise show the recorded reactive sequence and identify it as recorded. |
-| 4:45–11:15 | Select PREDICTIVE using the local receipt. Start the five-minute controlled load. Show the applied reason, starting pod, two ready pods and separate Prometheus targets, then return to one after the low phase. |
-| 11:15–13:45 | Present the matched study. Explain why the predictor did not anticipate the first crossings, the SLA and replica-second trade-off, and the WSL2 versus Kind distinction. |
-| 13:45–15:00 | Return to FIXED, stop the temporary load and close Grafana if used. Summarize limitations and take questions. |
-
-Commands for the phases, run from the repository root:
-
-```bash
-demo=infrastructure/kubernetes/lightweight/demo
-dir=infrastructure/kubernetes/lightweight
-ns=predictive-autoscaling
-bash "$demo/demo.sh" fixed
-sed 's/value: "90s"/value: "45s"/' "$dir/load.yaml" | kubectl apply -f -
-kubectl -n "$ns" wait --for=condition=complete job/hello-smoke --timeout=95s
-kubectl -n "$ns" logs job/hello-smoke
-proxy="/api/v1/namespaces/$ns/services"
-kubectl get --raw "$proxy/prediction-service:8090/proxy/health" | jq -e .healthy
-kubectl get --raw "$proxy/prediction-service:8090/proxy/predict" |
-  jq -e 'select(.metrics_fresh and .prediction_available) |
-    {current_request_rate_rps, predicted_request_rate_rps, target_forecast_timestamp}'
-kubectl get --raw "$proxy/prometheus:9090/proxy/api/v1/query?query=up%7Bjob%3D%22order-service%22%7D" |
-  jq '.data.result[] | {pod: .metric.pod, up: .value[1]}'
-kubectl -n "$ns" delete job,configmap hello-smoke
-
-bash "$demo/demo.sh" reactive
-kubectl -n "$ns" get hpa order-service
-kubectl -n "$ns" get --raw /api/v1/namespaces/"$ns"/services/prediction-service:8090/proxy/status |
-  jq '.scaling | {operating_mode, mode, ready_replicas}'
-
-# receipt is a real local run directory from qualification or the stability rehearsal
-safe=$(jq -er .verified_rps "$receipt/capacity.json")
-bash "$demo/demo.sh" predictive "$receipt"
-python3 "$demo/soak.py" "rehearsal/$(date -u +%Y%m%dT%H%M%SZ)-live" \
-  --capacity "$safe" --minutes 5 --mode PREDICTIVE --load-only
-bash "$demo/demo.sh" clean-load
-bash "$demo/demo.sh" fixed
-bash "$demo/demo.sh" grafana-off
-```
-
-Allow the warm-up and readiness time measured during rehearsal. If scaling misses the 11:15 transition to the results segment, use the recorded fallback. If a mode transition fails, stop the active Job with `bash "$demo/demo.sh" stop-load`, inspect the [troubleshooting guide](TROUBLESHOOTING.md), and select FIXED if possible. Leave K3s running if it serves other work. On the dedicated demo context only, `bash "$demo/demo.sh" cleanup` removes the demo Deployments, Services and ConfigMaps by name. The namespace, PostgreSQL resources, secrets and persistent volumes are retained. Stop port-forwards with Ctrl+C.
+Use the [guided 15-minute sequence](15_MINUTE_DEMO.md) and [pre-demo checklist](DEMO_CHECKLIST.md). They cover prequalification, dashboard forwarding, receipt-gated load, successful and interrupted cleanup, and the recorded fallback.
 
 ## Recorded-results fallback
 

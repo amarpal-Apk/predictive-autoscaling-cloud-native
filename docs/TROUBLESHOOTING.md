@@ -30,3 +30,18 @@ Use the [recorded fallback](DEMO_GUIDE.md#recorded-results-fallback) when local 
 
 - **A completed scan fails CI.** Open the image-security artifact and check `security-summary.json` for the policy result. The raw reports retain all findings. A critical or high match fails policy even when the scanner finishes successfully.
 - **The hosted stability job fails.** Inspect its `exit-status.txt`, `soak/review.json`, `warnings.json` and `stop.log` in the Kind artifact. A missing review can indicate a failure before or during load collection. The latest [Step 21 record](STEP_21_VALIDATION.md) links the actual run and evidence.
+
+## Presentation recovery
+
+| Symptom | Action |
+| --- | --- |
+| Internet unavailable or Actions artifact expired | Use the offline copy of the verified archive and receipt. If it was never staged, use the recorded fallback. Rebuilding from an authorized revision is a separate pre-demo task and produces new identities that require validation. |
+| Images missing or mismatched | Import the verified bundle into the local K3s containerd namespace and rerun the image identity and preflight checks. |
+| Context mismatch | Inspect `kubectl config get-contexts`. Select the dedicated kubeconfig and exact context. Leave any unowned namespace untouched. |
+| Metrics Server unavailable | Inspect `kubectl -n kube-system rollout status deploy/metrics-server` and `kubectl get apiservice v1beta1.metrics.k8s.io`. Restore the packaged K3s Metrics Server before continuing. |
+| Prometheus stale or forecast absent | Inspect Prometheus targets, Ready pods and predictor health. Wait for consecutive fresh samples. Use the recorded fallback if the forecast still fails. |
+| Capacity receipt rejected | Requalify on the same node with the running image. Leave predictive writes disabled until qualification passes. |
+| Slow K3s or pod readiness | Inspect `kubectl describe node`, rollout status and pod events. Budget the full measured readiness delay. |
+| CPU throttling or resource pressure | Check `kubectl top pods`, node conditions and available Windows/WSL memory. Pause competing workloads with their normal controls. Leave the frozen limits in place. |
+| Dashboard port-forward failed | Run `scripts/demo.sh html` again in a dedicated terminal after checking that port 8090 is free and the Service endpoints are Ready. Continue with console evidence or recorded fallback while the browser is unavailable. |
+| Interrupted or failed workload | Inspect the presentation `exit-status.txt`, `live-load.log` and `recovery.log`. If recovery could not reach Kubernetes, restore access and run `scripts/stop.sh` before proceeding. |

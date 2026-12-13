@@ -8,6 +8,10 @@ The [release follow-up](FINAL_AUDIT_REPORT.md#pr-19-follow-up) records the HPA w
 
 Hosted reactive verification passed on the patched image with a real 1→2→1 HPA transition, zero failed requests or dropped iterations across 18,053 requests, and a successful qualification-receipt handoff to PREDICTIVE and back to FIXED. Local capacity, stability and rehearsal remain unverified. PR #19 remains draft pending release blocker disposition. [Hosted verification](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159)
 
+## Step 22 guided presentation
+
+The [guided sequence](15_MINUTE_DEMO.md) passed its [hosted presentation and browser checks](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49100149747) using the exact Step 21 images. Live predictive scale-up and scale-down, interruption recovery to FIXED, and the failure-path checks are recorded. The replacement laptop still needs qualification, stability and a timed walkthrough. Step 23 awaits review.
+
 ## Step 21 clean-runner validation
 
 The [Step 21 validation](STEP_21_VALIDATION.md) passed all seven hosted CI jobs. Both hardened application images passed the image severity policy with zero scan findings. The same bundle passed clean deployment, regression, both autoscaling policies, dashboards and the continuous 30-minute predictive soak. The replacement laptop still needs independent review, image import, node-specific qualification, stability and rehearsal. PR #19 remains draft.

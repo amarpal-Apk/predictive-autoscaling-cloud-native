@@ -4,6 +4,7 @@ This project studies predictive autoscaling for a Java 17/Spring Boot Order Serv
 
 ## Demo and research
 
+- [Guided 15-minute demonstration](docs/15_MINUTE_DEMO.md) and [operator checklist](docs/DEMO_CHECKLIST.md)
 - [Step 21 clean-runner validation and container hardening](docs/STEP_21_VALIDATION.md)
 - [Portable deployment quick start](docs/QUICK_START.md) and [fresh-machine deployment guide](docs/DEPLOYMENT_GUIDE.md)
 - [Windows/WSL2 preflight, local rehearsal and 15-minute sequence](docs/DEMO_GUIDE.md)
