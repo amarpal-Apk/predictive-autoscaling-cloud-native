@@ -1,0 +1,615 @@
+{
+  "source": "GitHub Global Security Advisories, exact Maven packages",
+  "jar_sha256": "143ee5b43493074f8c40d1bea617d87e65ffbd247c9e3657a8c9ba3922b412e2",
+  "libraries": [
+    {
+      "jar": "HdrHistogram-2.2.2.jar",
+      "package": "org.hdrhistogram:HdrHistogram",
+      "version": "2.2.2",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "HikariCP-7.0.2.jar",
+      "package": "com.zaxxer:HikariCP",
+      "version": "7.0.2",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "LatencyUtils-2.0.3.jar",
+      "package": "org.latencyutils:LatencyUtils",
+      "version": "2.0.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "angus-activation-2.0.3.jar",
+      "package": "org.eclipse.angus:angus-activation",
+      "version": "2.0.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "antlr4-runtime-4.13.2.jar",
+      "package": "org.antlr:antlr4-runtime",
+      "version": "4.13.2",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "aspectjweaver-1.9.27.jar",
+      "package": "org.aspectj:aspectjweaver",
+      "version": "1.9.27",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "byte-buddy-1.17.8.jar",
+      "package": "net.bytebuddy:byte-buddy",
+      "version": "1.17.8",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "checker-qual-3.55.1.jar",
+      "package": "org.checkerframework:checker-qual",
+      "version": "3.55.1",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "classmate-1.7.3.jar",
+      "package": "com.fasterxml:classmate",
+      "version": "1.7.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "commons-logging-1.3.6.jar",
+      "package": "commons-logging:commons-logging",
+      "version": "1.3.6",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "hibernate-core-7.2.25.Final.jar",
+      "package": "org.hibernate.orm:hibernate-core",
+      "version": "7.2.25.Final",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "hibernate-models-1.0.1.jar",
+      "package": "org.hibernate.models:hibernate-models",
+      "version": "1.0.1",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "hibernate-validator-9.0.3.Final.jar",
+      "package": "org.hibernate.validator:hibernate-validator",
+      "version": "9.0.3.Final",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "istack-commons-runtime-4.1.2.jar",
+      "package": "com.sun.istack:istack-commons-runtime",
+      "version": "4.1.2",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jackson-annotations-2.21.jar",
+      "package": "com.fasterxml.jackson.core:jackson-annotations",
+      "version": "2.21",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jackson-core-3.1.8.jar",
+      "package": "tools.jackson.core:jackson-core",
+      "version": "3.1.8",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jackson-databind-3.1.8.jar",
+      "package": "tools.jackson.core:jackson-databind",
+      "version": "3.1.8",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jakarta.activation-api-2.1.4.jar",
+      "package": "jakarta.activation:jakarta.activation-api",
+      "version": "2.1.4",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jakarta.annotation-api-3.0.0.jar",
+      "package": "jakarta.annotation:jakarta.annotation-api",
+      "version": "3.0.0",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jakarta.inject-api-2.0.1.jar",
+      "package": "jakarta.inject:jakarta.inject-api",
+      "version": "2.0.1",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jakarta.persistence-api-3.2.0.jar",
+      "package": "jakarta.persistence:jakarta.persistence-api",
+      "version": "3.2.0",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jakarta.transaction-api-2.0.1.jar",
+      "package": "jakarta.transaction:jakarta.transaction-api",
+      "version": "2.0.1",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jakarta.validation-api-3.1.1.jar",
+      "package": "jakarta.validation:jakarta.validation-api",
+      "version": "3.1.1",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jakarta.xml.bind-api-4.0.5.jar",
+      "package": "jakarta.xml.bind:jakarta.xml.bind-api",
+      "version": "4.0.5",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jaxb-core-4.0.9.jar",
+      "package": "org.glassfish.jaxb:jaxb-core",
+      "version": "4.0.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jaxb-runtime-4.0.9.jar",
+      "package": "org.glassfish.jaxb:jaxb-runtime",
+      "version": "4.0.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jboss-logging-3.6.3.Final.jar",
+      "package": "org.jboss.logging:jboss-logging",
+      "version": "3.6.3.Final",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jspecify-1.0.1.jar",
+      "package": "org.jspecify:jspecify",
+      "version": "1.0.1",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "jul-to-slf4j-2.0.20.jar",
+      "package": "org.slf4j:jul-to-slf4j",
+      "version": "2.0.20",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "log4j-api-2.25.5.jar",
+      "package": "org.apache.logging.log4j:log4j-api",
+      "version": "2.25.5",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "log4j-to-slf4j-2.25.5.jar",
+      "package": "org.apache.logging.log4j:log4j-to-slf4j",
+      "version": "2.25.5",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "logback-classic-1.5.38.jar",
+      "package": "ch.qos.logback:logback-classic",
+      "version": "1.5.38",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "logback-core-1.5.38.jar",
+      "package": "ch.qos.logback:logback-core",
+      "version": "1.5.38",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "micrometer-commons-1.16.9.jar",
+      "package": "io.micrometer:micrometer-commons",
+      "version": "1.16.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "micrometer-core-1.16.9.jar",
+      "package": "io.micrometer:micrometer-core",
+      "version": "1.16.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "micrometer-jakarta9-1.16.9.jar",
+      "package": "io.micrometer:micrometer-jakarta9",
+      "version": "1.16.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "micrometer-observation-1.16.9.jar",
+      "package": "io.micrometer:micrometer-observation",
+      "version": "1.16.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "micrometer-registry-prometheus-1.16.9.jar",
+      "package": "io.micrometer:micrometer-registry-prometheus",
+      "version": "1.16.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "postgresql-42.7.14.jar",
+      "package": "org.postgresql:postgresql",
+      "version": "42.7.14",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "prometheus-metrics-config-1.4.3.jar",
+      "package": "io.prometheus:prometheus-metrics-config",
+      "version": "1.4.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "prometheus-metrics-core-1.4.3.jar",
+      "package": "io.prometheus:prometheus-metrics-core",
+      "version": "1.4.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "prometheus-metrics-exposition-formats-1.4.3.jar",
+      "package": "io.prometheus:prometheus-metrics-exposition-formats",
+      "version": "1.4.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "prometheus-metrics-exposition-textformats-1.4.3.jar",
+      "package": "io.prometheus:prometheus-metrics-exposition-textformats",
+      "version": "1.4.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "prometheus-metrics-model-1.4.3.jar",
+      "package": "io.prometheus:prometheus-metrics-model",
+      "version": "1.4.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "prometheus-metrics-tracer-common-1.4.3.jar",
+      "package": "io.prometheus:prometheus-metrics-tracer-common",
+      "version": "1.4.3",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "slf4j-api-2.0.20.jar",
+      "package": "org.slf4j:slf4j-api",
+      "version": "2.0.20",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "snakeyaml-2.5.jar",
+      "package": "org.yaml:snakeyaml",
+      "version": "2.5",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-aop-7.0.11.jar",
+      "package": "org.springframework:spring-aop",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-aspects-7.0.11.jar",
+      "package": "org.springframework:spring-aspects",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-beans-7.0.11.jar",
+      "package": "org.springframework:spring-beans",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-actuator-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-actuator",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-actuator-autoconfigure-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-actuator-autoconfigure",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-autoconfigure-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-autoconfigure",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-data-commons-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-data-commons",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-data-jpa-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-data-jpa",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-health-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-health",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-hibernate-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-hibernate",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-http-converter-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-http-converter",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-jackson-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-jackson",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-jarmode-tools-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-jarmode-tools",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-jdbc-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-jdbc",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-jpa-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-jpa",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-micrometer-metrics-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-micrometer-metrics",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-micrometer-observation-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-micrometer-observation",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-persistence-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-persistence",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-servlet-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-servlet",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-sql-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-sql",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-tomcat-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-tomcat",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-transaction-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-transaction",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-validation-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-validation",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-web-server-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-web-server",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-boot-webmvc-4.0.10.jar",
+      "package": "org.springframework.boot:spring-boot-webmvc",
+      "version": "4.0.10",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-context-7.0.11.jar",
+      "package": "org.springframework:spring-context",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-core-7.0.11.jar",
+      "package": "org.springframework:spring-core",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-data-commons-4.0.9.jar",
+      "package": "org.springframework.data:spring-data-commons",
+      "version": "4.0.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-data-jpa-4.0.9.jar",
+      "package": "org.springframework.data:spring-data-jpa",
+      "version": "4.0.9",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-expression-7.0.11.jar",
+      "package": "org.springframework:spring-expression",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-jdbc-7.0.11.jar",
+      "package": "org.springframework:spring-jdbc",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-orm-7.0.11.jar",
+      "package": "org.springframework:spring-orm",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-tx-7.0.11.jar",
+      "package": "org.springframework:spring-tx",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-web-7.0.11.jar",
+      "package": "org.springframework:spring-web",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "spring-webmvc-7.0.11.jar",
+      "package": "org.springframework:spring-webmvc",
+      "version": "7.0.11",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "tomcat-embed-core-11.0.27.jar",
+      "package": "org.apache.tomcat.embed:tomcat-embed-core",
+      "version": "11.0.27",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "tomcat-embed-el-11.0.27.jar",
+      "package": "org.apache.tomcat.embed:tomcat-embed-el",
+      "version": "11.0.27",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "tomcat-embed-websocket-11.0.27.jar",
+      "package": "org.apache.tomcat.embed:tomcat-embed-websocket",
+      "version": "11.0.27",
+      "findings": [],
+      "unparsed_ranges": []
+    },
+    {
+      "jar": "txw2-4.0.9.jar",
+      "package": "org.glassfish.jaxb:txw2",
+      "version": "4.0.9",
+      "findings": [],
+      "unparsed_ranges": []
+    }
+  ]
+}

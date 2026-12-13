@@ -17,3 +17,11 @@
 
 - Target laptop qualification, 30-minute stability and 15-minute live rehearsal have no recorded result.
 - The patched Maven application JAR no longer matched the 20 baseline high advisories. The two critical Spring Web MVC advisories remain open. See the [dependency triage](DEPENDENCY_ADVISORY_TRIAGE.md) for reachability, fixes and scan limits.
+
+## Step 20 Spring MVC closure
+
+| Item | Disposition | Evidence |
+| --- | --- | --- |
+| CVE-2026-47890 and CVE-2026-47884 | **FIXED IN THE BOOT 4 BUILD** | The executable JAR contains Spring MVC 7.0.11, beyond both affected ranges. The prior images remain affected by version. [Current advisory disposition](DEPENDENCY_ADVISORY_TRIAGE.md#step-20-disposition--2026-12-13) |
+| Demo isolation | **VERIFIED IN SOURCE AND HOSTED CHECKS** | ClusterIP Services, loopback helper bindings, scoped scaling authority and explicit database secrets remain in place. Grafana uses demo-only anonymous access. |
+| Broader hardening and physical rehearsal | **OPEN** | Existing manifests have no enforced restricted Pod Security profile or traffic isolation policy. Laptop capacity, stability and rehearsal require the replacement laptop. No residual risk acceptance has been granted. |

@@ -1,6 +1,8 @@
 # Prebuilt container handoff
 
-Use these application images only in an isolated local demonstration environment until security remediation or formal risk acceptance. Keep Kubernetes services internal and dashboard forwarding on loopback. The patched Order Service still contains Spring Web MVC 6.2.19 and matches two critical advisories, CVE-2026-47890 (GHSA-j9f9-w8pj-32f8) and CVE-2026-47884 (GHSA-pc63-qcmh-9cmg). See the [dependency advisory report](DEPENDENCY_ADVISORY_TRIAGE.md).
+Use the [Step 20 remediation bundle](#step-20-spring-mvc-remediation-bundle) for new isolated demo qualification. Earlier bundles below are retained as historical evidence.
+
+Use these application images only in an isolated local demonstration environment until security remediation or formal risk acceptance. Keep Kubernetes services internal and dashboard forwarding on loopback. The earlier Step 17 and Step 19 Order Service contains Spring Web MVC 6.2.19 and matches two critical advisories, CVE-2026-47890 (GHSA-j9f9-w8pj-32f8) and CVE-2026-47884 (GHSA-pc63-qcmh-9cmg). See the [dependency advisory report](DEPENDENCY_ADVISORY_TRIAGE.md).
 
 ## Validated release bundle
 
@@ -155,3 +157,32 @@ gh release create "$version" --repo amarpal-Apk/predictive-autoscaling-cloud-nat
 ```
 
 For private or draft assets use `gh auth login` with authorized repository access, then `gh release download "$version" --repo amarpal-Apk/predictive-autoscaling-cloud-native --dir "$bundle_dir"`. Offline, copy those five files from the trusted source, verify the inner archive SHA256, and follow the containerd import and receipt checks above. For a release download, start at the inner archive check because the files are individual release assets. Keep the tested source commit and bundle identity together in the rehearsal evidence.
+
+## Step 20 Spring MVC remediation bundle
+
+The [Step 20 workflow](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49080878721) built `lightweight-images-49080878721-1` at source `59917559294d4b111440d3b50bd30057534ebd9c`. For review or isolated demo qualification, use [artifact 16662431447](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49080878721/artifacts/16662431447). GitHub lists expiration at **2027-03-13 07:15:53 UTC**. The ZIP digest recorded by GitHub is `sha256:80df48df126519f0f764712c19a60149e8b2e57db86e5ee995d4f0c7b855248f`. The inner archive SHA256, verified by the scan job, is `6827e2161209efa0906cf0e01362b8e2daee6d309c4e5ab7d401defe313b13cd`.
+
+| Runtime alias | Platform | Configuration ID |
+| --- | --- | --- |
+| `order-service:lightweight` | `linux/amd64` | `sha256:c69e29cd2b390919b92483d0f1482305d91aafbc2ad844ac2c18fa30909d96e7` |
+| `prediction-service:lightweight` | `linux/amd64` | `sha256:1811770c20da557c6f94bcdcb3fc170c808f2a4050b13be69749233b0c8de159` |
+
+Both also carry the `git-59917559294d4b111440d3b50bd30057534ebd9c` tag inside the bundle. Use the download and import commands below on a dedicated K3s node. Pass this bundle's absolute `lightweight-images.ids` path as `DEMO_IMAGE_RECEIPT`. Requalify single-replica capacity, repeat the 30-minute stability gate and rehearse on the target laptop with the new Order Service image. Existing node/image receipts and research bundles retain their original identities.
+
+```bash
+(
+  set -euo pipefail
+  bundle_dir="$HOME/demo-images/49080878721-1"
+  mkdir -p "$bundle_dir"
+  gh run download 49080878721 --repo amarpal-Apk/predictive-autoscaling-cloud-native \
+    --name lightweight-images-49080878721-1 --dir "$bundle_dir"
+  cd "$bundle_dir"
+  test "$(cat lightweight-images.commit)" = 59917559294d4b111440d3b50bd30057534ebd9c
+  printf '%s  %s\n' 6827e2161209efa0906cf0e01362b8e2daee6d309c4e5ab7d401defe313b13cd \
+    lightweight-images.tar.gz | sha256sum -c
+  gzip -dc lightweight-images.tar.gz | sudo k3s ctr -n k8s.io images import -
+)
+export DEMO_IMAGE_RECEIPT="$HOME/demo-images/49080878721-1/lightweight-images.ids"
+```
+
+This image updates Spring MVC to 7.0.11 and fixes CVE-2026-47890 and CVE-2026-47884. The scan recorded six distinct high-severity Alpine CVEs in Order Service. Keep this bundle isolated while those findings and operational hardening remain open. The earlier Step 17 and Step 19 artifacts still contain affected Spring MVC versions. [Advisory disposition](DEPENDENCY_ADVISORY_TRIAGE.md#step-20-disposition--2026-12-13) · [Image scan and receipts](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49080878721/artifacts/16662451593)
