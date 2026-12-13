@@ -1,0 +1,12 @@
+flowchart TB
+    A["Read replica state and telemetry"] --> B{"Fresh and sufficiently ready?"}
+    B -->|No| C["Hold and publish reason"]
+    B -->|Yes| D["Use larger of current and predicted rate when forecast exists"]
+    D --> E["Compare with qualified effective capacity"]
+    E --> F{"Replica change needed?"}
+    F -->|No| C
+    F -->|Yes| G["Check cooldown and apply downscale confirmation when needed"]
+    G --> H{"Authorized predictive write?"}
+    H -->|No| C
+    H -->|Yes| I["Update named Deployment scale subresource"]
+    I --> J["Record outcome and reconcile observed state"]

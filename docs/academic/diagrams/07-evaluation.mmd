@@ -1,0 +1,8 @@
+flowchart LR
+    A["Four k6 arrival patterns"] --> B["Two hosted runner blocks per pattern"]
+    B --> C["Requalify capacity and freeze inputs"]
+    C --> D["Run FIXED, REACTIVE and PREDICTIVE"]
+    D --> E["Archive k6, telemetry, forecasts and pod timing"]
+    E --> F["Pair modes within each block"]
+    F --> G["Compare latency, replica-seconds, CPU and memory"]
+    E --> H["Score forecasts at their exact target time"]

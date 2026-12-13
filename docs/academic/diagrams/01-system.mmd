@@ -1,0 +1,12 @@
+flowchart LR
+    K["k6 workload"] --> S["Kubernetes Service"]
+    S --> O["Spring Boot Order Service"]
+    O --> DB[("PostgreSQL in full profile")]
+    O --> P["Prometheus"]
+    P --> F["Python predictor and controller"]
+    P --> G["Optional Grafana"]
+    F --> UI["Native HTML dashboard"]
+    M["Metrics Server"] --> H["Kubernetes HPA"]
+    H -->|"REACTIVE only"| D["Order Service scale subresource"]
+    F -->|"PREDICTIVE only"| D
+    D --> O

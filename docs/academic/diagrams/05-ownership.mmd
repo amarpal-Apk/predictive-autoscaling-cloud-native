@@ -1,0 +1,9 @@
+flowchart LR
+    C["Serialized mode transition"] --> R["Revoke old writer and verify HPA state"]
+    R --> F["FIXED: one replica and no automatic writer"]
+    R --> H["REACTIVE: CPU HPA owns scale"]
+    R --> P["PREDICTIVE: validate node and image receipt"]
+    P --> W["Grant predictor update on Order Service scale only"]
+    H --> A["Order Service replicas"]
+    W --> A
+    F --> A
