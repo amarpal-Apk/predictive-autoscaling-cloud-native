@@ -139,3 +139,38 @@ jobs:
           if [[ -x "$(go env GOPATH)/bin/kind" ]]; then
             "$(go env GOPATH)/bin/kind" delete cluster --name lightweight
           fi
+  image-security:
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.images.outputs.artifact }}
+          path: ${{ runner.temp }}/images
+      - name: Scan the two exact tested application images
+        run: |
+          cd "$RUNNER_TEMP/images"
+          sha256sum -c lightweight-images.sha256
+          docker load -i lightweight-images.tar.gz
+          mkdir -p "$RUNNER_TEMP/image-security"
+          cp lightweight-images.ids lightweight-images.sha256 lightweight-images.commit "$RUNNER_TEMP/image-security"
+          while read -r tag expected; do
+            test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$expected"
+            docker save -o "$RUNNER_TEMP/images/${tag%:*}.tar" "$tag"
+            docker run --rm \
+              -v "$RUNNER_TEMP/images:/images:ro" \
+              -v "$RUNNER_TEMP/image-security:/reports" \
+              aquasec/trivy@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c \
+              --cache-dir /reports/cache image --scanners vuln \
+              --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+              --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
+              --format json --output "/reports/${tag%:*}.json" --input "/images/${tag%:*}.tar"
+          done < lightweight-images.ids
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lightweight-image-security-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/image-security/*.json
+            ${{ runner.temp }}/image-security/lightweight-images.*
