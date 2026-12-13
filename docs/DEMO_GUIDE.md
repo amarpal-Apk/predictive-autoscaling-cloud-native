@@ -54,31 +54,17 @@ kubectl -n kube-system set resources deploy/metrics-server -c metrics-server \
 kubectl -n kube-system rollout status deploy/metrics-server --timeout=120s
 ```
 
-Download and unzip the [commit-tagged, checksum-verified research images](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/48958992647/artifacts/16610645567) into `$HOME/demo-images` on WSL while the artifact is available. The release keeps the application build inputs unchanged. The images include the tags expected by the manifests. If the download expired, use the newest successful Lightweight Kubernetes image artifact as documented in the [deployment guide](../infrastructure/kubernetes/lightweight/README.md#deploy-prebuilt-images). Record the source run and image IDs at rehearsal. Perform image builds and ML training remotely.
+Follow the [prebuilt container handoff](CONTAINER_IMAGES.md) to download, verify and import the patched application images, deploy them, and check the running pod identities. The archived research images are evidence for their original experiments. Use the patched bundle for this rehearsal.
 
-```bash
-(cd "$HOME/demo-images" && sha256sum -c images.sha256)
-gzip -dc "$HOME/demo-images/images.tar.gz" | sudo k3s ctr images import -
-sudo k3s ctr images list | grep -E 'order-service:lightweight|prediction-service:lightweight'
-sudo k3s ctr images pull docker.io/prom/prometheus:v3.5.0
-sudo k3s ctr images pull docker.io/grafana/k6:0.57.0
-# Optional technical dashboard image
-sudo k3s ctr images pull docker.io/grafana/grafana:12.1.1
-```
-
-From the repository root in WSL:
+From the repository root in WSL, with the kubeconfig exported above:
 
 ```bash
 demo=infrastructure/kubernetes/lightweight/demo
 bash "$demo/demo.sh" resources
-bash "$demo/demo.sh" deploy
-bash "$demo/demo.sh" preflight
-# If reusing an existing dedicated demo stack after importing newer aliases:
-kubectl -n predictive-autoscaling rollout restart deploy/order-service deploy/prediction-service
 bash "$demo/demo.sh" preflight
 ```
 
-Use `rollout restart` only after an image update. The preflight checks the single node, Metrics API, image IDs, health probes, exact Hello World body, Prometheus pod targets, predictor model and dashboard route. Before the session, additionally confirm fresh forecasts under load and pass the local capacity and stability checks.
+Preflight checks node and Metrics API readiness, the demo profile, frozen limits, pod readiness, Hello World, Prometheus targets, the model and the dashboard route. The separate identity check in the handoff verifies the exact release digests. Continue with local capacity qualification and the stability checks below.
 
 ## Laptop qualification and 30-minute stability rehearsal
 

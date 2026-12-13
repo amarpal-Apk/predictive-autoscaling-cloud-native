@@ -1,0 +1,118 @@
+# Prebuilt container handoff
+
+Use these application images only in an isolated local demonstration environment until security remediation or formal risk acceptance. Keep Kubernetes services internal and dashboard forwarding on loopback. The patched Order Service still contains Spring Web MVC 6.2.19 and matches two critical advisories, CVE-2026-47890 (GHSA-j9f9-w8pj-32f8) and CVE-2026-47884 (GHSA-pc63-qcmh-9cmg). See the [dependency advisory report](DEPENDENCY_ADVISORY_TRIAGE.md).
+
+## Validated release bundle
+
+The [Lightweight Kubernetes run 49066634159](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159), attempt 1, passed image build, reactive, regression and dashboard at source commit `9837912e3e098943edd6b6014f6b25bcec8c70eb`. Its [release artifact](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159/artifacts/16655962407) is `lightweight-images-49066634159-1`, ID `16655962407`. GitHub reports it active as of 2026-12-13 and expiring at **2027-03-13 04:26:52 UTC**.
+
+GitHub ZIP SHA256 is `805d0d586f409eb9fb1dc215522b9558221db4d23188d07efb258992b6f1865e`. The inner `lightweight-images.tar.gz` SHA256 is `08d6e549ac353fe35df191569aa6071d8581e2c6058b39b50030e65c13de7f61`. The ZIP supplies `lightweight-images.tar.gz`, `lightweight-images.sha256` and `lightweight-images.ids`. The archived research bundles preserve the original experimental images.
+
+Both checksums returned `OK` in a separate [hosted artifact verification job](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49068849484/job/150937448736). It downloaded the original artifact, hashed both image configs, verified the contents and imported the archive into containerd's `k8s.io` namespace.
+
+| Local tag | Platform | Configuration ID | Imported OCI manifest digest |
+| --- | --- | --- | --- |
+| `order-service:lightweight` | `linux/amd64` | `sha256:1c6a1987f43bef6d0ac4ed4f26c4866546ad57cfd80d0f2be9bce0a556797aa6` | `sha256:ab156f1d54c00039a54fdd823f8cae3f870478aba75c906623dca02dde989038` |
+| `prediction-service:lightweight` | `linux/amd64` | `sha256:8454a9b27c4afc4be20c452945982731d3267c1b0fda04d5201d25a4301d721e` | `sha256:bf55ff33effacec6240ac1193219a7d7d4cd85ece8b5d3ae866d613614f10719` |
+
+The Order Service JAR ships Spring Boot **3.5.16**, Spring Web MVC **6.2.19**, Jackson Core and Databind **2.21.7**, PostgreSQL JDBC **42.7.12** and Tomcat Embed Core **10.1.59**. The historical Boot 3.5.0 library was absent. The predictor's `/app/model.json` matched the [existing trained model](../experiments/results/hello-linear-20261211T111143Z/model.json) byte-for-byte. Its SHA256 is `247374aa495074d4753907a533650f6fc9b0b47852be03c533ae0da4dccbed15`.
+
+## Download, verify and import
+
+Sign in to GitHub and download the release ZIP from the artifact link above. Move it onto the WSL filesystem. For example, from PowerShell after a browser download:
+
+```powershell
+wsl --list --verbose
+$distro = 'Ubuntu' # Use your distribution's exact name.
+wsl -d $distro -- bash -lc 'mkdir -p ~/demo-images/49066634159-1'
+$destination = (wsl -d $distro -- bash -lc 'wslpath -w ~/demo-images/49066634159-1').Trim()
+Copy-Item "$env:USERPROFILE\Downloads\lightweight-images-49066634159-1.zip" $destination
+wsl -d $distro
+```
+
+Alternatively, download the original ZIP directly in WSL using authenticated GitHub CLI:
+
+```bash
+mkdir -p "$HOME/demo-images/49066634159-1"
+cd "$HOME/demo-images/49066634159-1"
+gh auth status
+gh api repos/amarpal-Apk/predictive-autoscaling-cloud-native/actions/artifacts/16655962407/zip \
+  > lightweight-images-49066634159-1.zip
+```
+
+In WSL after starting K3s, run:
+
+```bash
+(
+  set -euo pipefail
+  cd "$HOME/demo-images/49066634159-1"
+  printf '%s  %s\n' \
+    805d0d586f409eb9fb1dc215522b9558221db4d23188d07efb258992b6f1865e \
+    lightweight-images-49066634159-1.zip | sha256sum -c
+  unzip -o lightweight-images-49066634159-1.zip
+  sha256sum -c lightweight-images.sha256
+  gzip -dc lightweight-images.tar.gz | sudo k3s ctr -n k8s.io images import -
+  while read -r tag expected; do
+    ref="docker.io/library/$tag"
+    actual=$(sudo k3s crictl inspecti "$ref" | jq -er '.status.id')
+    test "$actual" = "$expected"
+    printf '%s %s\n' "$ref" "$actual"
+  done < lightweight-images.ids
+)
+```
+
+Prometheus, k6 and optional Grafana use public versioned images. If preparing for limited demo-day connectivity, pull them after starting K3s:
+
+```bash
+sudo k3s ctr -n k8s.io images pull docker.io/prom/prometheus:v3.5.0
+sudo k3s ctr -n k8s.io images pull docker.io/grafana/k6:0.57.0
+sudo k3s ctr -n k8s.io images pull docker.io/grafana/grafana:12.1.1 # Optional
+```
+
+## Deploy and confirm the running images
+
+Use the PR #19 checkout and your dedicated demo kubeconfig as documented in the [demo guide](DEMO_GUIDE.md). Both Deployments use local `:lightweight` aliases with `IfNotPresent`. From the repo root:
+
+```bash
+demo=infrastructure/kubernetes/lightweight/demo
+bash "$demo/demo.sh" deploy
+# Run this restart only when replacing an older bundle in an existing demo stack.
+# kubectl -n predictive-autoscaling rollout restart deploy/order-service deploy/prediction-service
+```
+
+Compare each Deployment reference and each Ready pod's image against the verified receipt:
+
+```bash
+(
+  set -euo pipefail
+  namespace=predictive-autoscaling
+  cd "$HOME/demo-images/49066634159-1"
+  while read -r tag expected; do
+    deployment=${tag%:*}
+    kubectl -n "$namespace" rollout status "deploy/$deployment" --timeout=180s
+    kubectl -n "$namespace" get "deploy/$deployment" -o json |
+      jq -e --arg tag "$tag" '.spec.template.spec.containers | any(.image == $tag and .imagePullPolicy == "IfNotPresent")'
+    kubectl -n "$namespace" get pods -l "app=$deployment" -o json |
+      jq -er --arg name "$deployment" '
+        [.items[] | select(.metadata.deletionTimestamp == null)] |
+        select(length > 0) |
+        map([.status.containerStatuses[]? | select(.name == $name)]) |
+        select(all(.[]; length == 1 and .[0].ready and .[0].imageID != "")) |
+        .[][0].imageID' |
+      while read -r runtime_ref; do
+        runtime_ref=${runtime_ref#*://}
+        actual=$(sudo k3s crictl inspecti "$runtime_ref" | jq -er '.status.id')
+        test "$actual" = "$expected"
+        printf '%s %s\n' "$deployment" "$actual"
+      done
+  done < lightweight-images.ids
+)
+```
+
+The receipt uses image **configuration IDs**. Containerd image listings and Kubernetes status can display **manifest digests** instead. Resolving the runtime reference through CRI lets you compare configuration IDs.
+
+## If the artifact expires
+
+Rerun the original [Lightweight Kubernetes workflow](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159) at its tested revision. An authorized repo operator can use `gh run rerun 49066634159 --repo amarpal-Apk/predictive-autoscaling-cloud-native` while reruns are available. After GitHub's rerun window closes, create a temporary remote verification branch at the full source SHA above and dispatch `.github/workflows/lightweight-kubernetes.yml` on that ref. Require a successful full run and record the regenerated bundle's new artifact ID, ZIP and archive SHA256 values and image IDs before use. A rebuild can produce different digests. The laptop only imports prebuilt images.
+
+The hosted checks do not qualify laptop capacity or demo stability. Continue with Step 18 environment setup, the local capacity gate, the 30-minute stability run and the timed 15-minute rehearsal.
