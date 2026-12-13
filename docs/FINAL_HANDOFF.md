@@ -10,7 +10,7 @@ This is the operating guide for the isolated M.Tech demonstration. The [release 
 | RAM | On WSL2, at least 4 GiB allocated and 1.5 GiB available inside Linux after boot. Check Windows headroom separately. | Host with 16 GiB physical RAM or more, initially allocate 6 GiB to WSL2 |
 | Disk | Keep 5 GiB free in the checkout filesystem and inspect the K3s data volume separately | At least 15 GiB free on the disk holding WSL and K3s |
 
-These are planning and preflight thresholds. The actual laptop must pass qualification. Avoid concurrent Docker Desktop Kubernetes and Compose loads during the demo. Leave existing volumes and databases intact. Use Ubuntu with systemd and cgroup v2, or Ubuntu on Windows 11 WSL2. Check `wsl --version` and `wsl -l -v` in PowerShell. Check `systemctl is-system-running` and `stat -fc %T /sys/fs/cgroup` in Ubuntu. Install missing Git, curl, jq, Python 3, unzip and kubectl through the approved package sources. Bash, GNU Coreutils and util-linux provide the standard script tools.
+These are planning and preflight thresholds. The actual laptop must pass qualification. Avoid concurrent Docker Desktop Kubernetes and Compose loads during the demo. Leave existing volumes and databases intact. Use Ubuntu with systemd and cgroup v2, or Ubuntu on Windows 11 WSL2. Check `wsl --version` and `wsl -l -v` in PowerShell. Check `systemctl is-system-running` and `stat -fc %T /sys/fs/cgroup` in Ubuntu. Install missing Git, GitHub CLI (gh), curl, jq, Python 3, unzip and kubectl through the approved package sources. Bash, GNU Coreutils and util-linux provide the standard script tools.
 
 ## 2. Checkout and establish a dedicated single node
 
@@ -20,13 +20,42 @@ cd predictive-autoscaling-cloud-native
 git switch --detach d6392b43fb2fba7e4e0a91815bf82e099b96491e
 ```
 
-This pin includes the tested guided scripts and the initial release manifest. An approved final release may supply the matching owner-created tag described below. For a fresh dedicated server, use the [pinned K3s installation instructions](DEMO_GUIDE.md#prepare-the-laptop-before-the-session). Disable Traefik and ServiceLB, retain packaged Metrics Server, and verify the [official K3s release](https://github.com/k3s-io/k3s/releases/tag/v1.35.11%2Bk3s1). Inspect an existing K3s cluster before any changes. Use a dedicated context with one Ready node and an available Metrics API. Copy the K3s kubeconfig using the runbook's private-file procedure.
+This pin includes the tested guided scripts and the initial release manifest. An approved final release may supply the matching owner-created tag described below. Run the following **only on a fresh dedicated Ubuntu server**, after completing the WSL2/systemd checks if applicable. If K3s or its configuration already exists, inspect that cluster and use the [existing-server procedure](DEMO_GUIDE.md#prepare-the-laptop-before-the-session). [Official pinned K3s release](https://github.com/k3s-io/k3s/releases/tag/v1.35.11%2Bk3s1)
+
+```bash
+(
+  set -euo pipefail
+  command -v k3s >/dev/null && { echo "Existing K3s detected. Inspect it before continuing."; exit 1; }
+  sudo test ! -e /etc/rancher/k3s/config.yaml
+  sudo install -d -m 0755 /etc/rancher/k3s
+  printf 'disable:\n  - traefik\n  - servicelb\n' | sudo tee /etc/rancher/k3s/config.yaml >/dev/null
+  installer=$(mktemp)
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://get.k3s.io -o "$installer"
+  sudo env INSTALL_K3S_VERSION='v1.35.11+k3s1' sh "$installer"
+)
+```
+
+Retain the packaged Metrics Server. On the dedicated node, start K3s and prepare a private kubeconfig in the same Ubuntu terminal:
+
+```bash
+sudo systemctl start k3s
+install -d -m 700 "$HOME/.kube"
+if [[ ! -e "$HOME/.kube/k3s-demo.yaml" ]]; then
+  sudo install -o "$(id -un)" -g "$(id -gn)" -m 600 \
+    /etc/rancher/k3s/k3s.yaml "$HOME/.kube/k3s-demo.yaml"
+fi
+```
+
+Select the exact dedicated cluster context. The installation does not authorize using an unrelated cluster.
 
 ```bash
 export KUBECONFIG="$HOME/.kube/k3s-demo.yaml"
 kubectl config get-contexts
 export DEMO_CONTEXT=default  # Replace with the exact current dedicated context.
 export DEMO_RUNTIME=k3s
+kubectl get nodes -o wide
+kubectl -n kube-system rollout status deploy/metrics-server --timeout=120s
 scripts/setup.sh
 ```
 
@@ -132,7 +161,7 @@ remote_tag=$(git ls-remote --tags origin "refs/tags/$tag") || exit 1
 [[ -z $remote_tag ]] || { printf 'The proposed tag already exists. Inspect it before proceeding.\n' >&2; exit 1; }
 gh release create "$tag" --repo amarpal-Apk/predictive-autoscaling-cloud-native \
   --target "$reviewed_commit" --draft --title "M.Tech isolated demo $tag" \
-  --notes "Verified Step 21 image archive. Image source and reviewed handoff commit are listed in the manifest." \
+  --notes "Verified Step 21 image archive. Reviewed handoff commit: $reviewed_commit. Image build source: c32ff18b0357785e52ff64c9e6d3e94beec22702." \
   "$stage_dir/lightweight-images.tar.gz" "$stage_dir/SHA256SUMS" \
   "$stage_dir/lightweight-images.commit" "$stage_dir/lightweight-images.ids" \
   "$stage_dir/lightweight-images.versioned.ids" "$stage_dir/lightweight-images.sha256" \
@@ -140,7 +169,23 @@ gh release create "$tag" --repo amarpal-Apk/predictive-autoscaling-cloud-native 
   "$stage_dir/RELEASE_MANIFEST.json" "$stage_dir/security-summary.json"
 ```
 
-Test restoration from the approved durable copy on a fresh authorized machine using the archive/import commands above. Keep a second private offline copy. Mark durable availability PASS only after a verified retrieval from the retained location.
+An approved private file store is also suitable and avoids requiring any GitHub release. To prepare a second offline copy, first verify the downloaded staging directory as above. Set `private_backup_dir` to an existing approved mounted storage location and create a dedicated new directory:
+
+```bash
+(
+  set -euo pipefail
+  : "${private_backup_dir:?Set this to the approved private storage path}"
+  test -d "$private_backup_dir"
+  backup="$private_backup_dir/mtech-demo-step21-v1"
+  mkdir -m 700 -- "$backup"
+  cp -- "$stage_dir"/lightweight-images.* "$stage_dir"/RELEASE_MANIFEST.json \
+    "$stage_dir"/security-summary.json "$stage_dir"/SHA256SUMS "$backup/"
+  cd "$backup"
+  sha256sum -c SHA256SUMS
+)
+```
+
+Record the private location and verification date in the owner receipt, without exposing repository tokens or node credentials. Test restoration from the approved durable copy on a fresh authorized machine using the archive/import commands above. Keep a second private offline copy. Mark durable availability PASS only after a verified retrieval from the retained location.
 
 ## 8. Gate checklist
 
@@ -150,7 +195,7 @@ Test restoration from the approved durable copy on a fresh authorized machine us
 | Hosted application security scan and regression | PASS | Review the point-in-time Step 21 result and supporting-image limitations. |
 | Hosted guided demo and interruption recovery | PASS | Review Step 22 receipts and recorded fallback. |
 | Academic structure, reproducibility and exports | PASS | Confirm institution-specific requirements separately. |
-| Independent reviewer approval | PENDING | Review PR #19 and approve the exact handoff commit explicitly. |
+| Independent reviewer approval | PENDING | Complete the [independent reviewer checklist](INDEPENDENT_REVIEW.md) against the exact PR head. |
 | Borrowed-laptop installation | PENDING | Verify WSL2 or Ubuntu, K3s, disk, memory and one Ready node. |
 | Borrowed-laptop capacity qualification | PENDING | Record a receipt for the actual node and image. |
 | Borrowed-laptop 30-minute stability | PENDING | Keep local logs and a passing review. |

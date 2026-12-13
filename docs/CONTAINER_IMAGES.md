@@ -2,7 +2,7 @@
 
 Use the [Step 21 hardened bundle](#step-21-hardened-bundle) for new isolated demo qualification. Earlier bundles below are retained as historical evidence.
 
-Use these application images only in an isolated local demonstration environment until security remediation or formal risk acceptance. Keep Kubernetes services internal and dashboard forwarding on loopback. The earlier Step 17 and Step 19 Order Service contains Spring Web MVC 6.2.19 and matches two critical advisories, CVE-2026-47890 (GHSA-j9f9-w8pj-32f8) and CVE-2026-47884 (GHSA-pc63-qcmh-9cmg). See the [dependency advisory report](DEPENDENCY_ADVISORY_TRIAGE.md).
+Keep the Step 21 demonstration isolated, with internal Kubernetes services and loopback dashboard forwarding. Step 21 includes the Step 20 Spring MVC fixes. The historical Step 17 and Step 19 Order Service images contain Spring MVC 6.2.19 and match CVE-2026-47890 and CVE-2026-47884. See the [dependency advisory report](DEPENDENCY_ADVISORY_TRIAGE.md).
 
 ## Validated release bundle
 
