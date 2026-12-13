@@ -140,7 +140,7 @@ Save the image receipts, resource readings, qualification, stability review, Kub
 
 ## 7. Durable distribution and owner review
 
-See the [Step 27 private distribution recommendation](CLOUD_IMAGE_DISTRIBUTION.md). The proposed private destination awaits owner authorization. Laptop work is deferred and its validation gates remain pending.
+See the [Step 27 private distribution recommendation](CLOUD_IMAGE_DISTRIBUTION.md). The owner authorized the private companion destination in Step 27B. Distribution is blocked on verification of destination access and zero-cost execution. Laptop work is deferred and its validation gates remain pending.
 
 Use the [private backup and independent retrieval procedure](DURABLE_IMAGE_BACKUP.md) to verify both retained copies.
 

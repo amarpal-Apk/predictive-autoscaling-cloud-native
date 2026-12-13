@@ -85,7 +85,7 @@
   },
   "deployment_ready": false,
   "durable_distribution": {
-    "status": "PENDING_OWNER_AUTHORIZATION",
+    "status": "BLOCKED_PREFLIGHT",
     "proposed_private_repository": "amarpal-Apk/predictive-autoscaling-cloud-native-demo-assets",
     "retained_location": null,
     "retrieval_run_id": null,
@@ -94,7 +94,12 @@
       "attempt": 2,
       "result": "PASS",
       "scope": "Original Step 21 archive and embedded model, before durable storage"
-    }
+    },
+    "owner_authorization": "GRANTED_FOR_PRIVATE_DESTINATION_ONLY",
+    "blockers": [
+      "Destination lookup returned HTTP 404 under available credential; ownership, private visibility and access could not be verified",
+      "GitHub Actions billing and usage endpoints returned HTTP 403; included quota or a hard zero-spend limit could not be verified"
+    ]
   },
   "physical_laptop_activity": "DEFERRED"
 }
