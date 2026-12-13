@@ -2,6 +2,8 @@
 
 **Live readiness requires a recorded pass on the actual Windows 11/WSL2/K3s laptop.** Use the rehearsal gate below before scheduling the live session. The current status and hosted results are in the [release validation record](FINAL_INTEGRATION.md).
 
+Use the [portable quick start](QUICK_START.md) on a fresh dedicated environment. It wraps the same qualification and mode controls used by the detailed sequence below.
+
 ## Prepare the laptop before the session
 
 Use the Windows 11 Intel Core i5-8265U laptop with 8 GB RAM and an Ubuntu WSL2 distribution. In PowerShell, substitute the installed distribution name shown by `wsl -l -v` if needed.

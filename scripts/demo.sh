@@ -11,8 +11,10 @@ require_owner
 case "$1" in
   qualify|run)
     need python3
+    need git
     output=$(realpath -m "$2")
     [[ ! -e $output ]] || die 'Choose a new evidence directory.'
+    [[ -d $(dirname "$output") ]] || die 'Create the evidence directory parent first.'
     candidate=${3:-70}
     [[ $candidate == 60 || $candidate == 70 ]] || die 'Capacity candidate must be 60 or 70 RPS.'
     [[ -z $(k get job demo-stability --ignore-not-found -o name) ]] ||

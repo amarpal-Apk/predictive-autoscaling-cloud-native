@@ -7,6 +7,9 @@ context
 metrics_ready
 verify_images imported
 claim
+if [[ -n $(k get deployment order-service --ignore-not-found -o name) ]]; then
+  demo fixed
+fi
 demo deploy
 if [[ ${1:-} == --grafana ]]; then demo grafana-on; fi
 verify_images running

@@ -12,17 +12,20 @@ demo() { bash "$root/demo/demo.sh" "$@"; }
 soak() { python3 "$root/demo/soak.py" "$@"; }
 
 host_checks() {
-  local cpus memory disk
-  for tool in kubectl jq python3 curl lscpu free awk df nproc stat; do need "$tool"; done
+  local cpus memory available disk
+  for tool in kubectl jq python3 curl lscpu free awk df nproc stat git; do need "$tool"; done
   [[ $(uname -m) == x86_64 ]] || die 'The validated application bundle requires x86-64.'
   [[ $(stat -fc %T /sys/fs/cgroup) == cgroup2fs ]] || die 'Enable cgroup v2 before starting the demo.'
   cpus=$(nproc)
   memory=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
+  available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
   disk=$(df -Pk . | awk 'END {print $4}')
   printf 'Host: %s logical CPUs, %s MiB RAM, %s MiB free in the checkout filesystem.\n' \
     "$cpus" "$((memory / 1024))" "$((disk / 1024))"
   ((cpus >= 2 && memory >= 3500000 && disk >= 5242880)) ||
     die 'Provide at least 2 logical CPUs, a 4 GiB RAM allocation (3.34 GiB visible) and 5 GiB free disk. Check the runtime filesystem separately if mounted elsewhere.'
+  ((available >= 1572864)) ||
+    die 'Less than 1.5 GiB RAM is currently available in Linux. Pause competing workloads and retry.'
   free -h
 }
 
@@ -79,7 +82,7 @@ metrics_ready() {
 verify_images() {
   local phase=$1 receipt=${DEMO_IMAGE_RECEIPT:-} tag deployment expected actual ref node items
   [[ -f $receipt ]] || die 'Set DEMO_IMAGE_RECEIPT to the verified lightweight-images.ids file.'
-  case "$DEMO_RUNTIME" in
+  case "${DEMO_RUNTIME:-}" in
     k3s) need k3s; need sudo ;;
     kind)
       need docker

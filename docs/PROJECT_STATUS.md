@@ -8,6 +8,10 @@ The [release follow-up](FINAL_AUDIT_REPORT.md#pr-19-follow-up) records the HPA w
 
 Hosted reactive verification passed on the patched image with a real 1→2→1 HPA transition, zero failed requests or dropped iterations across 18,053 requests, and a successful qualification-receipt handoff to PREDICTIVE and back to FIXED. Local capacity, stability and rehearsal remain unverified. PR #19 remains draft pending release blocker disposition. [Hosted verification](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159)
 
+## Portable deployment
+
+The [portable deployment interface](DEPLOYMENT_GUIDE.md) and [versioned image bundle](CONTAINER_IMAGES.md#durable-distribution-for-portable-deployments) prepare the project for a replacement laptop. Physical laptop setup, qualification and rehearsal remain open. The critical security findings above still gate release.
+
 ## Demo release integration
 
 See the [release validation record](FINAL_INTEGRATION.md) for preservation checks, hosted integration and stability measurements, and the remaining local laptop gate. The [demo guide](DEMO_GUIDE.md) has the exact WSL2/K3s rehearsal and fallback commands.

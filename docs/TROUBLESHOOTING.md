@@ -17,3 +17,10 @@ Use the dedicated K3s context and the `predictive-autoscaling` namespace. Captur
 | Pressure, restart, OOM or k6 drops | Stop the current Job with `demo.sh stop-load` and record its logs if still available. Capture `kubectl top`, events, node pressure and cgroup evidence. Disable optional Grafana if needed. Repeat the local gate after determining the cause. |
 
 Use the [recorded fallback](DEMO_GUIDE.md#recorded-results-fallback) when local gates fail or live telemetry is unreliable.
+
+## Portable deployment checks
+
+- **Context mismatch or unowned namespace.** Run `kubectl config get-contexts` and compare the chosen dedicated kubeconfig with `DEMO_CONTEXT`. Use a fresh dedicated cluster for the portable namespace. Leave an existing deployment intact.
+- **Image mismatch.** Verify the bundle checksum, confirm `DEMO_IMAGE_RECEIPT` is an absolute path, and import the correct bundle into the selected runtime. If old pods keep using an earlier image under the same alias, restart only the two demo Deployments after import and rerun `scripts/status.sh`.
+- **Resource or metrics gate.** Check available Windows and Linux RAM, free space on the runtime volume, `kubectl describe node`, and `kubectl -n kube-system rollout status deployment/metrics-server`. Pause competing workloads normally. Reduce optional workload use before rehearsal.
+- **Stale or mismatched capacity receipt.** Qualify again after changing the node or Order Service image. Check the prior run's evidence before using `scripts/stop.sh` and rerunning.

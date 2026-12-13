@@ -116,3 +116,23 @@ The receipt uses image **configuration IDs**. Containerd image listings and Kube
 Rerun the original [Lightweight Kubernetes workflow](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49066634159) at its tested revision. An authorized repo operator can use `gh run rerun 49066634159 --repo amarpal-Apk/predictive-autoscaling-cloud-native` while reruns are available. After GitHub's rerun window closes, create a temporary remote verification branch at the full source SHA above and dispatch `.github/workflows/lightweight-kubernetes.yml` on that ref. Require a successful full run and record the regenerated bundle's new artifact ID, ZIP and archive SHA256 values and image IDs before use. A rebuild can produce different digests. The laptop only imports prebuilt images.
 
 The hosted checks do not qualify laptop capacity or demo stability. Continue with Step 18 environment setup, the local capacity gate, the 30-minute stability run and the timed 15-minute rehearsal.
+
+## Durable distribution for portable deployments
+
+The Lightweight Kubernetes workflow now saves each application under both its runtime alias and a `git-<40-character-source-commit>` tag. The bundle includes `lightweight-images.commit`, `lightweight-images.versioned.ids`, the runtime alias digest receipt and the archive SHA256. The prediction image uses the existing trained model. Use the checksum and both configuration-ID receipts to establish identity. A matching source tag alone does not establish identical bytes after a rebuild.
+
+After explicit owner approval, retain a **validated** bundle as assets of a versioned draft GitHub Release. Use authenticated GitHub CLI with repository contents write access. Keep the release in draft until the owner approves publication and access. A public repository's published release assets are public. Use a private repository when teams need restricted downloads. No package or release publication is part of Step 19.
+
+```bash
+# In the extracted directory of the selected successful hosted bundle.
+sha256sum -c lightweight-images.sha256
+commit=$(cat lightweight-images.commit)
+version="demo-git-$commit"
+gh release create "$version" --repo amarpal-Apk/predictive-autoscaling-cloud-native \
+  --target "$commit" --draft --title "Isolated demo $commit" \
+  --notes "Checksum-verified prebuilt demo bundle. Spring MVC advisory disposition remains open." \
+  lightweight-images.tar.gz lightweight-images.sha256 lightweight-images.ids \
+  lightweight-images.versioned.ids lightweight-images.commit
+```
+
+For private or draft assets use `gh auth login` with authorized repository access, then `gh release download "$version" --repo amarpal-Apk/predictive-autoscaling-cloud-native --dir "$bundle_dir"`. Offline, copy those five files from the trusted source, verify the inner archive SHA256, and follow the containerd import and receipt checks above. For a release download, start at the inner archive check because the files are individual release assets. Keep the tested source commit and bundle identity together in the rehearsal evidence.

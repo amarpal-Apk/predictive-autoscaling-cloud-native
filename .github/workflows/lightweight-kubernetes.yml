@@ -22,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: docker/setup-buildx-action@v3
       - name: Build and test Order Service
@@ -38,10 +39,11 @@ jobs:
       - name: Save checksummed images and image IDs
         id: bundle
         run: |
+          source_commit=$(git rev-parse HEAD)
           cd "$RUNNER_TEMP"
           docker image inspect --format '{{index .RepoTags 0}} {{.Id}}' order-service:lightweight prediction-service:lightweight > lightweight-images.ids
-          version="git-$GITHUB_SHA"
-          printf '%s\n' "$GITHUB_SHA" > lightweight-images.commit
+          version="git-$source_commit"
+          printf '%s\n' "$source_commit" > lightweight-images.commit
           for image in order-service prediction-service; do
             docker tag "$image:lightweight" "$image:$version"
           done
@@ -72,6 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:

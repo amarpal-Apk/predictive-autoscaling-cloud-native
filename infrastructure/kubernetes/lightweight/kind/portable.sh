@@ -18,6 +18,11 @@ grep -F 'Confirm explicitly' "$out/unconfirmed-cleanup.log"
 
 kubectl apply -f "$root/kind/metrics-server.yaml"
 scripts/setup.sh
+kubectl create namespace "$ns"
+if scripts/start.sh >"$out/unowned-namespace.log" 2>&1; then exit 1; fi
+grep -F 'namespace is not owned' "$out/unowned-namespace.log"
+# Remove only the empty namespace created by this hosted test.
+kubectl delete namespace "$ns"
 scripts/start.sh --grafana
 kubectl -n "$ns" create secret generic portable-sentinel --from-literal=fixture=keep
 kubectl -n "$ns" create configmap portable-sentinel --from-literal=fixture=keep
