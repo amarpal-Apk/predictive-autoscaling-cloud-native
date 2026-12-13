@@ -138,3 +138,11 @@ See the [Step 21 evidence and disposition](STEP_21_VALIDATION.md) for the rebuil
 | Handoff and backup | Added fresh-node commands in execution order and a checked offline-copy procedure. Clarified that the earlier Spring MVC advisories apply to superseded images. The draft-release template now names the reviewed handoff SHA in its notes instead of implying that a human-approved SHA is already in the manifest. No release, tag, durable copy or host installation was performed. |
 
 [Step 21 runtime and soak](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49083330835) · [Step 22 guided validation](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49100149747) · [Step 24 staging](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49107260904) · [Borrowed-laptop commands](FINAL_HANDOFF.md)
+
+## Step 26 durable backup preparation
+
+**PARTIAL PASS.** The starting branch and draft PR #19 matched `f0e6a477c20c7f39119e4b75dcd719610bcdc42c`. GitHub listed both artifacts as unexpired on 2026-12-13 and the proposed remote tag `mtech-demo-step21-v1` was unused. No human review was recorded. The [independent checklist](INDEPENDENT_REVIEW.md) covers technical review, institutional metadata, durable retrieval and the borrowed-laptop gates.
+
+The [release manifest](RELEASE_MANIFEST.json) matched the checked-in archive checksum, image configuration and OCI digests, amd64 receipts and the SHA256 recomputed from the frozen model. [Step 24 staging](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49107260904) previously verified SHA256SUMS, loaded image identities and the embedded predictor model. A fresh Step 26 download to private Cloud workspace storage could not complete. GitHub CLI's signed URL returned HTTP 403, and the connector's 146,890,521-byte staged archive exceeded the workspace's 32 MiB transfer limit. No fresh local archive or embedded-model check is claimed for this step.
+
+The [backup and readback procedure](DURABLE_IMAGE_BACKUP.md) extends the handoff with separate approved private and offline copies and restore verification against the pinned manifest. Durable availability remains pending. No retained copy, tag, release or deployment was created.
