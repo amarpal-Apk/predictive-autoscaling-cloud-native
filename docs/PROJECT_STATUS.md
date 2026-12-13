@@ -10,7 +10,9 @@ Hosted reactive verification passed on the patched image with a real 1→2→1 H
 
 ## Portable deployment
 
-The [portable deployment interface](DEPLOYMENT_GUIDE.md) and [versioned image bundle](CONTAINER_IMAGES.md#durable-distribution-for-portable-deployments) prepare the project for a replacement laptop. Physical laptop setup, qualification and rehearsal remain open. The critical security findings above still gate release.
+The [portable deployment interface](DEPLOYMENT_GUIDE.md) and [versioned image bundle](CONTAINER_IMAGES.md#durable-distribution-for-portable-deployments) prepare the project for a replacement laptop. The [hosted Kind portable job](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/job/150959381583) verified a clean deployment, repeat start, context and ownership guards, both image identities, and repeat cleanup preserving unrelated resources. Its 60 RPS qualification activated live PREDICTIVE and observed 1→2→1 Ready replicas under 14,149 requests with zero HTTP failures and 17.62 ms P95. It returned to FIXED. Physical laptop setup, qualification and rehearsal remain open. The critical security findings above still gate release.
+
+The same [hosted workflow](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174) passed image build, dashboard, reactive and regression. Reactive HPA independently captured 1→2→1 and logged 18,051 requests with zero failures and zero dropped iterations. [Reactive evidence](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/artifacts/16660104403) · [Portable evidence](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/artifacts/16660442915)
 
 ## Demo release integration
 

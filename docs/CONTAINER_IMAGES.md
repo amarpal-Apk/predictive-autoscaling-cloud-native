@@ -121,6 +121,25 @@ The hosted checks do not qualify laptop capacity or demo stability. Continue wit
 
 The Lightweight Kubernetes workflow now saves each application under both its runtime alias and a `git-<40-character-source-commit>` tag. The bundle includes `lightweight-images.commit`, `lightweight-images.versioned.ids`, the runtime alias digest receipt and the archive SHA256. The prediction image uses the existing trained model. Use the checksum and both configuration-ID receipts to establish identity. A matching source tag alone does not establish identical bytes after a rebuild.
 
+The [Step 19 portable test](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/job/150959381583) verified the archive checksum, both versioned tags and the running application IDs from artifact [16659891605](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49075613174/artifacts/16659891605), built from `8582c2605e7956e381ddcff7870fefc294688573`. The Order Service configuration ID is unchanged from Step 17. The predictor configuration ID is `sha256:2deb9c4c701af597d8a701388433fdf7f1e1436c560f89affd8b55c8f3874678`. GitHub reports the download ZIP SHA256 as `f78658c1001a13348a5462a8c310e0d70d17b29a3606b9f0013ff987eeb73676`; the portable job checked the extracted archive against its receipt.
+
+To use the Step 19 bundle on an isolated K3s node, start K3s first and run these commands in Ubuntu:
+
+```bash
+(
+  set -euo pipefail
+  bundle_dir="$HOME/demo-images/49075613174-1"
+  mkdir -p "$bundle_dir"
+  gh run download 49075613174 --repo amarpal-Apk/predictive-autoscaling-cloud-native \
+    --name lightweight-images-49075613174-1 --dir "$bundle_dir"
+  cd "$bundle_dir"
+  test "$(cat lightweight-images.commit)" = 8582c2605e7956e381ddcff7870fefc294688573
+  sha256sum -c lightweight-images.sha256
+  gzip -dc lightweight-images.tar.gz | sudo k3s ctr -n k8s.io images import -
+)
+export DEMO_IMAGE_RECEIPT="$HOME/demo-images/49075613174-1/lightweight-images.ids"
+```
+
 After explicit owner approval, retain a **validated** bundle as assets of a versioned draft GitHub Release. Use authenticated GitHub CLI with repository contents write access. Keep the release in draft until the owner approves publication and access. A public repository's published release assets are public. Use a private repository when teams need restricted downloads. No package or release publication is part of Step 19.
 
 ```bash

@@ -14,10 +14,10 @@ export DEMO_RUNTIME=k3s
 scripts/setup.sh
 ```
 
-Import the verified bundle using the [image handoff](CONTAINER_IMAGES.md). Use an absolute path to its receipt:
+Import the verified bundle using the [Step 19 bundle handoff](CONTAINER_IMAGES.md#durable-distribution-for-portable-deployments). Use an absolute path to its receipt:
 
 ```bash
-export DEMO_IMAGE_RECEIPT="$HOME/demo-images/49066634159-1/lightweight-images.ids"
+export DEMO_IMAGE_RECEIPT="$HOME/demo-images/49075613174-1/lightweight-images.ids"
 scripts/start.sh                          # add --grafana to enable Grafana
 scripts/status.sh
 scripts/demo.sh html                       # keep running in a separate terminal
