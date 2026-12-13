@@ -83,5 +83,18 @@
     "durable_artifact_available": "PENDING",
     "academic_title_page_confirmation": "PENDING"
   },
-  "deployment_ready": false
+  "deployment_ready": false,
+  "durable_distribution": {
+    "status": "PENDING_OWNER_AUTHORIZATION",
+    "proposed_private_repository": "amarpal-Apk/predictive-autoscaling-cloud-native-demo-assets",
+    "retained_location": null,
+    "retrieval_run_id": null,
+    "pre_storage_verification": {
+      "run_id": 49107260904,
+      "attempt": 2,
+      "result": "PASS",
+      "scope": "Original Step 21 archive and embedded model, before durable storage"
+    }
+  },
+  "physical_laptop_activity": "DEFERRED"
 }

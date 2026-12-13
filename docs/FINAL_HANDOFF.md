@@ -140,6 +140,8 @@ Save the image receipts, resource readings, qualification, stability review, Kub
 
 ## 7. Durable distribution and owner review
 
+See the [Step 27 private distribution recommendation](CLOUD_IMAGE_DISTRIBUTION.md). The proposed private destination awaits owner authorization. Laptop work is deferred and its validation gates remain pending.
+
 Use the [private backup and independent retrieval procedure](DURABLE_IMAGE_BACKUP.md) to verify both retained copies.
 
 **Current state.** [Read-only staging run 49107260904](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49107260904) passed and produced [artifact 16673292732](https://github.com/amarpal-Apk/predictive-autoscaling-cloud-native/actions/runs/49107260904/artifacts/16673292732), expiring **2027-01-12 12:04:48 UTC**. It verified the original archive SHA256, loaded image IDs, OCI digests, Linux/amd64 platform, the embedded model and the checked-in scan receipt. The stage is a short-lived Actions artifact. No durable archive, Git tag, draft release, public publication or risk acceptance has been created. The proposed tag `mtech-demo-step21-v1` should point to the explicitly reviewed handoff commit, which contains the verified scripts and this manifest. The image build remains separately identified as `c32ff18b0357785e52ff64c9e6d3e94beec22702`.
